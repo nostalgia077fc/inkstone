@@ -1,0 +1,7 @@
+// Code signing. Without Config/Local.xcconfig the app is signed ad hoc ("Sign to Run Locally"),
+// which builds and runs but makes macOS ask for Keychain access again after every rebuild.
+// For a stable signature, copy Local.xcconfig.example to Local.xcconfig and fill in your team.
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

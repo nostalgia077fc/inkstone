@@ -1,0 +1,3 @@
+// Copy to Config/Local.xcconfig (ignored by git) and set your own Apple Developer team ID.
+CODE_SIGN_IDENTITY = Apple Development
+DEVELOPMENT_TEAM = YOURTEAMID

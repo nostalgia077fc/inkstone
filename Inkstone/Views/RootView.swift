@@ -1,0 +1,162 @@
+import SwiftData
+import SwiftUI
+
+struct RootView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(ChatEngine.self) private var engine
+    @Environment(\.openWindow) private var openWindow
+    @Query(sort: \Project.sortIndex) private var allProjects: [Project]
+    /// Projects not in the trash.
+    private var projects: [Project] { allProjects.filter { $0.deletedAt == nil } }
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @Query(sort: \ProviderConfig.sortIndex) private var providers: [ProviderConfig]
+
+    @State private var selection: UUID?
+    @State private var reviewMode = false
+    @AppStorage("showBranchMap") private var showBranchMap = true
+    @AppStorage(TextSettings.uiSizeKey) private var uiFontSize = TextSizes.defaultUI
+    @AppStorage(NewConversationSettings.providerKey) private var defaultProviderID = ""
+    @AppStorage(NewConversationSettings.modelKey) private var defaultModel = ""
+
+    /// The selected project, or the project of the selected conversation.
+    private var selectedProject: Project? {
+        projects.first { $0.id == selection } ?? selectedConversation?.project
+    }
+
+    private var selectedConversation: Conversation? {
+        guard let selection else { return nil }
+        let conversation = try? context.fetch(FetchDescriptor<Conversation>(predicate: #Predicate { $0.id == selection })).first
+        // A conversation in the trash (or inside a trashed project) is not shown.
+        guard conversation?.deletedAt == nil, conversation?.project?.deletedAt == nil else { return nil }
+        return conversation
+    }
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            SidebarView(selection: $selection, newConversation: newConversation(in:), newProject: newProject,
+                        sidebarCollapsed: columnVisibility == .detailOnly)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
+        } detail: {
+            if let conversation = selectedConversation {
+                ConversationView(conversation: conversation, showBranchMap: $showBranchMap,
+                                 reviewMode: reviewMode, toggleReviewMode: toggleReviewMode)
+                    .id(conversation.id)
+            } else {
+                EmptyStateView(hasProviders: !providers.isEmpty) { newConversation(in: selectedProject) }
+            }
+        }
+        .uiTextSize(uiFontSize)
+        .environment(\.reviewMode, reviewMode)
+        .focusedSceneValue(\.windowActions, actions)
+        .onChange(of: selection) {
+            engine.endEditing()
+        }
+        .onAppear(perform: seedIfNeeded)
+    }
+
+    private var actions: WindowActions {
+        let conversation = selectedConversation
+        let lastReply = conversation.flatMap { engine.visiblePath(of: $0).last { $0.role == .assistant } }
+        var actions = WindowActions(
+            newConversation: { newConversation(in: selectedProject) },
+            newProject: newProject,
+            toggleBranchMap: { showBranchMap.toggle() },
+            openBranchMapWindow: conversation.map { c in { openWindow(id: "branch-map", value: c.id) } },
+            regenerate: lastReply.map { reply in { engine.regenerate(reply) } },
+            stop: conversation.flatMap { c in engine.isGenerating(in: c) ? { engine.stop(c) } : nil },
+            toggleReviewMode: conversation.map { _ in { toggleReviewMode() } }
+        )
+        #if DEBUG
+        actions.loadTestData = {
+            SeedLoader.confirmAndRun(
+                title: "载入测试数据？",
+                message: "会删除所有项目、对话、章节和素材，换成内置的测试内容。Provider 和 API Key 不受影响。"
+            ) {
+                selection = nil
+                try SeedLoader.replaceContent(context, engine: engine)
+            }
+        }
+        actions.copySummaries = conversation.map { c in {
+            // Debug aid: every node on the visible path with its node / path summary.
+            let lines = engine.visiblePath(of: c).enumerated().map { index, node in
+                "#\(index + 1) \(node.role == .user ? "作者" : "AI")\n  节点摘要：\(node.summary ?? "—")\n  路径摘要：\(node.pathSummary ?? "—")"
+            }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString("标题：\(c.title)\n" + lines.joined(separator: "\n"), forType: .string)
+        } }
+        actions.clearContent = {
+            SeedLoader.confirmAndRun(
+                title: "清空所有内容？",
+                message: "会删除所有项目、对话、章节和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
+            ) {
+                selection = nil
+                try SeedLoader.clearContent(context, engine: engine)
+            }
+        }
+        #endif
+        return actions
+    }
+
+    /// Review mode only restyles the centre column (see ConversationView / MessageRow); the sidebar
+    /// and branch map stay as they are.
+    private func toggleReviewMode() {
+        if !reviewMode { engine.endEditing() }
+        withAnimation(.snappy) { reviewMode.toggle() }
+    }
+
+    private func defaultProviderAndModel() -> (UUID?, String) {
+        let provider = providers.first { $0.id.uuidString == defaultProviderID } ?? providers.first
+        let model = (provider?.id.uuidString == defaultProviderID && !defaultModel.isEmpty)
+            ? defaultModel : (provider?.defaultModel ?? "")
+        return (provider?.id, model)
+    }
+
+    private func newConversation(in project: Project?) {
+        let target = project ?? projects.first ?? {
+            let created = Project(name: "我的项目")
+            context.insert(created)
+            return created
+        }()
+        let (providerID, model) = defaultProviderAndModel()
+        let conversation = Conversation(project: target, providerID: providerID, model: model)
+        context.insert(conversation)
+        selection = conversation.id
+    }
+
+    private func newProject() {
+        let project = Project(name: "新项目")
+        project.sortIndex = (projects.map(\.sortIndex).max() ?? 0) + 1
+        context.insert(project)
+        selection = project.id
+    }
+
+    private func seedIfNeeded() {
+        if allProjects.isEmpty {
+            context.insert(Project(name: "我的项目"))
+        }
+    }
+}
+
+struct EmptyStateView: View {
+    var hasProviders: Bool
+    var newConversation: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("开始写作", systemImage: "text.book.closed")
+        } description: {
+            Text(hasProviders
+                 ? "新建一个对话。每次重写、编辑和回滚都会保留为分支，随时可以切回去。"
+                 : "先添加一个 Provider（Anthropic、OpenAI 兼容或 Gemini），再开始对话。")
+        } actions: {
+            if hasProviders {
+                Button("新对话", action: newConversation)
+                    .keyboardShortcut("n")
+                    .buttonStyle(.borderedProminent)
+            } else {
+                SettingsLink { Text("添加 Provider…") }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+}

@@ -1,0 +1,46 @@
+import Foundation
+import SwiftData
+
+/// Copies the SwiftData store aside before a new schema version opens it for the first time, so a
+/// failed migration can never cost the user their writing. Backups live next to the store in
+/// `Application Support/Backups/<version>-<timestamp>/`; the newest 5 are kept.
+enum StoreBackup {
+    private static let versionKey = "storeSchemaVersion"
+
+    static func backUpIfSchemaChanged(storeURL: URL, version: Schema.Version) {
+        let current = "\(version.major).\(version.minor).\(version.patch)"
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: versionKey) != current else { return }
+        defer { defaults.set(current, forKey: versionKey) }
+
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: storeURL.path) else { return }
+        let stamp = ISO8601DateFormatter().string(from: .now).replacingOccurrences(of: ":", with: "-")
+        let root = storeURL.deletingLastPathComponent().appending(path: "Backups")
+        let folder = root.appending(path: "before-v\(current)-\(stamp)")
+        do {
+            try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+            // The store plus its write-ahead log and shared-memory files.
+            for suffix in ["", "-wal", "-shm"] {
+                let source = URL(filePath: storeURL.path + suffix)
+                if fileManager.fileExists(atPath: source.path) {
+                    try fileManager.copyItem(at: source, to: folder.appending(path: source.lastPathComponent))
+                }
+            }
+            prune(root, keep: 5)
+        } catch {
+            NSLog("Inkstone: store backup failed: \(error)")
+        }
+    }
+
+    private static func prune(_ root: URL, keep: Int) {
+        let fileManager = FileManager.default
+        guard let folders = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey]) else { return }
+        let sorted = folders.sorted {
+            let a = (try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            let b = (try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            return a > b
+        }
+        for folder in sorted.dropFirst(keep) { try? fileManager.removeItem(at: folder) }
+    }
+}

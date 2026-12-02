@@ -1,0 +1,69 @@
+name: Inkstone
+options:
+  bundleIdPrefix: app.inkstone
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+# Signing identity and team come from Config/Signing.xcconfig (+ the untracked Config/Local.xcconfig).
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+packages:
+  InkstoneKit:
+    path: Packages/InkstoneKit
+  SwiftMath:
+    url: https://github.com/mgriebling/SwiftMath
+    exactVersion: 1.7.3
+targets:
+  Inkstone:
+    type: application
+    platform: macOS
+    sources:
+      - Inkstone
+    dependencies:
+      - package: InkstoneKit
+      - package: SwiftMath
+    settings:
+      base:
+        PRODUCT_NAME: Inkstone
+        PRODUCT_BUNDLE_IDENTIFIER: app.inkstone.mac
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Inkstone
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Inkstone/Inkstone.entitlements
+        CODE_SIGN_STYLE: Automatic
+
+  InkstoneTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - InkstoneTests
+    dependencies:
+      - target: Inkstone
+      - package: InkstoneKit
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.inkstone.mac.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Inkstone.app/Contents/MacOS/Inkstone
+        BUNDLE_LOADER: $(TEST_HOST)
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  Inkstone:
+    build:
+      targets:
+        Inkstone: all
+        InkstoneTests: [test]
+    test:
+      targets:
+        - InkstoneTests
