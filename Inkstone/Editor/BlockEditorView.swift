@@ -53,7 +53,7 @@ struct BlockEditorView: View {
             Button("放弃修改", role: .destructive) { close() }
             Button("继续编辑", role: .cancel) {}
         } message: {
-            Text(isNew ? "写的内容不会加入稿件。" : "稿件里这一块不会受影响。")
+            Text(isNew ? "写的内容不会加入主稿。" : "主稿里这一块不会受影响。")
         }
     }
 
@@ -65,7 +65,7 @@ struct BlockEditorView: View {
                 .keyboardShortcut(.cancelAction)
             Divider().frame(height: 18)
             VStack(alignment: .leading, spacing: 1) {
-                Text(isNew ? "写一段" : "编辑稿件")
+                Text(isNew ? "写一段" : "编辑主稿")
                     .uiFont(.headline)
                 Text(subtitle)
                     .uiFont(.caption)
@@ -74,11 +74,11 @@ struct BlockEditorView: View {
             Spacer()
             FormatButtons(controller: controller)
             Spacer()
-            Button(isNew ? "加入稿件" : "保存为新版本", action: save)
+            Button(isNew ? "加入主稿" : "保存为新版本", action: save)
                 .keyboardShortcut(.return, modifiers: .command)
                 .buttonStyle(.borderedProminent)
                 .disabled(!canSave)
-                .help(isNew ? "加入稿件（⌘↩）" : "保存为这一块的新版本，原文保留，可以切换回去（⌘↩）")
+                .help(isNew ? "加入主稿（⌘↩）" : "保存为这一块的新版本，原文保留，可以切换回去（⌘↩）")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -86,10 +86,10 @@ struct BlockEditorView: View {
 
     private var subtitle: String {
         if !isNew {
-            return block?.sourceNodeID != nil ? "保存后成为新版本，收入的原文和来源不变" : "保存后成为新版本，之前的版本保留"
+            return block?.sourceNodeID != nil ? "保存后成为新版本，定稿时的原文和来源不变" : "保存后成为新版本，之前的版本保留"
         }
-        if case .new(.start) = editing { return "加在稿件开头" }
-        return block == nil ? "加在稿件末尾" : "插在下面这一块之后"
+        if case .new(.start) = editing { return "加在主稿开头" }
+        return block == nil ? "加在主稿末尾" : "插在下面这一块之后"
     }
 
     private func contextStrip(_ text: String) -> some View {

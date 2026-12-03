@@ -418,9 +418,9 @@ struct ManuscriptInfoPanel: View {
         let collected = blocks.filter { $0.sourceNodeID != nil }.count
         let edited = blocks.filter { engine.versions(of: $0).count > 1 }.count
         let characters = blocks.reduce(0) { $0 + engine.text(of: $1).count }
-        return InfoSection("稿件") {
+        return InfoSection("主稿") {
             Facts(rows: [
-                ("块", "\(blocks.count) 块 · 收入 \(collected) · 撰写 \(blocks.count - collected)"),
+                ("块", "\(blocks.count) 块 · 来自对话 \(collected) · 自己写 \(blocks.count - collected)"),
                 ("字数", "\(characters.formatted()) 字"),
                 ("结构", "\(blocks.filter(\.isStructure).count) 个标题"),
                 ("改动", "\(edited) 块有多个版本"),

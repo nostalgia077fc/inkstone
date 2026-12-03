@@ -33,7 +33,7 @@ struct ManuscriptView: View {
                 Button { engine.manuscriptEditing = .new(.end) } label: {
                     Label("写一段", systemImage: "square.and.pencil")
                 }
-                .help("在稿件末尾写一段自己的内容")
+                .help("在主稿末尾写一段自己的内容")
                 .disabled(engine.manuscriptEditing != nil)
             }
             ToolbarItem {
@@ -55,7 +55,7 @@ struct ManuscriptView: View {
     private var subtitle: String {
         let blocks = engine.blocks(of: project)
         let characters = blocks.reduce(0) { $0 + engine.text(of: $1).count }
-        return "稿件 · \(blocks.count) 块 · \(characters.formatted()) 字"
+        return "主稿 · \(blocks.count) 块 · \(characters.formatted()) 字"
     }
 }
 
@@ -77,7 +77,7 @@ private struct ManuscriptReader: View {
                     ManuscriptSummaryCard(project: project, isEmpty: blocks.isEmpty)
                         .padding(.top, Self.blockGap)
                     if blocks.isEmpty {
-                        Text("在对话里点回复下面的「收入稿件」，或者点工具栏的「写一段」，稿件就从这里开始。")
+                        Text("主稿只放已经想定的内容。在对话里把一段写到满意，再点回复下面的「添加到主稿末尾」；也可以点工具栏的「写一段」自己写。")
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.top, 60)
@@ -90,7 +90,7 @@ private struct ManuscriptReader: View {
                         .buttonStyle(.borderless)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 10)
-                        .help("在稿件最前面写一段自己的内容，比如一个标题")
+                        .help("在主稿最前面写一段自己的内容，比如一个标题")
                     }
                     ForEach(blocks) { block in
                         BlockRow(block: block, openSource: openSource)
@@ -134,7 +134,7 @@ private struct ManuscriptReader: View {
     }
 }
 
-/// 稿件摘要: written by the auxiliary model after changes settle; can be refreshed with any model.
+/// 主稿摘要: written by the auxiliary model after changes settle; can be refreshed with any model.
 private struct ManuscriptSummaryCard: View {
     let project: Project
     let isEmpty: Bool
@@ -144,13 +144,13 @@ private struct ManuscriptSummaryCard: View {
         let summarizing = engine.summarizingManuscripts.contains(project.id)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text("稿件摘要")
+                Text("主稿摘要")
                     .uiFont(.caption, weight: .semibold)
                     .foregroundStyle(.secondary)
                 if summarizing {
                     ProgressView().controlSize(.mini)
                 } else if project.manuscriptSummary != nil, engine.manuscriptSummaryIsStale(project) {
-                    Text("稿件有改动，摘要待更新")
+                    Text("主稿有改动，摘要待更新")
                         .uiFont(.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -171,9 +171,9 @@ private struct ManuscriptSummaryCard: View {
 
     private var bodyText: String {
         if let summary = project.manuscriptSummary, !summary.isEmpty { return summary }
-        if isEmpty { return "稿件还是空的。有了内容之后，这里会自动生成摘要。" }
+        if isEmpty { return "主稿还是空的。有了内容之后，这里会自动生成摘要。" }
         if engine.auxModel() == nil { return "设置辅助模型后会自动生成摘要；也可以点右边的按钮，选一个模型生成。" }
-        return "摘要会在稿件改动后自动生成。"
+        return "摘要会在主稿改动后自动生成。"
     }
 
     private var refreshMenu: some View {
@@ -233,11 +233,11 @@ private struct BlockRow: View {
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }
         .simultaneousGesture(TapGesture().onEnded { engine.focusedBlockID = block.id })
-        .confirmationDialog(isCollected ? "从稿件中移除这一块？" : "删除这一块？", isPresented: $confirmingRemove) {
+        .confirmationDialog(isCollected ? "从主稿中移除这一块？" : "删除这一块？", isPresented: $confirmingRemove) {
             Button(isCollected ? "移除" : "删除", role: .destructive) { engine.remove(block) }
         } message: {
             Text(isCollected
-                 ? "等于撤销对这条回复的引用。对话里的原回复不受影响，之后可以重新收入。会记入历史。"
+                 ? "等于撤销对这条回复的引用。对话里的原回复不受影响，之后可以重新添加。会记入历史。"
                  : "会记入历史。")
         }
     }
@@ -267,7 +267,7 @@ private struct BlockRow: View {
                        tint: block.isStructure ? .yellow : nil) {
                 engine.toggleStructure(block)
             }
-            IconButton(isCollected ? "从稿件中移除" : "删除这一块", systemImage: "trash") {
+            IconButton(isCollected ? "从主稿中移除" : "删除这一块", systemImage: "trash") {
                 confirmingRemove = true
             }
         }
@@ -313,7 +313,7 @@ private struct MilestoneSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("存里程碑").uiFont(.headline)
-            Text("在稿件历史里留一个标记，方便以后回看这一刻。")
+            Text("在主稿历史里留一个标记，方便以后回看这一刻。")
                 .uiFont(.callout)
                 .foregroundStyle(.secondary)
             TextField("备注（可不填），例如：第一幕初稿完成", text: $note)

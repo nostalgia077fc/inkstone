@@ -36,7 +36,7 @@ struct SidebarView: View {
                             // Selectable, so "new conversation" knows which project is meant
                             // even before the project has any conversations.
                             .tag(project.id)
-                            .help("打开稿件")
+                            .help("打开主稿")
                             .contextMenu { projectMenu(project) }
                     }
                 }

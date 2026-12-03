@@ -29,7 +29,7 @@ private struct OutlinePane: View {
             InspectorHeader("目录")
             List {
                 if outline.isEmpty {
-                    Text("点稿件里某一块下面的星星，它就会成为一个分界标题，出现在这里。")
+                    Text("点主稿里某一块下面的星星，它就会成为一个分界标题，出现在这里。")
                         .uiFont(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -77,7 +77,7 @@ private struct HistoryPane: View {
             }
             List {
                 if events.isEmpty {
-                    Text("收入、撰写、编辑、删除和结构标识的改动都会记在这里。")
+                    Text("定稿、撰写、编辑、移除和结构标识的改动都会记在这里。")
                         .uiFont(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -132,7 +132,7 @@ private struct EventRow: View {
     private var title: String {
         let preview = event.preview.isEmpty ? "" : "：\(event.preview)"
         switch event.kind {
-        case .collect: return "收入" + preview
+        case .collect: return "定稿" + preview
         case .write: return "撰写" + preview
         case .edit: return "编辑" + preview
         case .delete: return "删除" + preview

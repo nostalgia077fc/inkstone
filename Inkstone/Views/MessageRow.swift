@@ -284,7 +284,7 @@ struct VersionSwitcher: View {
     }
 }
 
-/// 收入稿件: copies the whole reply to the end of the project's manuscript (once; removing it there
+/// 添加到主稿末尾: copies the whole reply to the end of the project's manuscript (once; removing it there
 /// withdraws the reference and it can be collected again).
 private struct CollectButton: View {
     let node: MessageNode
@@ -292,9 +292,9 @@ private struct CollectButton: View {
 
     var body: some View {
         if engine.collectedBlock(for: node) != nil {
-            IconButton("已收入稿件", systemImage: "text.badge.checkmark", tint: .accentColor) {}
+            IconButton("已定稿", systemImage: "text.badge.checkmark", tint: .accentColor) {}
         } else {
-            IconButton("收入稿件（整条回复加到稿件末尾）", systemImage: "text.badge.plus") {
+            IconButton("添加到主稿末尾", systemImage: "text.badge.plus") {
                 engine.collect(node)
             }
             .disabled(!engine.canCollect(node))

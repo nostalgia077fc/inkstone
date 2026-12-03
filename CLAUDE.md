@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（稿件和使用指南）。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -47,7 +47,7 @@ cd Packages/InkstoneKit && swift test
   - 不要随手改模型属性的默认值，那会改变数据结构。
   - 每次升级前 app 会自动备份数据库（StoreBackup）。
 - `Inkstone/Chat/ChatEngine.swift`：发送、分支、重新生成、压缩、删除消息都在这里。路径工具用 `path(to:in:)` 和 `isHead(_:)`。
-- `Inkstone/Chat/Manuscript.swift`：稿件的操作（收入、撰写、编辑、结构标识、移除、里程碑、摘要），是 `ChatEngine` 的扩展。设计见 `docs/manuscript-design.md`。
+- `Inkstone/Chat/Manuscript.swift`：主稿的操作（定稿、撰写、编辑、结构标识、移除、里程碑、摘要），是 `ChatEngine` 的扩展。设计见 `docs/manuscript-design.md`。
 - `Inkstone/Chat/Settings.swift`：所有 UserDefaults 的 key 和设置类型集中在这里。
 - `Inkstone/Views/SharedViews.swift`：几处共用的视图，写新视图前先看这里有没有现成的：
   - 换模型菜单 `ModelMenuItems`
@@ -57,13 +57,13 @@ cd Packages/InkstoneKit && swift test
   - 结构：`InspectorView.swift`、`BranchMapView.swift`
   - 分支：`BranchListView.swift`
   - 汇总：`InfoPanel.swift`
-  - 稿件页的概览是另一组：目录、历史 · N、汇总（`ManuscriptPanel.swift`、`InfoPanel.swift` 里的 `ManuscriptInfoPanel`）。
+  - 主稿页的概览是另一组：目录、历史 · N、汇总（`ManuscriptPanel.swift`、`InfoPanel.swift` 里的 `ManuscriptInfoPanel`）。
 - `Packages/InkstoneKit`：不含 UI 的核心库，放 Provider 和流式输出、树的布局、Markdown 和公式、提示词、价格。这些代码以后要给 iOS 版复用，不要在里面引入 AppKit 或 SwiftUI。
-- `Inkstone/Editor/`：消息编辑器，只支持粗体、斜体、下划线。稿件的 `BlockEditorView` 复用它。
+- `Inkstone/Editor/`：消息编辑器，只支持粗体、斜体、下划线。主稿的 `BlockEditorView` 复用它。
 
 ## 下一步
 
-- **稿件**第一版已随 v0.2.0 合并进 `main`。导出和从操作记录恢复暂不做。
+- **主稿**（代码里叫 `Manuscript`，v0.2.0 时界面上叫「稿件」）第一版已随 v0.2.0 合并进 `main`。主稿只放作者想定了的内容，不是草稿箱，界面和使用指南的措辞要保持这个分量。导出和从操作记录恢复暂不做。
 - **素材库**还要先讨论。已定：引用素材用快照；跨对话衔接是把对话压缩后导入素材库。还有两个问题没有答复：
   1. 素材种类是固定四类（人物、地点、设定、笔记），还是用自定义标签？
   2. 项目的「常用素材」是自动记录，还是手动添加？

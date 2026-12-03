@@ -89,7 +89,7 @@ struct RootView: View {
         actions.loadTestData = {
             SampleContent.confirmAndRun(
                 title: "载入测试数据？",
-                message: "会先备份数据库，再删除所有项目、对话、稿件和素材，换成内置的使用指南和测试内容。Provider 和 API Key 不受影响。"
+                message: "会先备份数据库，再删除所有项目、对话、主稿和素材，换成内置的使用指南和测试内容。Provider 和 API Key 不受影响。"
             ) {
                 selection = nil
                 try SampleContent.replaceContent(context, engine: engine)
@@ -106,7 +106,7 @@ struct RootView: View {
         actions.clearContent = {
             SampleContent.confirmAndRun(
                 title: "清空所有内容？",
-                message: "会删除所有项目、对话、稿件和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
+                message: "会删除所有项目、对话、主稿和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
             ) {
                 selection = nil
                 try SampleContent.clearContent(context, engine: engine)

@@ -11,7 +11,7 @@ Status: early (0.2.0), personal use. The data format may still change between ve
 - **Branching conversations**
   - Regenerate a reply, possibly with another model; edit any message; roll back to any point. Each one opens a branch.
   - A map (结构) and a branch list show the whole tree. Click a node to jump there.
-- **Manuscript**: one per project; click the project name to open it. Collect whole replies from any conversation or branch, write your own passages between them, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the auxiliary model keeps a summary on top.
+- **Main draft (主稿)**: one per project; click the project name to open it. Conversations are scratch paper; the main draft holds only what you have settled on. When a reply in any conversation or branch is right, add it to the end of the main draft (添加到主稿末尾), write your own passages between replies, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the auxiliary model keeps a summary on top.
 - **Tutorial**: 帮助 ▸ 添加使用指南 adds a guide project and a sample story next to your own work.
 - **Providers**
   - Anthropic, OpenAI-compatible endpoints (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…) and Google Gemini.

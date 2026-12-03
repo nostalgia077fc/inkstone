@@ -66,9 +66,9 @@ import Testing
         let guide = try #require(try SampleContent.addTutorial(h.container.mainContext, engine: h.engine))
         let engine = h.engine
 
-        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　稿件"])
+        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿"])
         let blocks = engine.blocks(of: guide)
-        #expect(blocks.count == 10)
+        #expect(blocks.count == 11)
         // Collected blocks lead back to their reply.
         let collected = blocks.filter { $0.sourceNodeID != nil }
         #expect(!collected.isEmpty)
@@ -81,7 +81,7 @@ import Testing
         #expect(guide.manuscriptBlocks?.filter { $0.deletedAt != nil }.count == 1)
         // The log, newest first, ends with a milestone; the summary is current.
         let log = engine.events(of: guide)
-        #expect(log.first?.kind == .milestone && log.first?.note == "使用指南初稿")
+        #expect(log.first?.kind == .milestone && log.first?.note == "使用指南第一版")
         #expect(Set(log.map(\.kind)) == [.write, .mark, .collect, .edit, .delete, .milestone])
         #expect(guide.manuscriptSummary?.isEmpty == false)
         #expect(!engine.manuscriptSummaryIsStale(guide))
