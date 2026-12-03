@@ -11,8 +11,18 @@ struct InkstoneApp: App {
         // Local store for now; iCloud stays off until the design is settled.
         // Under the test runner the app is only a host: never open (or back up) the real store.
         let underTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: underTests, cloudKitDatabase: .none)
-        if !underTests {
+        var configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: underTests, cloudKitDatabase: .none)
+        var testStore = false
+        #if DEBUG
+        // `-InkstoneTestStore <name>`: work on a copy of the store (made once, from the real one), so a
+        // development build can be tried on real data without changing it. No backup, no version stamp.
+        if !underTests, let name = UserDefaults.standard.string(forKey: "InkstoneTestStore"), !name.isEmpty {
+            configuration = ModelConfiguration(schema: schema, url: StoreBackup.testCopy(of: configuration.url, named: name),
+                                               cloudKitDatabase: .none)
+            testStore = true
+        }
+        #endif
+        if !underTests, !testStore {
             StoreBackup.backUpIfSchemaChanged(storeURL: configuration.url, version: SchemaLatest.versionIdentifier)
             PriceBook.shared.refreshIfStale()
         }

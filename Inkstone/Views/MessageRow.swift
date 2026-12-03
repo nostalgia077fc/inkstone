@@ -202,6 +202,7 @@ struct MessageRow: View {
         }
         if node.role == .assistant {
             RegenerateButton(node: node)
+            CollectButton(node: node)
         }
         IconButton("编辑（保存为新分支）", systemImage: "pencil") {
             engine.beginEditing(node)
@@ -219,7 +220,7 @@ struct MessageRow: View {
     }
 }
 
-private struct IconButton: View {
+struct IconButton: View {
     let title: String
     let systemImage: String
     var tint: Color?
@@ -249,25 +250,54 @@ private struct IconButton: View {
 struct SiblingSwitcher: View {
     let node: MessageNode
     @Environment(ChatEngine.self) private var engine
-    @Environment(\.uiScale) private var uiScale
 
     var body: some View {
         let siblings = engine.siblings(of: node)
         if siblings.count > 1, let index = siblings.firstIndex(of: node.id) {
-            HStack(spacing: 0) {
-                Button { engine.switchSibling(of: node, by: -1) } label: {
-                    Image(systemName: "chevron.left").frame(width: 18 * uiScale, height: 20 * uiScale).contentShape(Rectangle())
-                }
-                .help("上一个版本")
-                Text("\(index + 1) / \(siblings.count)")
-                    .monospacedDigit()
-                    .frame(minWidth: 34 * uiScale)
-                Button { engine.switchSibling(of: node, by: 1) } label: {
-                    Image(systemName: "chevron.right").frame(width: 18 * uiScale, height: 20 * uiScale).contentShape(Rectangle())
-                }
-                .help("下一个版本")
+            VersionSwitcher(index: index, count: siblings.count) { engine.switchSibling(of: node, by: $0) }
+        }
+    }
+}
+
+/// The ‹ n / m › control itself (message branches, manuscript block versions).
+struct VersionSwitcher: View {
+    let index: Int
+    let count: Int
+    let step: (Int) -> Void
+    @Environment(\.uiScale) private var uiScale
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { step(-1) } label: {
+                Image(systemName: "chevron.left").frame(width: 18 * uiScale, height: 20 * uiScale).contentShape(Rectangle())
             }
-            .padding(.horizontal, 4)
+            .help("上一个版本")
+            Text("\(index + 1) / \(count)")
+                .monospacedDigit()
+                .frame(minWidth: 34 * uiScale)
+            Button { step(1) } label: {
+                Image(systemName: "chevron.right").frame(width: 18 * uiScale, height: 20 * uiScale).contentShape(Rectangle())
+            }
+            .help("下一个版本")
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+/// 收入稿件: copies the whole reply to the end of the project's manuscript (once; removing it there
+/// withdraws the reference and it can be collected again).
+private struct CollectButton: View {
+    let node: MessageNode
+    @Environment(ChatEngine.self) private var engine
+
+    var body: some View {
+        if engine.collectedBlock(for: node) != nil {
+            IconButton("已收入稿件", systemImage: "text.badge.checkmark", tint: .accentColor) {}
+        } else {
+            IconButton("收入稿件（整条回复加到稿件末尾）", systemImage: "text.badge.plus") {
+                engine.collect(node)
+            }
+            .disabled(!engine.canCollect(node))
         }
     }
 }

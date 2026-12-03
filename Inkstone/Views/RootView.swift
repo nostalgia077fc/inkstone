@@ -41,6 +41,13 @@ struct RootView: View {
                 ConversationView(conversation: conversation, showBranchMap: $showBranchMap,
                                  reviewMode: reviewMode, toggleReviewMode: toggleReviewMode)
                     .id(conversation.id)
+            } else if let project = projects.first(where: { $0.id == selection }) {
+                // Clicking a project opens its manuscript.
+                ManuscriptView(project: project, showOverview: $showBranchMap) { conversation, node in
+                    selection = conversation.id
+                    if let node { engine.focus(node) }
+                }
+                .id(project.id)
             } else {
                 EmptyStateView(hasProviders: !providers.isEmpty) { newConversation(in: selectedProject) }
             }
@@ -50,6 +57,7 @@ struct RootView: View {
         .focusedSceneValue(\.windowActions, actions)
         .onChange(of: selection) {
             engine.endEditing()
+            engine.manuscriptEditing = nil
         }
         .onAppear(perform: seedIfNeeded)
     }

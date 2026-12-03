@@ -28,7 +28,7 @@ struct InfoPanel: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if scope == .project, let project = conversation.project {
-                        ProjectInfo(project: project, spend: spend(of: project.sortedConversations))
+                        ProjectInfo(project: project, spend: spend(of: project.sortedConversations, extraAux: project.manuscriptAuxCost))
                     } else {
                         ConversationInfo(conversation: conversation, spend: spend(of: [conversation]))
                     }
@@ -41,11 +41,11 @@ struct InfoPanel: View {
         }
     }
 
-    private func spend(of conversations: [Conversation]) -> Spend {
+    private func spend(of conversations: [Conversation], extraAux: Double = 0) -> Spend {
         _ = book.table?.fetchedAt          // refresh when prices arrive
         _ = book.overrides.count
         _ = engine.revision
-        return Spend(conversations: conversations, price: engine.priceLookup)
+        return Spend(conversations: conversations, extraAux: extraAux, price: engine.priceLookup)
     }
 }
 
@@ -380,5 +380,52 @@ private struct Facts: View {
             }
         }
         .uiFont(.caption)
+    }
+}
+
+// MARK: - Manuscript
+
+/// 汇总 on the manuscript page: the project's overall figures, plus the manuscript's own.
+struct ManuscriptInfoPanel: View {
+    let project: Project
+    @Environment(ChatEngine.self) private var engine
+    @State private var book = PriceBook.shared
+
+    var body: some View {
+        VStack(spacing: 0) {
+            InspectorHeader("汇总")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ProjectInfo(project: project, spend: spend)
+                    manuscriptFacts
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(Color(nsColor: .controlBackgroundColor))
+        }
+    }
+
+    private var spend: Spend {
+        _ = book.table?.fetchedAt
+        _ = book.overrides.count
+        _ = engine.revision
+        return Spend(conversations: project.sortedConversations, extraAux: project.manuscriptAuxCost, price: engine.priceLookup)
+    }
+
+    private var manuscriptFacts: some View {
+        let blocks = engine.blocks(of: project)
+        let collected = blocks.filter { $0.sourceNodeID != nil }.count
+        let edited = blocks.filter { engine.versions(of: $0).count > 1 }.count
+        let characters = blocks.reduce(0) { $0 + engine.text(of: $1).count }
+        return InfoSection("稿件") {
+            Facts(rows: [
+                ("块", "\(blocks.count) 块 · 收入 \(collected) · 撰写 \(blocks.count - collected)"),
+                ("字数", "\(characters.formatted()) 字"),
+                ("结构", "\(blocks.filter(\.isStructure).count) 个标题"),
+                ("改动", "\(edited) 块有多个版本"),
+                ("摘要", project.manuscriptAuxCost > 0 ? PriceFormat.dollars(project.manuscriptAuxCost) : "—"),
+            ])
+        }
     }
 }

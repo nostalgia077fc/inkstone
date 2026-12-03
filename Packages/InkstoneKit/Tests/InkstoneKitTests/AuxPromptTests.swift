@@ -48,3 +48,24 @@ import Testing
         #expect((20...30).contains(TokenEstimate.tokens(String(repeating: "word ", count: 20))))
     }
 }
+
+@Suite struct ManuscriptSummaryPromptTests {
+    @Test func shortManuscriptIsSentWhole() {
+        let text = Prompts.renderManuscript([
+            .init(text: "第一幕", isHeading: true),
+            .init(text: "林砚秋回到雾港。", isHeading: false),
+        ])
+        #expect(text == "<稿件>\n【标题】第一幕\n\n林砚秋回到雾港。\n</稿件>")
+    }
+
+    @Test func longManuscriptIsShortenedEvenlyButKeepsHeadings() {
+        let long = String(repeating: "雨", count: 1_000)
+        let parts = [Prompts.ManuscriptPart(text: "第二幕", isHeading: true)]
+            + Array(repeating: Prompts.ManuscriptPart(text: long, isHeading: false), count: 10)
+        let text = Prompts.renderManuscript(parts, budget: 2_000)
+        #expect(text.contains("【标题】第二幕"))
+        // 10 blocks share 2 000 characters: 200 each, plus the ellipsis.
+        #expect(text.components(separatedBy: "…").count - 1 == 10)
+        #expect(text.count < 2_000 + 200)
+    }
+}

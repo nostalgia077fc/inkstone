@@ -33,6 +33,24 @@ enum StoreBackup {
         }
     }
 
+    #if DEBUG
+    /// Debug builds: `TestStores/<name>/default.store` next to the real store, copied from it the first time.
+    static func testCopy(of storeURL: URL, named name: String) -> URL {
+        let fileManager = FileManager.default
+        let folder = storeURL.deletingLastPathComponent().appending(path: "TestStores").appending(path: name)
+        let copy = folder.appending(path: storeURL.lastPathComponent)
+        guard !fileManager.fileExists(atPath: copy.path) else { return copy }
+        try? fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        for suffix in ["", "-wal", "-shm"] {
+            let source = URL(filePath: storeURL.path + suffix)
+            if fileManager.fileExists(atPath: source.path) {
+                try? fileManager.copyItem(at: source, to: URL(filePath: copy.path + suffix))
+            }
+        }
+        return copy
+    }
+    #endif
+
     private static func prune(_ root: URL, keep: Int) {
         let fileManager = FileManager.default
         guard let folders = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey]) else { return }

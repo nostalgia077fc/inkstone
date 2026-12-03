@@ -154,7 +154,7 @@ struct MessageEditorView: View {
     }
 }
 
-private struct FormatButtons: View {
+struct FormatButtons: View {
     let controller: RichTextController
     @Environment(\.uiScale) private var uiScale
 

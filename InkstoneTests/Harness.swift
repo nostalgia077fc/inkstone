@@ -15,7 +15,7 @@ final class FakeLLM: LLMProvider, @unchecked Sendable {
         var hang = false
     }
 
-    enum Kind: Equatable { case main, nodeSummary, pathSummary, title, suggestions, compression }
+    enum Kind: Equatable { case main, nodeSummary, pathSummary, title, suggestions, compression, manuscriptSummary }
 
     private let lock = NSLock()
     private var log: [(Kind, ChatRequest)] = []
@@ -33,6 +33,7 @@ final class FakeLLM: LLMProvider, @unchecked Sendable {
         let system = request.system ?? ""
         if request.messages.last?.text.contains("<context_compression>") == true { return .compression }
         if system.contains("进度概要") { return .pathSummary }
+        if system.contains("给自己的稿件写摘要") { return .manuscriptSummary }
         if system.contains("用一句话") { return .nodeSummary }
         if system.contains("起一个简短的标题") { return .title }
         if system.contains("下一句可以对 AI 说什么") { return .suggestions }
@@ -51,6 +52,7 @@ final class FakeLLM: LLMProvider, @unchecked Sendable {
         case .title: text("「雨夜旧书店」")
         case .suggestions: text("1. 继续写\n2. 加一段对白\n3. 放慢节奏")
         case .compression: text("前情提要\(count + 1)")
+        case .manuscriptSummary: text("摘要：稿件摘要\(count + 1)")
         }
     }
 
@@ -97,6 +99,7 @@ final class Harness {
         defaults = UserDefaults(suiteName: suiteName)!
         self.llm = llm
         engine = ChatEngine(context: container.mainContext, defaults: defaults, makeProvider: { _ in llm })
+        engine.manuscriptSummaryDelay = .zero
         // $1 / $2 per million tokens, 1M window: easy numbers, independent of the real price table.
         engine.priceLookup = { _ in ModelPrice(input: 1e-6, output: 2e-6, contextWindow: 1_000_000) }
         provider = ProviderConfig(kind: .anthropic, name: "Fake")

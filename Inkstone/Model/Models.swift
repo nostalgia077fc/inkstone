@@ -5,7 +5,8 @@ import SwiftData
 // All models follow CloudKit's SwiftData rules so iCloud sync can be switched on later:
 // every attribute has a default, every relationship is optional, nothing is @Attribute(.unique).
 
-/// A writing project (a book, a series, a screenplay…). Holds chapters and conversations.
+/// A writing project (a book, a series, a screenplay…). Holds one manuscript (its blocks) and
+/// any number of flat conversations.
 @Model
 final class Project {
     var id: UUID = UUID()
@@ -29,6 +30,19 @@ final class Project {
     /// In the trash since this date (V4). Conversations inside come back with the project.
     var deletedAt: Date?
 
+    /// The manuscript (V7): its blocks and its operation log. One manuscript per project.
+    @Relationship(deleteRule: .cascade, inverse: \ManuscriptBlock.project)
+    var manuscriptBlocks: [ManuscriptBlock]? = []
+    @Relationship(deleteRule: .cascade, inverse: \ManuscriptEvent.project)
+    var manuscriptEvents: [ManuscriptEvent]? = []
+    /// Auxiliary-model summary of the whole manuscript, shown above it (V7).
+    var manuscriptSummary: String?
+    var manuscriptSummaryDate: Date?
+    /// Last change to the manuscript itself (conversation activity also moves `updatedAt`).
+    var manuscriptChangedAt: Date?
+    /// Estimated spend (USD) on manuscript summaries (V7).
+    var manuscriptAuxCost: Double = 0
+
     init(name: String) {
         self.name = name
     }
@@ -39,7 +53,8 @@ final class Project {
     }
 }
 
-/// A manuscript chapter inside a project. (Editor UI lands in a later iteration.)
+/// Unused since V3. The manuscript is made of `ManuscriptBlock`s instead (see docs/manuscript-design.md);
+/// kept so existing stores keep opening.
 @Model
 final class Chapter {
     var id: UUID = UUID()
@@ -54,6 +69,76 @@ final class Chapter {
         self.title = title
         self.project = project
     }
+}
+
+/// One block of a project's manuscript: a reply collected from a conversation, or text the author wrote.
+/// Blocks never merge or move. Editing adds a `BlockVersion`; the first version (the collected
+/// original) and the source never change.
+@Model
+final class ManuscriptBlock {
+    var id: UUID = UUID()
+    var sortIndex: Double = 0
+    var createdAt: Date = Date()
+    var updatedAt: Date = Date()
+    /// Starred: a structure marker. The block is a heading boundary and appears in the table of contents.
+    var isStructure: Bool = false
+    /// Removed from the manuscript (for a collected block: the reference to the reply is withdrawn).
+    var deletedAt: Date?
+    /// Source snapshot, taken when the reply was collected. All nil / empty for text the author wrote.
+    var sourceNodeID: UUID?
+    var sourceConversationID: UUID?
+    var sourceConversationTitle: String = ""
+    var sourceModel: String = ""
+    var sourceDate: Date?
+    /// The version shown (nil = the newest).
+    var selectedVersionID: UUID?
+    var project: Project?
+
+    @Relationship(deleteRule: .cascade, inverse: \BlockVersion.block)
+    var versions: [BlockVersion]? = []
+
+    init(project: Project?) {
+        self.project = project
+    }
+}
+
+/// One version of a block's text. The oldest is the original.
+@Model
+final class BlockVersion {
+    var id: UUID = UUID()
+    var text: String = ""
+    var createdAt: Date = Date()
+    var block: ManuscriptBlock?
+
+    init(text: String, block: ManuscriptBlock) {
+        self.text = text
+        self.block = block
+    }
+}
+
+enum ManuscriptEventKind: String, CaseIterable {
+    case collect, write, edit, delete, mark, unmark, milestone
+}
+
+/// The manuscript's operation log. Append-only.
+@Model
+final class ManuscriptEvent {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var kindRaw: String = "write"
+    var blockID: UUID?
+    /// First words of the block at the time, so the entry still reads after later edits.
+    var preview: String = ""
+    /// Milestone note (⌘S).
+    var note: String = ""
+    var project: Project?
+
+    init(kind: ManuscriptEventKind, project: Project) {
+        self.kindRaw = kind.rawValue
+        self.project = project
+    }
+
+    var kind: ManuscriptEventKind { ManuscriptEventKind(rawValue: kindRaw) ?? .write }
 }
 
 enum AssetKind: String, CaseIterable, Codable {
@@ -257,17 +342,18 @@ final class ProviderConfig {
 /// 2. bump `SchemaLatest` to a new version listing the top-level classes,
 /// 3. add a migration stage to `InkstoneMigrationPlan`.
 /// The store is backed up automatically before a new version first opens it (see `StoreBackup`).
-enum SchemaV6: VersionedSchema {
-    static let versionIdentifier = Schema.Version(6, 0, 0)
+enum SchemaV7: VersionedSchema {
+    static let versionIdentifier = Schema.Version(7, 0, 0)
     static var models: [any PersistentModel.Type] {
-        [Project.self, Chapter.self, Asset.self, Conversation.self, MessageNode.self, ProviderConfig.self]
+        [Project.self, Chapter.self, Asset.self, Conversation.self, MessageNode.self, ProviderConfig.self,
+         ManuscriptBlock.self, BlockVersion.self, ManuscriptEvent.self]
     }
 }
 
-typealias SchemaLatest = SchemaV6
+typealias SchemaLatest = SchemaV7
 
 enum InkstoneMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self] }
     static var stages: [MigrationStage] {
         [
             // V2: per-reply generation stats (effort, duration, first-token time).
@@ -280,6 +366,8 @@ enum InkstoneMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: SchemaV4.self, toVersion: SchemaV5.self),
             // V6: context compression checkpoints; auxiliary / compression spend per conversation.
             .lightweight(fromVersion: SchemaV5.self, toVersion: SchemaV6.self),
+            // V7: the manuscript (blocks, block versions, operation log; summary and spend on the project).
+            .lightweight(fromVersion: SchemaV6.self, toVersion: SchemaV7.self),
         ]
     }
 }

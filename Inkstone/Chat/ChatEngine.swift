@@ -30,6 +30,19 @@ final class ChatEngine {
         editingNodeID = nil
     }
 
+    /// Manuscript editor: a block being edited, or a new block being written. Covers the manuscript.
+    var manuscriptEditing: ManuscriptEditing?
+    /// Block the author clicked in the manuscript: its actions stay visible.
+    var focusedBlockID: UUID?
+    /// Set to ask the manuscript to scroll a block into view.
+    var manuscriptScrollTarget: UUID?
+    /// Projects whose manuscript summary is being written.
+    var summarizingManuscripts: Set<UUID> = []
+    /// Pending (debounced) automatic manuscript summaries, by project.
+    @ObservationIgnored var manuscriptSummaryJobs: [UUID: Task<Void, Never>] = [:]
+    /// Quiet time after a manuscript change before the automatic summary runs (zero in tests).
+    @ObservationIgnored var manuscriptSummaryDelay: Duration = .seconds(4)
+
     private(set) var generating: [UUID: Task<Void, Never>] = [:]
     private(set) var summarizing: Set<UUID> = []
 
@@ -56,12 +69,15 @@ final class ChatEngine {
     }
 
     /// Runs an auxiliary job and keeps track of it until it finishes.
-    private func track(_ work: @escaping @MainActor () async -> Void) {
+    @discardableResult
+    func track(_ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
         let id = UUID()
-        background[id] = Task { [weak self] in
+        let task = Task { [weak self] in
             await work()
             self?.background[id] = nil
         }
+        background[id] = task
+        return task
     }
 
     /// Waits until no reply is generating and no auxiliary job is running.
@@ -458,10 +474,13 @@ final class ChatEngine {
     }
 
     private func runAux(_ body: ChatRequest.Body, with aux: AuxModel, for conversation: Conversation?) async throws -> String {
+        try await runAux(body, with: aux) { conversation?.auxCost += $0 }
+    }
+
+    /// Runs one auxiliary request and hands its estimated cost to `charge`.
+    func runAux(_ body: ChatRequest.Body, with aux: AuxModel, charge: (Double) -> Void) async throws -> String {
         let result = try await collect(makeProvider(aux.provider).stream(ChatRequest(model: aux.model, body: body)))
-        if let conversation, let price = priceLookup(aux.model) {
-            conversation.auxCost += price.cost(result.usage)
-        }
+        if let price = priceLookup(aux.model) { charge(price.cost(result.usage)) }
         return result.text
     }
 

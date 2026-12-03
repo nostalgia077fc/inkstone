@@ -49,6 +49,46 @@ public enum Prompts {
         return ChatRequest.Body(system: system, messages: [ChatMessage(role: .user, text: user)])
     }
 
+    // MARK: Manuscript summary
+
+    /// One block of a manuscript as the summary sees it.
+    public struct ManuscriptPart: Sendable {
+        public var text: String
+        /// A structure marker the author set: the block is a heading boundary.
+        public var isHeading: Bool
+        public init(text: String, isHeading: Bool) {
+            self.text = text
+            self.isHeading = isHeading
+        }
+    }
+
+    /// Characters of manuscript text sent for a summary. Longer manuscripts are shortened evenly:
+    /// every block keeps its beginning, headings are always kept whole.
+    public static let manuscriptBudget = 60_000
+
+    /// The whole manuscript → a summary shown above it.
+    public static func manuscriptSummary(_ parts: [ManuscriptPart], budget: Int = manuscriptBudget) -> ChatRequest.Body {
+        let system = """
+        你在帮一位作者给自己的稿件写摘要，放在稿件最上方，让作者一眼想起全文写到了哪里。\
+        概括已经写下的主要情节、人物和走向；稿件里标为【标题】的是作者自己划分的段落，按它们的顺序简要交代各部分。\
+        只写内容本身，不评价写法，不提到作者、AI 或写作过程。\
+        不超过 200 个字。没有标题时写成一段话；有标题时每个标题一行，以标题开头。只输出摘要本身。
+        """
+        return ChatRequest.Body(system: system, messages: [ChatMessage(role: .user, text: renderManuscript(parts, budget: budget))])
+    }
+
+    /// The manuscript text sent for a summary (exposed for tests).
+    public static func renderManuscript(_ parts: [ManuscriptPart], budget: Int = manuscriptBudget) -> String {
+        let bodies = parts.filter { !$0.isHeading }
+        let total = bodies.reduce(0) { $0 + $1.text.count }
+        // Even share per body block once the whole text no longer fits.
+        let share = total > budget && !bodies.isEmpty ? max(80, budget / bodies.count) : Int.max
+        let lines = parts.map { part in
+            part.isHeading ? "【标题】\(clip(part.text, 80))" : clip(part.text, share)
+        }
+        return "<稿件>\n\(lines.joined(separator: "\n\n"))\n</稿件>"
+    }
+
     // MARK: Title
 
     public static func title(firstRequest: String, firstReply: String) -> ChatRequest.Body {

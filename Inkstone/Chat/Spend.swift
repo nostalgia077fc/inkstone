@@ -27,7 +27,9 @@ struct Spend {
 
     var total: Double { replyCost + auxCost + compressionCost }
 
-    init(conversations: [Conversation], price: (String) -> ModelPrice?) {
+    /// `extraAux`: auxiliary spend outside the conversations (the project's manuscript summaries).
+    init(conversations: [Conversation], extraAux: Double = 0, price: (String) -> ModelPrice?) {
+        auxCost = extraAux
         var byModel: [String: Model] = [:]
         for conversation in conversations {
             var conversationTotal = conversation.auxCost + conversation.compressionCost
