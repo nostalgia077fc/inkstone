@@ -59,6 +59,9 @@ import Testing
         let guide = try #require(first)
         let spend = Spend(conversations: guide.sortedConversations, extraAux: guide.manuscriptAuxCost, price: h.engine.priceLookup)
         #expect(spend.total == 0 && spend.models.isEmpty)
+        // The sample story: a half-written novel whose manuscript has two acts so far.
+        #expect(all[1].sortedConversations.count == 9)
+        #expect(h.engine.outline(of: all[1]).map { h.engine.text(of: $0) } == ["第一幕　雨夜", "第二幕　码头"])
         // The guide's conversations open at the top; the sample story and the author's own do not.
         let opensAtTop = { (c: Conversation) in ReadingSettings.opensAtTop(c.id, h.defaults) }
         #expect(guide.sortedConversations.count == 8 && guide.sortedConversations.allSatisfy(opensAtTop))
