@@ -4,7 +4,7 @@ English | [中文](README.zh-CN.md)
 
 A macOS writing client for working on fiction with large language models. Conversations branch instead of being overwritten. Every regeneration, edit and rollback is kept as a branch you can return to.
 
-Status: early (0.2.0), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade.
+Status: early (0.2.1), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade.
 
 ## Features
 

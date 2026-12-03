@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -30,7 +30,7 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- v0.2.0 时有 54 个 app 测试和 66 个 InkstoneKit 测试，全部通过，编译没有警告。
+- v0.2.1 时有 54 个 app 测试和 66 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
 - 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南（`Tools/make_seed.py` 里的「使用指南」项目，改完重新生成 JSON）。改了界面文字或行为，也要同步改指南里的说明。
