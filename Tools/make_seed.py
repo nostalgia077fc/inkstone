@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Inkstone/DebugSeed/SeedData.json — test content for the Debug ▸ 载入测试数据 menu.
+"""Generates Inkstone/DebugSeed/SeedData.json — test content for the 开发 ▸ 载入测试数据 menu.
 
 All story content is original (the 雾港 mystery and the 盐与星图 voyage are made up for testing).
 Hand-written conversations exercise specific features; generated ones stress the tree and the map.

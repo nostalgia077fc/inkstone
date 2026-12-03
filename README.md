@@ -79,7 +79,7 @@ This runs the tests for the platform-independent core: providers, tree layout, M
 | `Inkstone/` | The macOS app: SwiftUI views, SwiftData models, the chat engine |
 | `Packages/InkstoneKit/` | Core library with no UI: LLM providers and streaming, tree index and layout, Markdown and math parsing, prompts, prices |
 | `InkstoneTests/` | App tests (chat engine, compression) |
-| `Tools/make_seed.py` | Generates the test content for the Debug ▸ 载入测试数据 menu |
+| `Tools/make_seed.py` | Generates the test content for the 开发 ▸ 载入测试数据 menu |
 | `TestData/` | Sample manuscript used by the seed generator |
 
 Data lives in the app sandbox. iCloud sync is not enabled yet.
