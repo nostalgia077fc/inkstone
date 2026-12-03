@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Generates Inkstone/DebugSeed/SeedData.json — test content for the 开发 ▸ 载入测试数据 menu.
+"""Generates Inkstone/Tutorial/SampleContent.json: the tutorial and the test data.
 
-All story content is original (the 雾港 mystery and the 盐与星图 voyage are made up for testing).
+- Projects marked "tutorial" (使用指南, 示例：雾港) ship to everyone: 帮助 ▸ 添加使用指南 adds them next to
+  the user's own work. Their replies carry no token counts, so they add nothing to anyone's spend.
+- The other projects are test data for debug builds only (开发 ▸ 载入测试数据 replaces everything with all of it).
+
+All story content is original (the 雾港 mystery and the 盐与星图 voyage are made up).
 Hand-written conversations exercise specific features; generated ones stress the tree and the map.
 
 Run:  python3 -I Tools/make_seed.py
@@ -10,7 +14,7 @@ import json
 import pathlib
 import random
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "Inkstone" / "DebugSeed" / "SeedData.json"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Inkstone" / "Tutorial" / "SampleContent.json"
 DS = "deepseek-flash"
 OPUS = "claude-opus-5-5"
 GEM = "gemini-2.5-pro"
@@ -24,7 +28,7 @@ class Conv:
     def add(self, parent, role, text, **kw):
         nid = f"n{len(self.nodes)}"
         node = {"id": nid, "parent": parent, "role": role, "text": text}
-        for key in ("thinking", "model", "provider", "label", "summary", "error", "stop"):
+        for key in ("thinking", "model", "provider", "label", "summary", "error", "stop", "contextSummary"):
             if kw.get(key) is not None:
                 node[key] = kw[key]
         if kw.get("starred"):
@@ -43,9 +47,52 @@ class Conv:
     def a(self, parent, text, **kw):
         return self.add(parent, "assistant", text, **kw)
 
+    def guide(self, parent, text, **kw):
+        """A reply in the tutorial: no model, no tokens (it was written for the guide, not generated)."""
+        return self.add(parent, "assistant", text, model=None, **kw)
+
+    def sample(self):
+        """Tutorial copies of story conversations: keep the model names, drop the token counts."""
+        for node in self.nodes:
+            if "tokens" in node:
+                node["tokens"] = [0, 0, 0]
+        return self
+
     def json(self):
         return {"title": self.title, "systemPrompt": self.system, "effort": self.effort,
                 "ageHours": self.age_hours, "head": self.head, "nodes": self.nodes}
+
+
+class Manuscript:
+    """Steps replayed in order by the loader. Blocks are appended; `key` names a block for later steps."""
+
+    def __init__(self, conversations):
+        self.conversations, self.steps, self.summary = conversations, [], None
+
+    def write(self, key, text, heading=False):
+        self.steps.append({"op": "write", "key": key, "text": text, "structure": heading})
+
+    def collect(self, key, conv, node, heading=False):
+        self.steps.append({"op": "collect", "key": key, "conversation": self.conversations.index(conv),
+                           "node": node, "structure": heading})
+
+    def edit(self, key, text):
+        self.steps.append({"op": "edit", "key": key, "text": text})
+
+    def remove(self, key):
+        self.steps.append({"op": "remove", "key": key})
+
+    def milestone(self, note):
+        self.steps.append({"op": "milestone", "text": note})
+
+    def json(self):
+        return {"steps": self.steps, "summary": self.summary}
+
+
+def project(name, conversations, assets=(), tutorial=False, style="", manuscript=None):
+    return {"name": name, "tutorial": tutorial, "stylePrompt": style, "assets": list(assets),
+            "conversations": [c.json() for c in conversations],
+            "manuscript": manuscript.json() if manuscript else None}
 
 
 # ---------------------------------------------------------------------------
@@ -177,6 +224,7 @@ def chapter_three():
         label="白天·新房客", summary="身份互换：房东不认识主角")
 
     c.head = a5b
+    c.ids = {"busy": a1, "accent": a3, "upstairs": a4}
     return c
 
 
@@ -336,42 +384,307 @@ def tide_calendar():
     return c
 
 
-MANUSCRIPTS = {
-    "雾港/01-雨夜.md": "# 第一章　雨夜\n\n"
-                      "汽笛响了三声，第三声比前两声短。雾港的人都知道，这意味着有船没能进港。\n\n"
-                      "林砚秋在车站的长椅上坐到最后一班车开走。他口袋里有一封信，信封的边角已经磨圆了，但封口还是好的。\n",
-    "雾港/02-灯塔街.md": "# 第二章　灯塔街\n\n"
-                        "灯塔街是最靠近码头的一条街。街口的灯塔已经废弃了二十年，铁锈从塔顶一路流到地面，像一道干掉的泪痕。\n\n"
-                        "（本章仍是草稿，来自对话「第三章：房东登场」的分支「渔民口音」。）\n",
-}
+# ---------------------------------------------------------------------------
+# 使用指南 — the tutorial project (shipped to everyone)
+# ---------------------------------------------------------------------------
+
+def guide_start():
+    c = Conv("1 · 从这里开始", age_hours=1)
+    u = c.u(None, "Inkstone 是什么？我该从哪里开始？")
+    a = c.guide(u,
+        "Inkstone 是一个和大模型一起写小说的地方。它和普通聊天工具最大的不同是：**对话会分支，不会被覆盖**。"
+        "重新生成、编辑消息、回到更早的地方接着写，原来的内容都还在，随时可以切回去。\n\n"
+        "## 三层结构\n\n"
+        "- **项目**：一部作品。左侧栏里每个项目下面是它的对话。\n"
+        "- **对话**：和模型来回写的地方。对话之间是平级的，按章节、按人物、按试验来开都行。\n"
+        "- **稿件**：每个项目一份，点左侧栏里的项目名打开。它不和模型对话，只收你从对话里挑出来的回复，"
+        "再加上你自己写的衔接和补充。\n\n"
+        "## 开始之前\n\n"
+        "1. 打开 **设置 ▸ Provider**，添加一个服务商（Anthropic、OpenAI、DeepSeek、OpenRouter、Gemini，"
+        "或者本地运行的 Ollama、LM Studio），填入 API Key。Key 只保存在本机钥匙串中。\n"
+        "2. 在输入框下方选模型。每个对话可以用不同的模型。\n"
+        "3. ⌘N 新建对话，⇧⌘N 新建项目。\n\n"
+        "这个「使用指南」项目里的对话都是预先写好的示例，可以随便点、随便改。不需要了，就在左侧栏右键项目，移到回收站。")
+    u2 = c.u(a, "这些示例回复是哪个模型写的？")
+    c.guide(u2,
+        "都不是。它们是为这份指南手写的，所以消息上没有模型名，也不计入花费。\n\n"
+        "你自己的对话里，每条回复都会记下用的模型、Token 用量和估算的价格。"
+        "按 ⌥⌘M 打开右侧的「概览」，在「汇总」里能看到整个对话和整个项目的花费。")
+    c.head = c.nodes[-1]["id"]
+    c.ids = {"intro": a}
+    return c
+
+
+def guide_branches():
+    c = Conv("2 · 分支：同一个问题的几种回答", age_hours=2)
+    u = c.u(None, "给第一章写一个开头句，一两句话，要能立刻抓住读者。")
+    r1 = c.guide(u, "汽笛响了三声，第三声比前两声短。雾港的人都知道，这意味着有船没能进港。", label="汽笛")
+    r2 = c.guide(u, "楼梯的第七级会响。这件事雾港只有三个人知道，其中一个已经死了。", label="第七级", starred=True,
+                 summary="用一个只有三个人知道的细节埋下死亡")
+    c.guide(u, "母亲的钥匙上缠着一根红线。林砚秋在火车上把它解开，又缠了回去。")
+    q = c.u(r2, "上面这句是怎么来的？好像还有别的版本。")
+    explain = c.guide(q,
+        "对，开头句有三个版本，它们是同一个问题的三个回答，也就是三条**分支**。"
+        "回到上一条回复，下方的 ‹ 2 / 3 › 可以在它们之间切换。\n\n"
+        "产生分支的几种方式：\n\n"
+        "- **重新生成**（⌘R，或回复下方的循环箭头）：同一个问题再问一次，新回答成为并排的分支。"
+        "长按这个按钮，可以换一个模型来写。\n"
+        "- **编辑**：改你自己发过的消息，会另起一条分支，原来的不变。"
+        "这个对话的第一条消息就被编辑过一次，切过去看看。\n"
+        "- **回到这里**：在更早的某条消息上选「回到这里」，从那里接着写，之后的内容保留为分支。\n\n"
+        "给分支起个名字（「命名分支…」），或者加星标，之后更容易找到。"
+        "右侧「概览」的「结构」页画出整棵树，「分支」页把所有分支列出来，可以按名字、星标和摘要查找。")
+    u2 = c.u(None, "给第一章写一个开头句，安静一点，不要悬念。")
+    c.guide(u2, "雨下了一整夜，到天亮的时候，灯塔街的石板缝里长出了一层细细的绿。", label="安静的开头")
+    c.head = explain
+    c.ids = {"siren": r1, "explain": explain}
+    return c
+
+
+def guide_prompts():
+    c = Conv("3 · 提示词的三层", system="（这是「本对话」一层的示例。）回答尽量简短，用列表。", age_hours=3)
+    u = c.u(None, "怎么让模型一直按我想要的文风写，不用每次都重复要求？")
+    a = c.guide(u,
+        "把要求写进**系统提示词**。它由三层拼起来，从上到下依次是：\n\n"
+        "| 层 | 在哪里改 | 对谁生效 |\n"
+        "|---|---|---|\n"
+        "| 基础写作规范 | 设置 ▸ 通用 | 所有对话 |\n"
+        "| 项目文风 | 输入框旁的「系统提示词」按钮 | 这个项目里的所有对话 |\n"
+        "| 本对话 | 同上 | 只有这个对话 |\n\n"
+        "- 项目文风适合写叙事视角、时态、基调这类整部作品都要守的规矩。\n"
+        "- 本对话适合写这一章、这一场的特殊要求。\n"
+        "- 这个对话两层都填了示例。点「系统提示词」按钮能看到，展开「预览完整的系统提示词」能看到最终发给模型的全文。\n\n"
+        "每条回复都会记下它当时用的系统提示词，以后改了提示词，也能查到旧回复是在什么要求下写的。")
+    c.head = a
+    c.ids = {"layers": a}
+    return c
+
+
+SERIAL = [
+    ("我们按段落连载。第一段：林砚秋在雾港车站下车。",
+     "最后一班车进站的时候，站台上只有一盏灯是亮的。林砚秋提着箱子下车，雾从铁轨的尽头漫过来，很快就没过了他的膝盖。"),
+    ("第二段：他在车站外面叫不到车。",
+     "车站外面停着两辆黄包车，车夫都缩在雨篷底下。他报了灯塔街，两个车夫对看了一眼，都说不去。"),
+    ("第三段：他决定走过去。",
+     "他把大衣领子竖起来，往海的方向走。越往前走，汽笛声越清楚，三声一组，第三声总是短一点。"),
+    ("第四段：路上遇到一个提灯的孩子。",
+     "巷口有个孩子提着一盏煤油灯，站在雾里一动不动。林砚秋走近了，孩子才说：“灯塔街往左，先生。祁老三让我等你。”"),
+    ("第五段：他跟着孩子走到灯塔街口。",
+     "孩子走得很快，灯光在雾里一跳一跳。到了灯塔街口，他回头看，孩子和灯都不见了，只有那座废弃的灯塔，黑黑地立在海边。"),
+]
+
+
+def guide_compression():
+    c = Conv("4 · 长对话与压缩", age_hours=4)
+    parent = None
+    checkpoint = None
+    for i, (ask, reply) in enumerate(SERIAL):
+        u = c.u(parent, ask)
+        kw = {}
+        if i == 2:
+            kw["contextSummary"] = ("林砚秋坐最后一班车回到雾港。车站外的车夫都不肯去灯塔街，"
+                                    "他决定步行，朝着汽笛声走向海边。汽笛三声一组，第三声总是短一点。")
+        parent = c.guide(u, reply, **kw)
+        if i == 2:
+            checkpoint = parent
+    q = c.u(parent, "第三段那里写着「以上 6 条以前情提要发送给模型」，这是什么意思？")
+    a = c.guide(q,
+        "那是一个**压缩点**。对话越长，每次请求要发送的内容就越多，又慢又贵。"
+        "压缩会把前面的内容换成一段「前情提要」：\n\n"
+        "- 在结构图上右键某条消息，或者在消息的菜单里，选「压缩到这里」。"
+        "模型会把从开头到这条的内容写成提要，之后的请求只发提要，加上它后面的原文。\n"
+        "- 原文不会删除，对话里照常显示，只是多了一行标记。\n"
+        "- 「查看提要」可以看提要的内容；「取消压缩」恢复发送原文。\n"
+        "- 概览的「汇总」里可以设置自动压缩：上下文快到预算时自动压缩，保留后面一部分原文。\n\n"
+        "这个对话第三段的提要是手写的示例。概览的「汇总」里能看到每次请求大约要发送多少内容。")
+    c.head = a
+    c.ids = {"checkpoint": checkpoint, "explain": a}
+    return c
+
+
+def guide_manuscript():
+    c = Conv("5 · 稿件：把好的回复收进来", age_hours=5)
+    u = c.u(None, "写好的段落散在不同的对话和分支里，怎么整理成一份稿子？")
+    a = c.guide(u,
+        "用**稿件**。每个项目一份，点左侧栏里的项目名打开。\n\n"
+        "- **收进来**：对话里每条回复下方有「收入稿件」按钮，整条回复加到稿件末尾，并记下它来自哪个对话、"
+        "哪个模型。稿件里这一块和对话互不影响，对话以后怎么改，稿件里的都不变。\n"
+        "- **自己写**：稿件工具栏的「写一段」加在末尾；每一块下方的按钮可以在它后面插一段；"
+        "最上面有「在开头写一段」。自己写的内容和收进来的一样，都算正文。\n"
+        "- **修改**：编辑一块会保存为新版本，原文保留，用 ‹ › 切换。\n"
+        "- **结构**：点一块下方的星标，它就成了标题，出现在概览的「目录」里，点一下就跳过去。"
+        "比如写一块「第二幕」再标上星，就是一个分幕。\n"
+        "- **移除**：把这一块拿出稿件。收进来的回复移除后，可以重新收入。\n"
+        "- **里程碑**：⌘S 存一个里程碑，可以写一句备注。所有操作都记在概览的「历史」里。\n"
+        "- **摘要**：设置了辅助模型时，稿件顶部的摘要会在你停手几秒后自动更新。\n\n"
+        "这个项目的稿件就是用这几个对话里的回复拼成的。点左侧栏的「使用指南」打开看看。")
+    c.head = a
+    c.ids = {"manuscript": a}
+    return c
+
+
+def guide_more():
+    c = Conv("6 · 审阅模式、辅助模型和快捷键", age_hours=6)
+    u = c.u(None, "还有哪些常用的功能？")
+    a = c.guide(u,
+        "**审阅模式**（⇧⌘R）：中间只留下正文，连贯通读，适合写完一段之后从头看一遍。\n\n"
+        "**辅助模型**（设置 ▸ 通用）：选一个便宜、快的模型，它会在每条回复后发几次很短的请求，"
+        "用来起对话标题、写分支摘要、给出输入框上方的建议，以及更新稿件摘要。不设置也能正常写作。\n\n"
+        "**价格**（设置 ▸ 价格）：花费按公开的价格表估算，价格表每周自动更新，也可以自己改某个模型的价格。\n\n"
+        "| 快捷键 | 作用 |\n"
+        "|---|---|\n"
+        "| ⌘N | 新对话 |\n"
+        "| ⇧⌘N | 新项目 |\n"
+        "| ⌘↩ | 发送 |\n"
+        "| ⌘. | 停止生成 |\n"
+        "| ⌘R | 重新生成最后一条回复 |\n"
+        "| ⇧⌘R | 审阅模式 |\n"
+        "| ⌥⌘M | 显示或隐藏概览 |\n"
+        "| ⌘S | 在稿件里存一个里程碑 |\n\n"
+        "想再看一遍这份指南，可以从菜单 **帮助 ▸ 添加使用指南** 重新加入。")
+    c.head = a
+    c.ids = {"more": a}
+    return c
+
+
+def guide_project():
+    convs = [guide_start(), guide_branches(), guide_prompts(), guide_compression(), guide_manuscript(), guide_more()]
+    start, branches, prompts, compression, manuscript, more = convs
+    m = Manuscript(convs)
+    m.write("h1", "一　开始之前", heading=True)
+    m.collect("intro", start, start.ids["intro"])
+    m.write("note", "（这一段是直接在稿件里写的。自己写的内容和收进来的回复一样算正文，可以插在任何位置。）")
+    m.write("h2", "二　分支与提示词", heading=True)
+    m.collect("siren", branches, branches.ids["siren"])
+    m.collect("branches", branches, branches.ids["explain"])
+    m.remove("siren")
+    m.collect("layers", prompts, prompts.ids["layers"])
+    m.edit("layers",
+           "系统提示词分三层：设置里的**基础写作规范**对所有对话生效；**项目文风**对一个项目里的所有对话生效；"
+           "**本对话**只对当前对话生效。后两层都在输入框旁的「系统提示词」按钮里改。\n\n"
+           "（这一块在稿件里改写过：它有两个版本，用下方的 ‹ › 切回收入时的原文。）")
+    m.collect("compression", compression, compression.ids["explain"])
+    m.write("h3", "三　稿件", heading=True)
+    m.collect("manuscript", manuscript, manuscript.ids["manuscript"])
+    m.collect("more", more, more.ids["more"])
+    m.milestone("使用指南初稿")
+    m.summary = ("这份稿件是 Inkstone 的使用指南，由六个示例对话里的回复收集、改写而成。"
+                 "开始之前：介绍项目、对话、稿件三层结构，以及添加 Provider 和 API Key 的方法。"
+                 "分支与提示词：讲重新生成、编辑、回到这里如何产生分支，系统提示词的三层，以及长对话的压缩。"
+                 "稿件：说明收入、撰写、版本、结构标识、移除和里程碑，最后列出审阅模式、辅助模型和常用快捷键。")
+    return project("使用指南", convs, tutorial=True,
+                   style="（这是「项目文风」一层的示例。）面向第一次使用 Inkstone 的作者，说明要具体，指出按钮在哪里。",
+                   manuscript=m)
+
+
+# ---------------------------------------------------------------------------
+# 示例：雾港 — a story project with a manuscript (shipped to everyone)
+# ---------------------------------------------------------------------------
+
+def chapter_one():
+    c = Conv("第一章：雨夜", age_hours=30)
+    u1 = c.u(None, "第一章开头：林砚秋坐最后一班车回到雾港。车站里的一个场景，400 字左右。")
+    a1 = c.a(u1, "汽笛响了三声，第三声比前两声短。雾港的人都知道，这意味着有船没能进港。\n\n"
+                 "林砚秋在车站的长椅上坐到最后一班车开走。候车室里只剩一个扫地的老人，扫帚从他脚边绕过去，"
+                 "又绕回来，像是在确认他还在。\n\n"
+                 "“等人？”老人问。\n\n“不等。”\n\n"
+                 "老人没有再问。林砚秋把手插进大衣口袋，指尖碰到那封信。信封的边角已经磨圆了，但封口还是好的。"
+                 "三年里他无数次想把它拆开，每一次都只是把它换到另一只口袋里。\n\n"
+                 "钟敲了十一下。他站起来，提起箱子。箱子很轻，里面除了两件换洗衣服，只有一张母亲年轻时的照片。",
+             model=OPUS, provider="Anthropic", summary="车站长椅、扫地老人、没拆的信")
+    u2 = c.u(a1, "接着写他走出车站，第一次看见灯塔街。")
+    a2 = c.a(u2, "车站外面没有车。雾从海上走进城里，走得很慢，先吃掉码头，再吃掉灯塔街，"
+                 "最后吃掉十七号门口那盏灯。\n\n"
+                 "林砚秋站在街口。废弃的灯塔立在海边，铁锈从塔顶一路流到地面，像一道干掉的泪痕。"
+                 "他记得小时候母亲说过，灯塔灭的那天，雾港就开始有雾季了。他那时候不信，现在也不信。\n\n"
+                 "他往前走了一步，又停下。整条街都是鱼腥味，只有一个地方多了一股煤油味。")
+    c.head = a2
+    c.ids = {"station": a1, "street": a2}
+    return c
+
+
+def harbor_project():
+    one, three, bio, wide = chapter_one(), chapter_three(), markdown_bio(), wide_tree()
+    bio.title = "人物小传：唐婉"
+    convs = [c.sample() for c in (one, three, bio, wide)]
+    m = Manuscript(convs)
+    m.write("act1", "第一幕　雨夜", heading=True)
+    m.collect("station", one, one.ids["station"])
+    m.collect("street", one, one.ids["street"])
+    m.write("bridge", "那天夜里他没有去旅馆。他在街口站了很久，等雾把废弃的灯塔整个吃掉，才往十七号走。")
+    m.write("act2", "第二幕　灯塔街十七号", heading=True)
+    m.collect("busy", three, three.ids["busy"])
+    m.remove("busy")
+    m.collect("accent", three, three.ids["accent"])
+    m.edit("accent", three_edit())
+    m.collect("upstairs", three, three.ids["upstairs"])
+    m.milestone("第一幕初稿")
+    m.summary = ("林砚秋在母亲去世三年后，坐最后一班车回到被海雾笼罩的雾港。他口袋里装着一封始终没有拆开的信，"
+                 "在车站坐到深夜，又独自走到灯塔街。第二幕里，房东祁老三以过重的渔民口音、后颈的新疤和钥匙上母亲习惯缠的红线"
+                 "让他隐约不安；他上楼走到母亲的房门前，听见本该空着的隔壁有人挪动椅子，双方隔着一层木板对峙。")
+    return project("示例：雾港", convs, tutorial=True,
+                   assets=["lin", "qi", "tang", "harbor", "no17", "tax", "style-cold"],
+                   style="第三人称限知视角，过去时。冷峻白描：少用形容词，不写心理独白，对白不加提示语。",
+                   manuscript=m)
+
+
+def three_edit():
+    return ("雨把灯塔街泡软了。林砚秋拖着箱子走到十七号门口，杂货铺的灯还亮着，玻璃上全是水汽。\n\n"
+            "他敲了两下。里面先是咂嘴的声音，然后门开了。\n\n"
+            "“林家的。”祁老三说。他的口音比三年前更重，尾音往下沉，“雨大，进来。”\n\n"
+            "铺子里有一股鱼腥和煤油混在一起的味道。祁老三弯腰去够柜台下面的钥匙，林砚秋看见他后颈上有一道新结的疤。\n\n"
+            "钥匙上缠着一根红线，是他母亲的习惯。\n\n"
+            "“谁缠的？”\n\n"
+            "祁老三咂了一下嘴。“一直就缠着。”")
+
+
+# ---------------------------------------------------------------------------
+# Test-only content (debug builds)
+# ---------------------------------------------------------------------------
+
+def render_test():
+    c = Conv("渲染测试：Markdown、表格与公式", age_hours=40)
+    u = c.u(None, "把潮汐历整理成一张表，再写出潮高的估算公式。")
+    a = c.a(u, "## 潮汐历（节选）\n\n"
+               "| 潮月 | 最大潮高 | 备注 |\n"
+               "|:---|---:|:---:|\n"
+               "| 一月·白潮 | 4.2 米 | 开港 |\n"
+               "| 七月·赤潮 | 6.8 米 | 全年最高 |\n"
+               "| 十三月·无潮 | 0 米 | 禁航九天 |\n\n"
+               "潮高近似为两个分潮的叠加，行内写作 $h(t) = A_1\\cos(\\omega_1 t) + A_2\\cos(\\omega_2 t)$，"
+               "单独成行：\n\n"
+               "$$\nh_{\\max} \\approx A_1 + A_2 = \\sum_{i=1}^{2} A_i\n$$\n\n"
+               "```\n代码块：潮高 = 月相系数 × 基准潮高\n```\n\n"
+               "> 引用：无潮月里，星星的位置会说真话。",
+            model=GEM, provider="Google Gemini", tokens=[700, 380, 0])
+    c.head = a
+    c.ids = {"table": a}
+    return c
+
+
+def test_projects():
+    pending, empty, deep, render = pending_states(), empty_conv(), deep_chain(), render_test()
+    m = Manuscript([pending, empty, deep, render])
+    m.write("h", "渲染", heading=True)
+    m.collect("table", render, render.ids["table"])
+    edge = project("测试：边界情况", [pending, empty, deep, render], assets=["lin"], manuscript=m)
+    salt = project("测试：盐与星图", [tide_calendar(), bushy_tree()], assets=["tang", "tide", "style-cold"])
+    blank = project("测试：空项目", [])
+    return [edge, salt, blank]
 
 
 def main():
-    data = {
-        "assets": ASSETS,
-        "projects": [
-            {"name": "雾港", "assets": ["lin", "qi", "tang", "harbor", "no17", "tax", "style-cold"],
-             "conversations": [c.json() for c in (chapter_three(), markdown_bio(), wide_tree(),
-                                                  pending_states(), empty_conv(), deep_chain())]},
-            {"name": "盐与星图", "assets": ["tang", "tide", "style-cold"],
-             "conversations": [c.json() for c in (tide_calendar(), bushy_tree())]},
-            {"name": "空项目", "assets": [], "conversations": []},
-        ],
-    }
+    data = {"assets": ASSETS, "projects": [guide_project(), harbor_project(), *test_projects()]}
+    used = {key for p in data["projects"] for key in p["assets"]}
+    assert used <= {a["key"] for a in ASSETS}, used
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    manuscript_root = OUT.parent.parent.parent / "TestData" / "Manuscript"
-    for rel, text in MANUSCRIPTS.items():
-        path = manuscript_root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-
-    counts = [(p["name"], [(c["title"], len(c["nodes"])) for c in p["conversations"]]) for p in data["projects"]]
-    for name, convs in counts:
-        print(name)
-        for title, n in convs:
-            print(f"  {n:4d}  {title}")
+    for p in data["projects"]:
+        steps = len((p["manuscript"] or {}).get("steps", []))
+        print(f"{p['name']}{'（教程）' if p['tutorial'] else ''}  稿件步骤 {steps}")
+        for c in p["conversations"]:
+            print(f"  {len(c['nodes']):4d}  {c['title']}")
     print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
 
 

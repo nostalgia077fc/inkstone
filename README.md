@@ -4,13 +4,15 @@ English | [中文](README.zh-CN.md)
 
 A macOS writing client for working on fiction with large language models. Conversations branch instead of being overwritten. Every regeneration, edit and rollback is kept as a branch you can return to.
 
-Status: early (0.1.0), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade.
+Status: early (0.2.0), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade.
 
 ## Features
 
 - **Branching conversations**
   - Regenerate a reply, possibly with another model; edit any message; roll back to any point. Each one opens a branch.
   - A map (结构) and a branch list show the whole tree. Click a node to jump there.
+- **Manuscript**: one per project; click the project name to open it. Collect whole replies from any conversation or branch, write your own passages between them, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the auxiliary model keeps a summary on top.
+- **Tutorial**: 帮助 ▸ 添加使用指南 adds a guide project and a sample story next to your own work.
 - **Providers**
   - Anthropic, OpenAI-compatible endpoints (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…) and Google Gemini.
   - API keys are stored in the macOS Keychain only.
@@ -79,7 +81,6 @@ This runs the tests for the platform-independent core: providers, tree layout, M
 | `Inkstone/` | The macOS app: SwiftUI views, SwiftData models, the chat engine |
 | `Packages/InkstoneKit/` | Core library with no UI: LLM providers and streaming, tree index and layout, Markdown and math parsing, prompts, prices |
 | `InkstoneTests/` | App tests (chat engine, compression) |
-| `Tools/make_seed.py` | Generates the test content for the 开发 ▸ 载入测试数据 menu |
-| `TestData/` | Sample manuscript used by the seed generator |
+| `Tools/make_seed.py` | Generates the tutorial (帮助 ▸ 添加使用指南) and the debug test data (开发 ▸ 载入测试数据) |
 
 Data lives in the app sandbox. iCloud sync is not enabled yet.

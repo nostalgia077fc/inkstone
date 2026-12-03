@@ -74,14 +74,25 @@ struct RootView: View {
             stop: conversation.flatMap { c in engine.isGenerating(in: c) ? { engine.stop(c) } : nil },
             toggleReviewMode: conversation.map { _ in { toggleReviewMode() } }
         )
+        actions.addTutorial = {
+            SampleContent.confirmAndRun(
+                title: "添加使用指南？",
+                message: "会在项目列表最上面加入「使用指南」和「示例：雾港」两个项目。现有的项目和对话不受影响。",
+                confirm: "添加"
+            ) {
+                if let project = try SampleContent.addTutorial(context, engine: engine) {
+                    selection = project.id
+                }
+            }
+        }
         #if DEBUG
         actions.loadTestData = {
-            SeedLoader.confirmAndRun(
+            SampleContent.confirmAndRun(
                 title: "载入测试数据？",
-                message: "会删除所有项目、对话、章节和素材，换成内置的测试内容。Provider 和 API Key 不受影响。"
+                message: "会先备份数据库，再删除所有项目、对话、稿件和素材，换成内置的使用指南和测试内容。Provider 和 API Key 不受影响。"
             ) {
                 selection = nil
-                try SeedLoader.replaceContent(context, engine: engine)
+                try SampleContent.replaceContent(context, engine: engine)
             }
         }
         actions.copySummaries = conversation.map { c in {
@@ -93,12 +104,12 @@ struct RootView: View {
             NSPasteboard.general.setString("标题：\(c.title)\n" + lines.joined(separator: "\n"), forType: .string)
         } }
         actions.clearContent = {
-            SeedLoader.confirmAndRun(
+            SampleContent.confirmAndRun(
                 title: "清空所有内容？",
-                message: "会删除所有项目、对话、章节和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
+                message: "会删除所有项目、对话、稿件和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
             ) {
                 selection = nil
-                try SeedLoader.clearContent(context, engine: engine)
+                try SampleContent.clearContent(context, engine: engine)
             }
         }
         #endif

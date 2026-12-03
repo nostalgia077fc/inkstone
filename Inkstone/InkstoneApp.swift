@@ -69,6 +69,7 @@ struct WindowActions {
     var regenerate: (() -> Void)?
     var stop: (() -> Void)?
     var toggleReviewMode: (() -> Void)?
+    var addTutorial: () -> Void = {}
     #if DEBUG
     var loadTestData: () -> Void = {}
     var clearContent: () -> Void = {}
@@ -109,6 +110,10 @@ struct InkstoneCommands: Commands {
             Button("在新窗口中打开结构") { actions?.openBranchMapWindow?() }
                 .keyboardShortcut("m", modifiers: [.command, .option, .shift])
                 .disabled(actions?.openBranchMapWindow == nil)
+        }
+        CommandGroup(replacing: .help) {
+            Button("添加使用指南") { actions?.addTutorial() }
+                .disabled(actions == nil)
         }
         #if DEBUG
         CommandMenu("开发") {

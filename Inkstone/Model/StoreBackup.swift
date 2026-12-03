@@ -13,24 +13,29 @@ enum StoreBackup {
         guard defaults.string(forKey: versionKey) != current else { return }
         defer { defaults.set(current, forKey: versionKey) }
 
+        do {
+            try backUp(storeURL: storeURL, label: "before-v\(current)")
+        } catch {
+            NSLog("Inkstone: store backup failed: \(error)")
+        }
+    }
+
+    /// Copies the store (with its write-ahead log) to `Backups/<label>-<timestamp>/`, keeping the newest 5.
+    static func backUp(storeURL: URL, label: String) throws {
         let fileManager = FileManager.default
         guard fileManager.fileExists(atPath: storeURL.path) else { return }
         let stamp = ISO8601DateFormatter().string(from: .now).replacingOccurrences(of: ":", with: "-")
         let root = storeURL.deletingLastPathComponent().appending(path: "Backups")
-        let folder = root.appending(path: "before-v\(current)-\(stamp)")
-        do {
-            try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
-            // The store plus its write-ahead log and shared-memory files.
-            for suffix in ["", "-wal", "-shm"] {
-                let source = URL(filePath: storeURL.path + suffix)
-                if fileManager.fileExists(atPath: source.path) {
-                    try fileManager.copyItem(at: source, to: folder.appending(path: source.lastPathComponent))
-                }
+        let folder = root.appending(path: "\(label)-\(stamp)")
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        // The store plus its write-ahead log and shared-memory files.
+        for suffix in ["", "-wal", "-shm"] {
+            let source = URL(filePath: storeURL.path + suffix)
+            if fileManager.fileExists(atPath: source.path) {
+                try fileManager.copyItem(at: source, to: folder.appending(path: source.lastPathComponent))
             }
-            prune(root, keep: 5)
-        } catch {
-            NSLog("Inkstone: store backup failed: \(error)")
         }
+        prune(root, keep: 5)
     }
 
     #if DEBUG

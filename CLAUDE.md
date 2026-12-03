@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，首个版本标签 `v0.1.0`。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（稿件和使用指南）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -30,9 +30,9 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- v0.1.0 时有 41 个 app 测试和 64 个 InkstoneKit 测试；`feature/manuscript` 上是 50 个和 66 个，全部通过，编译没有警告。
+- v0.2.0 时有 54 个 app 测试和 66 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
-- 测试数据从 Debug ▸ 载入测试数据 载入，这会替换现有内容，必须先问作者。这些数据由 `Tools/make_seed.py` 生成。
+- 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。改了功能或界面文字，记得同步改使用指南里的说明。
 - 在 app 里试改动又不想动作者的数据：Debug 构建加启动参数 `-InkstoneTestStore <名字>`，app 会把真实数据库复制一份（只在第一次）再打开副本。先退出正在运行的 app，再用下面的命令启动：
 
   ```bash
@@ -41,9 +41,9 @@ cd Packages/InkstoneKit && swift test
 
 ## 代码结构要点
 
-- `Inkstone/Model/Models.swift`：当前的数据结构是 SchemaV7（`feature/manuscript`；`main` 上还是 V6），迁移计划是 `InkstoneMigrationPlan`。
+- `Inkstone/Model/Models.swift`：当前的数据结构是 SchemaV7，迁移计划是 `InkstoneMigrationPlan`。
   - 改模型就新增一个 SchemaV8，加进迁移计划，旧版本冻结在 `SchemaVn.swift` 里。
-  - 还没合并进 `main` 的版本（目前是 V7）可以直接改；合并进 `main`、作者开始用之后就冻结。
+  - V7 已随 v0.2.0 发布，冻结了；下一次改模型从 SchemaV8 开始。
   - 不要随手改模型属性的默认值，那会改变数据结构。
   - 每次升级前 app 会自动备份数据库（StoreBackup）。
 - `Inkstone/Chat/ChatEngine.swift`：发送、分支、重新生成、压缩、删除消息都在这里。路径工具用 `path(to:in:)` 和 `isHead(_:)`。
@@ -63,7 +63,7 @@ cd Packages/InkstoneKit && swift test
 
 ## 下一步
 
-- **稿件**第一版在 `feature/manuscript` 分支上，等作者在自己的数据上试用后再合并到 `main`。
+- **稿件**第一版已随 v0.2.0 合并进 `main`。导出和从操作记录恢复暂不做。
 - **素材库**还要先讨论。已定：引用素材用快照；跨对话衔接是把对话压缩后导入素材库。还有两个问题没有答复：
   1. 素材种类是固定四类（人物、地点、设定、笔记），还是用自定义标签？
   2. 项目的「常用素材」是自动记录，还是手动添加？
