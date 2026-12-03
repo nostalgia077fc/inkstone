@@ -2,36 +2,19 @@ import InkstoneKit
 import SwiftData
 import SwiftUI
 
-/// Inspector pane 汇总: spend, model use, context and stats for the conversation or its project.
+/// Inspector pane 汇总 for a conversation: spend, model use, context and stats of this conversation.
+/// The project's figures are on the manuscript page (ManuscriptInfoPanel).
 struct InfoPanel: View {
     let conversation: Conversation
     @Environment(ChatEngine.self) private var engine
-    @AppStorage("infoPanelScope") private var scope = Scope.conversation
     @State private var book = PriceBook.shared
-
-    enum Scope: String { case conversation, project }
 
     var body: some View {
         VStack(spacing: 0) {
-            InspectorHeader("汇总") {
-                Picker("", selection: $scope) {
-                    Text("对话").tag(Scope.conversation)
-                    Text("项目").tag(Scope.project)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .controlSize(.small)
-                .fixedSize()
-                .padding(.trailing, 6)
-                .disabled(conversation.project == nil)
-            }
+            InspectorHeader("汇总")
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if scope == .project, let project = conversation.project {
-                        ProjectInfo(project: project, spend: spend(of: project.sortedConversations, extraAux: project.manuscriptAuxCost))
-                    } else {
-                        ConversationInfo(conversation: conversation, spend: spend(of: [conversation]))
-                    }
+                    ConversationInfo(conversation: conversation, spend: spend(of: [conversation]))
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,11 +24,11 @@ struct InfoPanel: View {
         }
     }
 
-    private func spend(of conversations: [Conversation], extraAux: Double = 0) -> Spend {
+    private func spend(of conversations: [Conversation]) -> Spend {
         _ = book.table?.fetchedAt          // refresh when prices arrive
         _ = book.overrides.count
         _ = engine.revision
-        return Spend(conversations: conversations, extraAux: extraAux, price: engine.priceLookup)
+        return Spend(conversations: conversations, price: engine.priceLookup)
     }
 }
 
