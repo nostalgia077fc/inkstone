@@ -17,6 +17,21 @@ enum TextSettings {
     static let serifRepliesKey = "serifReplies"
 }
 
+/// Conversations that open at their first message instead of their last. The tutorial's guide
+/// conversations are read from the top; SampleContent marks them when it adds them.
+enum ReadingSettings {
+    static let fromTopKey = "conversationsReadFromTop"
+
+    static func opensAtTop(_ id: UUID, _ defaults: UserDefaults = .standard) -> Bool {
+        defaults.stringArray(forKey: fromTopKey)?.contains(id.uuidString) == true
+    }
+
+    static func markOpensAtTop(_ ids: [UUID], _ defaults: UserDefaults = .standard) {
+        guard !ids.isEmpty else { return }
+        defaults.set((defaults.stringArray(forKey: fromTopKey) ?? []) + ids.map(\.uuidString), forKey: fromTopKey)
+    }
+}
+
 /// User settings for the writing prompt (stored in UserDefaults; edited in Settings ▸ 通用).
 enum PromptSettings {
     static let enabledKey = "writingBaseEnabled"

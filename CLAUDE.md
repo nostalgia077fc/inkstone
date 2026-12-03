@@ -32,7 +32,8 @@ cd Packages/InkstoneKit && swift test
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
 - v0.2.0 时有 54 个 app 测试和 66 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
-- 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。改了功能或界面文字，记得同步改使用指南里的说明。
+- 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
+- **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南（`Tools/make_seed.py` 里的「使用指南」项目，改完重新生成 JSON）。改了界面文字或行为，也要同步改指南里的说明。
 - 在 app 里试改动又不想动作者的数据：Debug 构建加启动参数 `-InkstoneTestStore <名字>`，app 会把真实数据库复制一份（只在第一次）再打开副本。先退出正在运行的 app，再用下面的命令启动：
 
   ```bash

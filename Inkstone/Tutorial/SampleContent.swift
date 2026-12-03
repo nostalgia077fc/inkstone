@@ -23,6 +23,8 @@ enum SampleContent {
     struct SeedProject: Decodable {
         var name: String
         var tutorial: Bool
+        /// Its conversations open at the first message (the guide is read from the top).
+        var readFromTop: Bool?
         var stylePrompt: String
         var assets: [String]
         var conversations: [SeedConversation]
@@ -86,7 +88,7 @@ enum SampleContent {
         let top = try context.fetch(FetchDescriptor<Project>()).map(\.sortIndex).min() ?? 0
         let tutorial = file.projects.filter(\.tutorial)
         let added = insert(tutorial, assets: file.assets, reusing: existing, firstSortIndex: top - Double(tutorial.count),
-                           context: context)
+                           context: context, defaults: engine.defaults)
         try context.save()
         engine.invalidateTrees()
         return added.first
@@ -95,7 +97,8 @@ enum SampleContent {
     /// Inserts projects with their conversations, manuscripts and the library assets they use.
     @discardableResult
     static func insert(_ projects: [SeedProject], assets seedAssets: [SeedAsset], reusing existing: [Asset] = [],
-                       firstSortIndex: Double = 0, context: ModelContext) -> [Project] {
+                       firstSortIndex: Double = 0, context: ModelContext,
+                       defaults: UserDefaults = .standard) -> [Project] {
         let provider = try? context.fetch(FetchDescriptor<ProviderConfig>(sortBy: [SortDescriptor(\.sortIndex)])).first
         let needed = Set(projects.flatMap(\.assets))
         var assets: [String: Asset] = [:]
@@ -117,6 +120,9 @@ enum SampleContent {
             context.insert(project)
             project.assets = seed.assets.compactMap { assets[$0] }
             let conversations = seed.conversations.map { insert($0, into: project, provider: provider, context: context) }
+            if seed.readFromTop == true {
+                ReadingSettings.markOpensAtTop(conversations.map(\.conversation.id), defaults)
+            }
             if let manuscript = seed.manuscript {
                 build(manuscript, in: project, conversations: conversations, context: context)
             }
@@ -288,6 +294,7 @@ enum SampleContent {
         try context.delete(model: Project.self)
         try context.delete(model: Asset.self)
         try context.save()
+        engine.defaults.removeObject(forKey: ReadingSettings.fromTopKey)
         engine.invalidateTrees()
     }
 
@@ -299,7 +306,7 @@ enum SampleContent {
             try StoreBackup.backUp(storeURL: url, label: "before-test-data")
         }
         try clearContent(context, engine: engine)
-        insert(file.projects, assets: file.assets, context: context)
+        insert(file.projects, assets: file.assets, context: context, defaults: engine.defaults)
         try context.save()
         engine.invalidateTrees()
     }

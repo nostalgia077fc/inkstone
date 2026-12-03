@@ -59,6 +59,11 @@ import Testing
         let guide = try #require(first)
         let spend = Spend(conversations: guide.sortedConversations, extraAux: guide.manuscriptAuxCost, price: h.engine.priceLookup)
         #expect(spend.total == 0 && spend.models.isEmpty)
+        // The guide's conversations open at the top; the sample story and the author's own do not.
+        let opensAtTop = { (c: Conversation) in ReadingSettings.opensAtTop(c.id, h.defaults) }
+        #expect(guide.sortedConversations.count == 8 && guide.sortedConversations.allSatisfy(opensAtTop))
+        #expect(!all[1].sortedConversations.contains(where: opensAtTop))
+        #expect(!opensAtTop(h.conversation))
     }
 
     @Test func theTutorialManuscriptShowsEachFeature() async throws {
@@ -66,9 +71,9 @@ import Testing
         let guide = try #require(try SampleContent.addTutorial(h.container.mainContext, engine: h.engine))
         let engine = h.engine
 
-        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿"])
+        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿", "四　写作、阅读与设置"])
         let blocks = engine.blocks(of: guide)
-        #expect(blocks.count == 11)
+        #expect(blocks.count == 15)
         // Collected blocks lead back to their reply.
         let collected = blocks.filter { $0.sourceNodeID != nil }
         #expect(!collected.isEmpty)

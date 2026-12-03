@@ -93,7 +93,9 @@ private struct TranscriptView: View {
                 .padding(.horizontal, 28)
                 .frame(maxWidth: .infinity)
             }
-            .defaultScrollAnchor(.bottom, for: .initialOffset)
+            // Conversations open at the latest message, except the tutorial's, which are read from the top.
+            .defaultScrollAnchor(ReadingSettings.opensAtTop(conversation.id, engine.defaults) ? .top : .bottom,
+                                 for: .initialOffset)
             .onScrollGeometryChange(for: Bool.self, of: { geometry in
                 geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
             }) { _, atBottom in
