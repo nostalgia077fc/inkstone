@@ -63,7 +63,7 @@
 - **点「编辑」、改完点「保存」才产生新版本。** 平时只读；旧版本都留着，可以切换查看。每次 @ 钉住的是当时的那一版：两次 @ 之间素材改过，前一次仍用旧版，后一次用新版。
 - 第一版只做素材本身和 @ 素材；@ 对话放到下一轮。
 
-### 实现（第一版，2026-12-04）
+### 实现（第一版，2026-12-04，随 v0.3.0 发布）
 
 - 数据：SchemaV8 新增 `AssetVersion`（版本号、标题、正文，保存后不再改），`Asset` 加了 `deletedAt`（回收站）。V7 里素材的 `body` 在启动时搬进第一版。`kindRaw` 和 `projects` 不再使用。
 - 引用不单独建表：消息正文里存 `⟦@版本 ID⟧`，需要时从路径上解析。草案里的「新增引用：消息 → 素材的某一版」就是这个标记。
@@ -137,7 +137,7 @@ Settled with the author on 2026-12-03: how assets enter the writing flow; the in
 - **A new version is made only by clicking Edit and then Save.** Otherwise the asset is read-only; old versions are kept and can be viewed. Each @ pins the version current at that moment: if the asset changes between two @s, the earlier one keeps the old version and the later one uses the new one.
 - The first version covers assets and @ assets only; @ conversations come in the next round.
 
-### Implementation (first version, 2026-12-04)
+### Implementation (first version, 2026-12-04, shipped in v0.3.0)
 
 - Data: SchemaV8 adds `AssetVersion` (number, title, text; never changed once saved), and `Asset` gains `deletedAt` (trash). A V7 asset's `body` moves into its first version at launch. `kindRaw` and `projects` are no longer used.
 - References have no table of their own: message text stores `⟦@version id⟧`, parsed from the path when needed. This marker is the draft's "reference: message → a version of an asset".
