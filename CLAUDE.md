@@ -20,6 +20,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
 - 仓库是公开的，不要提交个人信息、团队 ID 或 Key。签名团队写在被 git 忽略的 `Config/Local.xcconfig` 里，`project.yml` 里不放签名设置。
 - `local-backups/` 被 git 忽略，里面有旧的 42 个提交的历史备份（bundle）和一份旧数据库备份，不要删。
+- `local-research/` 也被 git 忽略，放测试的原始内容（比如跨语言测试的脚本和全部模型输出，结论在 `docs/llm-language-test.md`），不要删。
 
 ## 构建、测试、运行
 

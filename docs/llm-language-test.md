@@ -2,7 +2,7 @@
 
 2026-12-04 · claude-opus-5-5、deepseek-v4-pro
 
-为中英双语做准备而做的一次实测。中文在前，English follows.
+为中英双语做准备而做的一次实测。测试脚本和全部原始输出在本地被 git 忽略的 `local-research/llm-language-test-2026-12-04/` 里，没有进仓库。中文在前，English follows.
 
 ---
 

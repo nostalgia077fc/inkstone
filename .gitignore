@@ -9,3 +9,6 @@ local-backups/
 
 # Personal signing settings
 Config/Local.xcconfig
+
+# Local research data (test runs, raw model outputs)
+local-research/
