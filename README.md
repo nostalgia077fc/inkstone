@@ -20,10 +20,10 @@ Status: early (0.2.1), personal use. The data format may still change between ve
 - **Reading**: replies render as Markdown, including tables and LaTeX math. Book fonts, separate sizes for reply and interface text, and a review mode for reading straight through.
 - **Context compression**: when a conversation nears its budget, earlier messages are condensed into an editable "story so far" written by the conversation's own model.
 - **Utility model** (optional): node and path summaries, automatic titles, and suggestions for what to say next.
-- **Cost estimates** from [LiteLLM's public price table](https://github.com/BerriAI/litellm), refreshed weekly, with manual overrides.
 - **Interface in Simplified Chinese or English**: follows the system language by default; change it in Settings ▸ General ▸ Language.
+- **Cost estimates** from [LiteLLM's public price table](https://github.com/BerriAI/litellm), refreshed weekly, with manual overrides.
 
-Planned work and decisions are listed in [TODO.md](TODO.md). It is written in Chinese.
+Planned work and decisions are listed in [TODO.md](TODO.md), which is in Chinese. Design notes in [docs/](docs/) are in both Chinese and English.
 
 ## Requirements
 
@@ -82,6 +82,9 @@ This runs the tests for the platform-independent core: providers, tree layout, M
 | `Inkstone/` | The macOS app: SwiftUI views, SwiftData models, the chat engine |
 | `Packages/InkstoneKit/` | Core library with no UI: LLM providers and streaming, tree index and layout, Markdown and math parsing, prompts, prices |
 | `InkstoneTests/` | App tests (chat engine, compression) |
-| `Tools/make_seed.py` | Generates the tutorial (帮助 ▸ 添加使用指南) and the debug test data (开发 ▸ 载入测试数据) |
+| `Inkstone/Localizable.xcstrings` | Interface strings: Simplified Chinese is the source language, with English translations |
+| `Tools/l10n_en.py` | Writes the English translations into the string catalog; `--check` lists missing and unused keys |
+| `Tools/make_seed.py` | Generates the tutorial (Help ▸ Add User Guide) and the debug test data (Develop ▸ Load Test Data) |
+| `docs/` | Design notes and test reports, in Chinese and English |
 
 Data lives in the app sandbox. iCloud sync is not enabled yet.

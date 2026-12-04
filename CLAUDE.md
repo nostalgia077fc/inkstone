@@ -48,6 +48,7 @@ cd Packages/InkstoneKit && swift test
 - 自定义视图的文字参数用 `LocalizedStringKey`，计算出来的字符串用 `String(localized:)`，不需要翻译的用 `Text(verbatim:)`。
 - InkstoneKit 不带资源，里面面向用户的中文由 app 里的 `KitStrings` 翻译。
 - 数据库里存的「新对话」「手动编辑」保持中文，只在显示时翻译（`displayTitle`、`displaySource`），不要改存储的值。
+- 仓库文档中英双语：README.md 和 README.zh-CN.md 要同步改；`docs/` 里的文档中文在前、英文在后，改了中文也要改英文。TODO.md 和 CLAUDE.md 只用中文。
 - 中文界面不要夹英文术语：用服务商、API 密钥、接口地址；产品名、token、模型 ID 保留原文。
 - 测试固定用中文跑（scheme 的 test language 是 zh-Hans）。作者系统语言是英文优先，app 默认会是英文界面。
 
