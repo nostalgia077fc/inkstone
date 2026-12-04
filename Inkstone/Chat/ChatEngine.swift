@@ -66,7 +66,7 @@ final class ChatEngine {
     @ObservationIgnored private var background: [UUID: Task<Void, Never>] = [:]
 
     init(context: ModelContext, defaults: UserDefaults = .standard,
-         makeProvider: @escaping (ProviderConfig) -> any LLMProvider = { ProviderFactory.make($0.endpoint) }) {
+         makeProvider: @escaping (ProviderConfig) -> any LLMProvider = { $0.makeProvider() }) {
         self.context = context
         self.defaults = defaults
         self.makeProvider = makeProvider

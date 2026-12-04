@@ -19,6 +19,10 @@ def p(one, other):
 
 
 EN = {
+    "读不到钥匙串里已保存的密钥（错误 %@），原来的密钥没有动。重新填写并保存会替换它。":
+        "Couldn't read the saved key from the Keychain (error %@). The saved key was left as it is; entering and saving a key here replaces it.",
+    "读不到钥匙串里的 API 密钥（错误 %@），请求没有发出。如果系统弹出钥匙串授权，请点「始终允许」；也可以在 设置 ▸ 服务商 里重新填写密钥。":
+        "Couldn't read the API key from the Keychain (error %@), so the request wasn't sent. If macOS asks for Keychain access, choose Always Allow; or enter the key again in Settings ▸ Providers.",
     # Units, counts, punctuation
     " / 百万 tokens": " / million tokens",
     " · %.0f tokens/秒": " · %.0f tokens/s",

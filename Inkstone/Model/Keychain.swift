@@ -12,8 +12,16 @@ nonisolated enum Keychain {
     /// `nil` value = looked up and not found.
     private static let cache = Mutex<[UUID: String?]>([:])
 
-    static func apiKey(for id: UUID) -> String? {
-        if let cached = cache.withLock({ $0[id] }) { return cached }
+    /// What a Keychain read found. `failed` (the access prompt was denied, the keychain is locked…)
+    /// is not the same as "no key": a request must not go out without the key the author saved.
+    enum Lookup: Equatable {
+        case found(String)
+        case missing
+        case failed(OSStatus)
+    }
+
+    static func lookup(for id: UUID) -> Lookup {
+        if let cached = cache.withLock({ $0[id] }) { return cached.map(Lookup.found) ?? .missing }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -23,12 +31,23 @@ nonisolated enum Keychain {
         ]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        let key = (status == errSecSuccess ? result as? Data : nil).flatMap { String(data: $0, encoding: .utf8) }
-        // Don't cache a denied/cancelled prompt as "no key" — let the next request ask again.
-        if status == errSecSuccess || status == errSecItemNotFound {
+        switch status {
+        case errSecSuccess:
+            guard let key = (result as? Data).flatMap({ String(data: $0, encoding: .utf8) }) else { return .failed(status) }
             cache.withLock { $0[id] = .some(key) }
+            return .found(key)
+        case errSecItemNotFound:
+            cache.withLock { $0[id] = .some(nil) }
+            return .missing
+        default:
+            // Not cached: the next request asks again.
+            return .failed(status)
         }
-        return key
+    }
+
+    static func apiKey(for id: UUID) -> String? {
+        if case let .found(key) = lookup(for: id) { return key }
+        return nil
     }
 
     @discardableResult

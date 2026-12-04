@@ -379,6 +379,34 @@ final class ProviderConfig {
     var endpoint: ProviderEndpoint {
         ProviderEndpoint(kind: kind, baseURL: baseURL, apiKey: Keychain.apiKey(for: id) ?? "")
     }
+
+    /// The provider to send requests with. If the saved key can't be read, every request fails with
+    /// that reason instead of going out without a key (which the server answers with a bare 401).
+    func makeProvider() -> any LLMProvider {
+        if case let .failed(status) = Keychain.lookup(for: id) {
+            return UnavailableProvider(error: APIKeyUnreadable(status: status))
+        }
+        return ProviderFactory.make(endpoint)
+    }
+}
+
+struct APIKeyUnreadable: LocalizedError, Equatable {
+    let status: OSStatus
+
+    var errorDescription: String? {
+        String(localized: "读不到钥匙串里的 API 密钥（错误 \(String(status))），请求没有发出。如果系统弹出钥匙串授权，请点「始终允许」；也可以在 设置 ▸ 服务商 里重新填写密钥。")
+    }
+}
+
+/// Fails every request with one error.
+struct UnavailableProvider: LLMProvider {
+    let error: any Error & Sendable
+
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamEvent, Error> {
+        AsyncThrowingStream { $0.finish(throwing: error) }
+    }
+
+    func listModels() async throws -> [String] { throw error }
 }
 
 // MARK: - Schema versions
