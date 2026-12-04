@@ -48,8 +48,12 @@ final class ChatEngine {
 
     /// Bumped on every structural change (insert, delete, head/selection move). Views that read a
     /// snapshot depend on it, so they refresh exactly when the tree's shape changes.
-    private(set) var revision = 0
+    var revision = 0
     @ObservationIgnored private var snapshots: [UUID: TreeSnapshot] = [:]
+    /// Asset to open in its editor when its page appears (a new asset starts there).
+    var assetEditRequest: UUID?
+    /// Asset versions already looked up (see AssetLibrary.swift). Versions never change once saved.
+    @ObservationIgnored var assetSnapshots: [UUID: AssetSnapshot] = [:]
 
     /// Settings store (UserDefaults.standard in the app; a throwaway suite in tests).
     let defaults: UserDefaults
@@ -62,7 +66,7 @@ final class ChatEngine {
     @ObservationIgnored private var background: [UUID: Task<Void, Never>] = [:]
 
     init(context: ModelContext, defaults: UserDefaults = .standard,
-         makeProvider: @escaping (ProviderConfig) -> any LLMProvider = { ProviderFactory.make($0.endpoint) }) {
+         makeProvider: @escaping (ProviderConfig) -> any LLMProvider = { $0.makeProvider() }) {
         self.context = context
         self.defaults = defaults
         self.makeProvider = makeProvider
@@ -234,7 +238,8 @@ final class ChatEngine {
         if conversation.title == Conversation.untitled, (conversation.nodes ?? []).isEmpty {
             conversation.title = Prompts.localTitle(from: trimmed)
         }
-        let user = MessageNode(role: .user, text: trimmed, parentID: parent, conversation: conversation)
+        // `@名称` becomes a reference pinned to the asset's current version.
+        let user = MessageNode(role: .user, text: resolveReferences(trimmed), parentID: parent, conversation: conversation)
         context.insert(user)
         generateReply(to: user)
     }
@@ -256,7 +261,9 @@ final class ChatEngine {
 
     /// Editing never overwrites: the edited text becomes a sibling branch and gets a fresh reply.
     func editAndFork(_ node: MessageNode, newText: String) {
-        let trimmed = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+        var trimmed = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The editor shows references as `@名称`; the same asset keeps the version it pinned before.
+        if node.role == .user { trimmed = resolveReferences(trimmed, keeping: AssetMarkers.references(in: node.text)) }
         guard let conversation = node.conversation, !trimmed.isEmpty, trimmed != node.text else { return }
         let edited = MessageNode(role: node.role, text: trimmed, parentID: node.parentID, conversation: conversation)
         context.insert(edited)
@@ -514,7 +521,7 @@ final class ChatEngine {
         guard let conversation = node.conversation, !summarizing.contains(node.id),
               let aux = chosen ?? defaultSummaryModel(for: conversation) else { return }
         let path = self.path(to: node.id, in: conversation)
-        let request = node.role == .assistant && path.count > 1 ? path[path.count - 2].text : nil
+        let request = node.role == .assistant && path.count > 1 ? displayText(path[path.count - 2]) : nil
         summarizing.insert(node.id)
 
         track { [weak self] in
@@ -522,7 +529,7 @@ final class ChatEngine {
             defer { self.summarizing.remove(node.id) }
             do {
                 let nodeLine = try await self.runAux(
-                    Prompts.nodeSummary(request: request, message: ChatMessage(role: node.role, text: node.text)), with: aux,
+                    Prompts.nodeSummary(request: request, message: ChatMessage(role: node.role, text: self.displayText(node))), with: aux,
                     for: conversation)
                 node.summary = String(Prompts.cleanLine(nodeLine).prefix(60))
 
@@ -533,7 +540,7 @@ final class ChatEngine {
                 let steps = path[stepsFrom...].map { step -> String in
                     let who = step.role == .user ? "作者：" : "AI："
                     if let summary = step.summary, !summary.isEmpty, step.role == .assistant { return who + summary }
-                    return who + String(step.text.prefix(step.role == .user ? 120 : 200))
+                    return who + String(self.displayText(step).prefix(step.role == .user ? 120 : 200))
                 }
                 let pathText = try await self.runAux(Prompts.pathSummary(previous: base?.pathSummary, steps: steps), with: aux,
                                                      for: conversation)
@@ -552,11 +559,12 @@ final class ChatEngine {
         // Only while the title is still the placeholder or the one derived locally (never one the user typed).
         func isAutomatic() -> Bool {
             conversation.title == Conversation.untitled || conversation.title == Prompts.localTitle(from: first.text)
+                || conversation.title == Prompts.localTitle(from: displayText(first))
         }
         guard isAutomatic() else { return }
         track { [weak self] in
             guard let self else { return }
-            if let raw = try? await self.runAux(Prompts.title(firstRequest: first.text, firstReply: reply.text), with: aux,
+            if let raw = try? await self.runAux(Prompts.title(firstRequest: self.displayText(first), firstReply: reply.text), with: aux,
                                                    for: conversation) {
                 let title = Prompts.cleanLine(raw)
                 // Only if the user hasn't renamed it meanwhile.
@@ -582,7 +590,7 @@ final class ChatEngine {
         guard let head = path.last, !head.text.isEmpty else { return }
         let conversationID = conversation.id
         suggestions[conversationID] = Suggestions(nodeID: head.id)
-        let recent = path.map { ChatMessage(role: $0.role, text: $0.text) }
+        let recent = path.map { ChatMessage(role: $0.role, text: displayText($0)) }
         track { [weak self] in
             guard let self else { return }
             let items = (try? await self.runAux(Prompts.suggestions(recent: recent), with: aux, for: conversation)).map { Prompts.parseSuggestions($0) } ?? []
@@ -605,20 +613,31 @@ final class ChatEngine {
         var messages: [ChatMessage]
         var checkpoint: MessageNode?
         var rawCount: Int
+        /// Asset versions the request carries, in order (docs/asset-design.md).
+        var assets: [AssetExpansion.Introduced] = []
+        /// Assets placed ahead of the story so far (introduced before the checkpoint).
+        var assetPreamble: String?
     }
 
+    /// Referenced assets are expanded where they first appear; with a checkpoint, the ones referenced
+    /// before it go verbatim ahead of the story so far instead of into the summary.
     func requestContext(_ path: [MessageNode], includeLast: Bool) -> RequestContext {
         let limit = includeLast ? path.count : max(path.count - 1, 0)
         let checkpointIndex = path[..<limit].lastIndex(where: \.isCheckpoint)
-        let raw = path[((checkpointIndex ?? -1) + 1)...]
-            .filter { $0.errorMessage == nil || !$0.text.isEmpty }
-            .map { ChatMessage(role: $0.role, text: $0.text) }
+        func chat(_ nodes: ArraySlice<MessageNode>) -> [ChatMessage] {
+            nodes.filter { $0.errorMessage == nil || !$0.text.isEmpty }.map { ChatMessage(role: $0.role, text: $0.text) }
+        }
+        let before = checkpointIndex.map { chat(path[...$0]) } ?? []
+        let raw = chat(path[((checkpointIndex ?? -1) + 1)...])
+        let expanded = AssetExpansion.expand(before: before, after: raw) { assetSnapshot($0) }
         var messages: [ChatMessage] = []
         let checkpoint = checkpointIndex.map { path[$0] }
         if let summary = checkpoint?.contextSummary {
-            messages.append(ChatMessage(role: .user, text: Prompts.storySoFar(summary)))
+            let story = Prompts.storySoFar(summary)
+            messages.append(ChatMessage(role: .user, text: expanded.preamble.map { $0 + "\n\n" + story } ?? story))
         }
-        return RequestContext(messages: messages + raw, checkpoint: checkpoint, rawCount: raw.count)
+        return RequestContext(messages: messages + expanded.messages, checkpoint: checkpoint, rawCount: raw.count,
+                              assets: expanded.introduced, assetPreamble: expanded.preamble)
     }
 
     /// The checkpoint the next request from the current head would start from.
@@ -656,10 +675,10 @@ final class ChatEngine {
         let context = requestContext(path, includeLast: true)
         let delivered = WritingPrompt.apply(assembledPrompt(for: conversation, kind: config.kind, model: model),
                                             to: context.messages)
-        let keepFrom = index + 1 < path.count ? path[index + 1].text : nil
+        let keepFrom = index + 1 < path.count ? displayText(path[index + 1]) : nil
         let request = ChatRequest(
             model: model, system: delivered.system,
-            messages: delivered.messages + [ChatMessage(role: .user, text: Prompts.compression(keepFrom: keepFrom))],
+            messages: delivered.messages + [ChatMessage(role: .user, text: Prompts.compression(keepFrom: keepFrom, hasAssets: !context.assets.isEmpty))],
             maxTokens: 8_000, effort: config.kind.supportsEffort ? .low : nil)
         let llm = makeProvider(config)
         compressing.insert(conversation.id)
@@ -741,8 +760,11 @@ final class ChatEngine {
         var usage = ContextUsage(limit: contextLimit(for: conversation), checkpoint: context.checkpoint)
         usage.system = TokenEstimate.tokens(assembledPrompt(for: conversation).text ?? "")
         usage.summary = context.checkpoint?.contextSummary.map { TokenEstimate.tokens(Prompts.storySoFar($0)) } ?? 0
+        usage.summary += context.assetPreamble.map(TokenEstimate.tokens) ?? 0
         let checkpointIndex = context.checkpoint.flatMap { cp in path.firstIndex { $0.id == cp.id } } ?? -1
         usage.raw = path[(checkpointIndex + 1)...].reduce(0) { $0 + estimatedTokens($1) }
+        // Assets expanded in the messages after the checkpoint (`estimatedTokens` only counts what was typed).
+        usage.raw += context.assets.filter { !$0.beforeCheckpoint }.reduce(0) { $0 + TokenEstimate.tokens($1.snapshot.text) }
         usage.rawCount = context.rawCount
         if let head = path.last, head.role == .assistant, head.contextRawCount >= 0,
            head.contextCheckpointID == context.checkpoint?.id {

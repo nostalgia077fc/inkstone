@@ -57,6 +57,22 @@ extension InlineMarkup {
         return result
     }
 
+    /// Colours each `@title` of a referenced asset (the transcript shows references as `@名称`).
+    static func highlightingReferences(_ text: AttributedString, titles: [String]) -> AttributedString {
+        guard !titles.isEmpty else { return text }
+        var result = text
+        for title in Set(titles) {
+            let needle = "@" + title
+            var searchStart = result.startIndex
+            while searchStart < result.endIndex,
+                  let range = result[searchStart...].range(of: needle) {
+                result[range].foregroundColor = .accentColor
+                searchStart = range.upperBound
+            }
+        }
+        return result
+    }
+
     static func styledFont(_ base: NSFont, style: InlineStyle) -> CTFont {
         let weighted = style.contains(.bold) ? NSFontManager.shared.convert(base, toHaveTrait: .boldFontMask) : base
         guard style.contains(.italic) else { return weighted as CTFont }

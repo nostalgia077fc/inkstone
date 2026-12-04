@@ -119,7 +119,7 @@ public enum Prompts {
     /// Appended as the last user turn of a request that otherwise repeats the conversation as sent,
     /// so the long prefix is served from the prompt cache. `keepFrom` is the opening of the first
     /// message that will stay verbatim (nil: summarise everything above).
-    public static func compression(keepFrom: String?) -> String {
+    public static func compression(keepFrom: String?, hasAssets: Bool = false) -> String {
         let range: String
         if let keepFrom {
             let quote = String(keepFrom.replacingOccurrences(of: "\n", with: " ").prefix(40))
@@ -140,9 +140,33 @@ public enum Prompts {
         3. 情节经过：按顺序写清发生了什么，重要的对白可以简短引用。
         4. 未解决的线索：悬念、伏笔、说好了但还没发生的事。
         5. 文风与视角：叙事视角、时态、语言风格的特点。
-        只写已经确定的内容，不要推测或续写，不要描述对话过程本身（谁请求了什么）。直接输出提要，不要开场白。
+        只写已经确定的内容，不要推测或续写，不要描述对话过程本身（谁请求了什么）。直接输出提要，不要开场白。\(hasAssets ? assetNote : "")
         </context_compression>
         """
+    }
+
+    private static let assetNote = "\n素材（「【素材：」和「【素材结束】」之间的内容）会另外原样保留，提要里不用复述素材本身，只写故事里实际用到和发生的事。"
+
+    // MARK: Assets
+
+    /// An asset's text where it is first referenced (and, after compression, before the story so far).
+    public static func assetBlock(title: String, version: Int, text: String) -> String {
+        "【素材：\(title) · 第 \(version) 版】\n\(text)\n【素材结束】"
+    }
+
+    /// A later reference to a version already expanded earlier on the path.
+    public static func assetSeeAbove(title: String, version: Int) -> String {
+        "（素材「\(title)」第 \(version) 版，见前文）"
+    }
+
+    /// Assets referenced before a compression checkpoint, kept verbatim and in order ahead of the story
+    /// so far. `introducedAt` quotes the start of the author's message that referenced each one.
+    public static func assetsBeforeStory(_ items: [(block: String, introducedAt: String)]) -> String {
+        let body = items.map { item in
+            let quote = String(item.introducedAt.replacingOccurrences(of: "\n", with: " ").prefix(30))
+            return "（引入于作者的消息「\(quote)」）\n\(item.block)"
+        }.joined(separator: "\n\n")
+        return "<assets>\n以下素材在前文中引入，这里保留原文，按引入的顺序排列：\n\n\(body)\n</assets>"
     }
 
     /// How a checkpoint's summary is handed to the model at the start of later requests.

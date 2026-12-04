@@ -5,10 +5,13 @@ struct SidebarView: View {
     @Environment(\.modelContext) private var context
     @Environment(ChatEngine.self) private var engine
     @Query(sort: \Project.sortIndex) private var allProjects: [Project]
+    @Query(filter: #Predicate<Asset> { $0.deletedAt == nil }) private var libraryAssets: [Asset]
 
     @Binding var selection: UUID?
     var newConversation: (Project?) -> Void
     var newProject: () -> Void
+    var newAsset: () -> Void
+    var importAssets: () -> Void
     /// The sidebar's toolbar items move into the window toolbar when it is collapsed; only keep 新对话 then.
     var sidebarCollapsed = false
 
@@ -19,6 +22,10 @@ struct SidebarView: View {
     @State private var renaming: RenameTarget?
     @State private var renameText = ""
     @State private var showTrash = false
+
+    private var assets: [Asset] {
+        libraryAssets.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
 
     var body: some View {
         List(selection: $selection) {
@@ -45,11 +52,35 @@ struct SidebarView: View {
             }
 
             Section {
-                Label("人物 · 场景 · 设定", systemImage: "person.2.crop.square.stack")
-                    .uiFont(.body)
-                    .foregroundStyle(.tertiary)
-                    .help("跨项目素材库将在下一次迭代中加入")
-                    .selectionDisabled()
+                if assets.isEmpty {
+                    Text("还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
+                        .uiFont(.callout)
+                        .foregroundStyle(.tertiary)
+                        .selectionDisabled()
+                }
+                ForEach(assets) { asset in
+                    Label(asset.name, systemImage: "doc.text")
+                        .uiFont(.body)
+                        .lineLimit(1)
+                        .tag(asset.id)
+                        .contextMenu {
+                            Button("移到回收站", role: .destructive) {
+                                if selection == asset.id { selection = nil }
+                                engine.moveToTrash(asset)
+                            }
+                        }
+                }
+                // Below the list rather than in the section header (header buttons are easy to hit by accident).
+                HStack(spacing: 12) {
+                    Button(action: newAsset) { Label("新建素材", systemImage: "plus") }
+                        .help("新建一份素材")
+                    Button(action: importAssets) { Label("导入…", systemImage: "square.and.arrow.down") }
+                        .help("导入 .md、.txt 文件，每个文件成为一份素材")
+                }
+                .buttonStyle(.borderless)
+                .uiFont(.callout)
+                .foregroundStyle(.secondary)
+                .selectionDisabled()
             } header: {
                 Text("素材库").uiFont(.subheadline, weight: .semibold)
             }

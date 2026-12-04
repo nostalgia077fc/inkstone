@@ -119,6 +119,8 @@ private struct ProviderDetail: View {
     @Bindable var provider: ProviderConfig
     @State private var apiKey = ""
     @State private var keySaved = true
+    /// Set when the saved key couldn't be read: the empty field then must not overwrite it.
+    @State private var unreadable: OSStatus?
     @State private var status: Status = .idle
     @State private var newModel = ""
 
@@ -151,6 +153,11 @@ private struct ProviderDetail: View {
                         .disabled(keySaved)
                 }
             } footer: {
+                if let unreadable {
+                    Text("读不到钥匙串里已保存的密钥（错误 \(String(unreadable))），原来的密钥没有动。重新填写并保存会替换它。")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
                 Text("API 密钥只保存在本机钥匙串中，不会写入数据库，也不会同步。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -189,7 +196,11 @@ private struct ProviderDetail: View {
         // drew a seam above the provider list. Keeping a small gap stops that.
         .padding(.top, 6)
         .onAppear {
-            apiKey = Keychain.apiKey(for: provider.id) ?? ""
+            switch Keychain.lookup(for: provider.id) {
+            case let .found(key): apiKey = key
+            case .missing: apiKey = ""
+            case let .failed(status): apiKey = ""; unreadable = status
+            }
             keySaved = true
         }
         .onDisappear { if !keySaved { saveKey() } }
@@ -209,8 +220,11 @@ private struct ProviderDetail: View {
     }
 
     private func saveKey() {
-        Keychain.setAPIKey(apiKey, for: provider.id)
         keySaved = true
+        // The field is empty only because the saved key couldn't be read: keep the saved key.
+        if unreadable != nil, apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return }
+        Keychain.setAPIKey(apiKey, for: provider.id)
+        unreadable = nil
     }
 
     private func addModel() {
@@ -225,7 +239,7 @@ private struct ProviderDetail: View {
         saveKey()
         status = .working(String(localized: "获取中…"))
         do {
-            let models = try await ProviderFactory.make(provider.endpoint).listModels()
+            let models = try await provider.makeProvider().listModels()
             provider.models = models
             if provider.defaultModel.isEmpty || !models.contains(provider.defaultModel) {
                 provider.defaultModel = models.first(where: { $0 == provider.kind.suggestedModel }) ?? models.first ?? ""
@@ -247,7 +261,7 @@ private struct ProviderDetail: View {
         )
         do {
             var reply = ""
-            for try await event in ProviderFactory.make(provider.endpoint).stream(request) {
+            for try await event in provider.makeProvider().stream(request) {
                 if case let .textDelta(delta) = event { reply += delta }
             }
             status = .success(String(localized: "连接正常：\(String(reply.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))"))

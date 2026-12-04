@@ -103,7 +103,7 @@ private struct BranchRow: View {
                         .lineLimit(2)
                         // Same preview as hovering the node on the map (includes the path summary).
                         .onHover { hovering in
-                            if hovering { NodePreviewPanel.show(node, scale: uiScale) } else { NodePreviewPanel.hide() }
+                            if hovering { NodePreviewPanel.show(node, scale: uiScale, engine: engine) } else { NodePreviewPanel.hide() }
                         }
                     if node.isStarred {
                         Image(systemName: "star.fill").foregroundStyle(.yellow).uiFont(.caption2)
@@ -136,7 +136,7 @@ private struct BranchRow: View {
     private var title: String {
         if let label = node.label { return label }
         if let summary = node.summary, !summary.isEmpty { return summary }
-        let preview = node.text.replacingOccurrences(of: "\n", with: " ")
+        let preview = engine.displayText(node).replacingOccurrences(of: "\n", with: " ")
         return preview.isEmpty ? String(localized: "（空）") : String(preview.prefix(40))
     }
 }

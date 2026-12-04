@@ -46,6 +46,7 @@ private struct ConversationInfo: View {
 
         SpendSection(spend: spend)
         ContextSection(conversation: conversation)
+        AssetsSection(conversation: conversation, path: path)
         if let summary = path.last(where: { $0.pathSummary?.isEmpty == false })?.pathSummary {
             InfoSection("进度概要") {
                 Text(summary)
@@ -58,7 +59,7 @@ private struct ConversationInfo: View {
             Facts(rows: [
                 (String(localized: "消息"), String(localized: "\(nodes.count) 条 · 当前路径 \(path.count) 条")),
                 (String(localized: "分支"), String(localized: "\(snapshot.index.leaves.count) 个分支")),
-                (String(localized: "字数"), String(localized: "当前路径 \(path.reduce(0) { $0 + $1.text.count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字")),
+                (String(localized: "字数"), String(localized: "当前路径 \(path.reduce(0) { $0 + engine.displayText($1).count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + engine.displayText($1).count }.formatted()) 字")),
                 (String(localized: "创建"), conversation.createdAt.formatted(date: .abbreviated, time: .shortened)),
                 (String(localized: "修改"), conversation.updatedAt.formatted(date: .abbreviated, time: .shortened)),
             ])
@@ -71,6 +72,7 @@ private struct ConversationInfo: View {
 private struct ProjectInfo: View {
     let project: Project
     let spend: Spend
+    @Environment(ChatEngine.self) private var engine
 
     var body: some View {
         let conversations = project.sortedConversations
@@ -265,6 +267,48 @@ struct StorySoFarEditor: View {
     }
 }
 
+// MARK: - Assets
+
+/// The asset versions the current branch carries (docs/asset-design.md): what the next request sends.
+private struct AssetsSection: View {
+    let conversation: Conversation
+    let path: [MessageNode]
+    @Environment(ChatEngine.self) private var engine
+
+    var body: some View {
+        let assets = engine.requestContext(path, includeLast: true).assets
+        if !assets.isEmpty {
+            InfoSection("素材 · \(assets.count)") {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(assets, id: \.versionID) { item in
+                        row(item)
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(_ item: AssetExpansion.Introduced) -> some View {
+        let marker = AssetMarkers.marker(item.versionID)
+        let node = path.first { $0.text.contains(marker) }
+        let quote = node.map { String(engine.displayText($0).replacingOccurrences(of: "\n", with: " ").prefix(24)) } ?? ""
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(String(localized: "@\(item.snapshot.title) · 第 \(item.snapshot.version) 版 · 约 \(TokenEstimate.tokens(item.snapshot.text).formatted()) tokens"))
+                .uiFont(.callout)
+                .foregroundStyle(Color.accentColor)
+            Text(item.beforeCheckpoint
+                 ? String(localized: "引入于「\(quote)」· 已提到前情提要前面")
+                 : String(localized: "引入于「\(quote)」"))
+                .uiFont(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if let node { engine.focus(node) } }
+        .help("跳到引入它的消息")
+    }
+}
+
 // MARK: - Pieces
 
 private struct InfoSection<Content: View>: View {
@@ -381,6 +425,7 @@ struct ManuscriptInfoPanel: View {
                 VStack(alignment: .leading, spacing: 16) {
                     ProjectInfo(project: project, spend: spend)
                     manuscriptFacts
+                    projectAssets
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -394,6 +439,23 @@ struct ManuscriptInfoPanel: View {
         _ = book.overrides.count
         _ = engine.revision
         return Spend(conversations: project.sortedConversations, extraAux: project.manuscriptAuxCost, price: engine.priceLookup)
+    }
+
+    /// Assets the project's conversations referenced, each with the versions used.
+    @ViewBuilder
+    private var projectAssets: some View {
+        let versions = engine.referencedVersions(in: project)
+        if !versions.isEmpty {
+            let byAsset = Dictionary(grouping: versions) { $0.asset?.id }
+            let order = versions.compactMap { $0.asset?.id }.reduce(into: [UUID]()) { if !$0.contains($1) { $0.append($1) } }
+            InfoSection("素材 · \(order.count)") {
+                Facts(rows: order.compactMap { id in
+                    guard let group = byAsset[id], let asset = group.first?.asset else { return nil }
+                    let numbers = group.map(\.number).sorted().map(String.init).joined(separator: "、")
+                    return ("@" + asset.name, String(localized: "第 \(numbers) 版"))
+                })
+            }
+        }
     }
 
     private var manuscriptFacts: some View {

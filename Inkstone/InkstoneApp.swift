@@ -64,6 +64,8 @@ struct InkstoneApp: App {
 struct WindowActions {
     var newConversation: () -> Void
     var newProject: () -> Void
+    var newAsset: () -> Void = {}
+    var importAssets: () -> Void = {}
     var toggleBranchMap: () -> Void
     var openBranchMapWindow: (() -> Void)?
     var regenerate: (() -> Void)?
@@ -91,6 +93,11 @@ struct InkstoneCommands: Commands {
                 .disabled(actions == nil)
             Button("新项目") { actions?.newProject() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(actions == nil)
+            Divider()
+            Button("新建素材") { actions?.newAsset() }
+                .disabled(actions == nil)
+            Button("导入素材…") { actions?.importAssets() }
                 .disabled(actions == nil)
         }
         CommandMenu("对话") {

@@ -67,6 +67,38 @@
         }
       }
     },
+    "%@ · %@ 字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ characters"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ 字"
+          }
+        }
+      }
+    },
+    "%@ · 第 %lld 版" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · version %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · 第 %2$lld 版"
+          }
+        }
+      }
+    },
     "%@ 字" : {
       "localizations" : {
         "en" : {
@@ -359,12 +391,50 @@
         }
       }
     },
+    "%lld 版" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld version"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld versions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
+          }
+        }
+      }
+    },
+    "@%@ · 第 %lld 版 · 约 %@ tokens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%1$@ · version %2$lld · about %3$@ tokens"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "@%1$@ · 第 %2$lld 版 · 约 %3$@ tokens"
           }
         }
       }
@@ -700,16 +770,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Book Typeface"
-          }
-        }
-      }
-    },
-    "人物 · 场景 · 设定" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Characters · Scenes · Settings"
           }
         }
       }
@@ -1059,6 +1119,16 @@
         }
       }
     },
+    "保存后成为第 %lld 版。之前 @ 过的地方仍然用当时那一版，之后的 @ 用新版。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving makes this version %lld. Earlier @ references keep the version they used; later ones use the new version."
+          }
+        }
+      }
+    },
     "保存并重新生成" : {
       "localizations" : {
         "en" : {
@@ -1289,6 +1359,16 @@
         }
       }
     },
+    "删除后无法恢复。对话里引用过这份素材的地方，再发送时模型就看不到它的内容了。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can't be undone. Where conversations referenced this asset, the model will no longer see its text."
+          }
+        }
+      }
+    },
     "删除所选服务商" : {
       "localizations" : {
         "en" : {
@@ -1299,12 +1379,12 @@
         }
       }
     },
-    "删除的项目和对话会先放在这里，可以随时还原。" : {
+    "删除的项目、对话和素材会先放在这里，可以随时还原。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleted projects and conversations are kept here first; you can restore them any time."
+            "value" : "Deleted projects, conversations and assets stay here first. You can restore them at any time."
           }
         }
       }
@@ -1651,6 +1731,16 @@
         }
       }
     },
+    "回到当前版本" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Current Version"
+          }
+        }
+      }
+    },
     "回到这里（之后的内容保留为分支）" : {
       "localizations" : {
         "en" : {
@@ -1751,12 +1841,12 @@
         }
       }
     },
-    "回收站里的所有项目和对话都会被永久删除，无法恢复。" : {
+    "回收站里的所有项目、对话和素材都会被永久删除，无法恢复。对话里引用过这些素材的地方，再发送时模型就看不到素材的内容了。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All projects and conversations in the Trash will be deleted permanently. This can't be undone."
+            "value" : "Every project, conversation and asset in the Trash will be deleted permanently. This can't be undone. Where conversations referenced these assets, the model will no longer see their text."
           }
         }
       }
@@ -1807,6 +1897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save a milestone in History, with an optional note (⌘S)"
+          }
+        }
+      }
+    },
+    "在对话的输入框里写 @%@，发送后这里会列出引用它的消息。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write @%@ in a conversation's message field; once sent, the messages that reference it are listed here."
           }
         }
       }
@@ -2064,6 +2164,46 @@
         }
       }
     },
+    "导入 .md、.txt 文件，每个文件成为一份素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import .md and .txt files, one asset per file"
+          }
+        }
+      }
+    },
+    "导入…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import…"
+          }
+        }
+      }
+    },
+    "导入素材…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Assets…"
+          }
+        }
+      }
+    },
+    "将引用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will reference"
+          }
+        }
+      }
+    },
     "展开全文 · %lld 字" : {
       "localizations" : {
         "en" : {
@@ -2163,6 +2303,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Writing"
+          }
+        }
+      }
+    },
+    "引入于「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduced at “%@”"
+          }
+        }
+      }
+    },
+    "引入于「%@」· 已提到前情提要前面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduced at “%@” · moved ahead of the story so far"
+          }
+        }
+      }
+    },
+    "引用 · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "References · %lld"
+          }
+        }
+      }
+    },
+    "引用素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference an Asset"
+          }
+        }
+      }
+    },
+    "引用素材库里的一份素材（也可以直接输入 @）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference an asset from the library (or just type @)"
+          }
+        }
+      }
+    },
+    "引用这份素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference this asset"
+          }
+        }
+      }
+    },
+    "引用这份素材（Tab）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference this asset (Tab)"
           }
         }
       }
@@ -2400,6 +2610,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open the source conversation at this reply"
+          }
+        }
+      }
+    },
+    "打开这条消息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open this message"
           }
         }
       }
@@ -2656,6 +2876,36 @@
         }
       }
     },
+    "新建一份素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a new asset"
+          }
+        }
+      }
+    },
+    "新建素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Asset"
+          }
+        }
+      }
+    },
+    "新素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Asset"
+          }
+        }
+      }
+    },
     "新项目" : {
       "localizations" : {
         "en" : {
@@ -2742,6 +2992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show/Hide Overview"
+          }
+        }
+      }
+    },
+    "显示/隐藏概览：版本和引用（⌥⌘M）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show/hide the Overview: versions and references (⌥⌘M)"
           }
         }
       }
@@ -2903,6 +3163,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "View Summary"
+          }
+        }
+      }
+    },
+    "标题" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
           }
         }
       }
@@ -3209,6 +3479,16 @@
         }
       }
     },
+    "版本 · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions · %lld"
+          }
+        }
+      }
+    },
     "状态" : {
       "localizations" : {
         "en" : {
@@ -3379,6 +3659,16 @@
         }
       }
     },
+    "第 %@ 版" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
     "第 %lld 层 · 版本 %lld · " : {
       "localizations" : {
         "en" : {
@@ -3391,6 +3681,42 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "第 %1$lld 层 · 版本 %2$lld · "
+          }
+        }
+      }
+    },
+    "第 %lld 版" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %lld"
+          }
+        }
+      }
+    },
+    "第 %lld 版 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$lld · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "第 %1$lld 版 · %2$@"
+          }
+        }
+      }
+    },
+    "第 %lld 版 · 当前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %lld · current"
           }
         }
       }
@@ -3465,12 +3791,68 @@
         }
       }
     },
+    "素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assets"
+          }
+        }
+      }
+    },
+    "素材 · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assets · %lld"
+          }
+        }
+      }
+    },
+    "素材 · %lld 版 · %@ 字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asset · %1$lld versions · %2$@ characters"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "素材 · %1$lld 版 · %2$@ 字"
+          }
+        }
+      }
+    },
     "素材库" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asset Library"
+          }
+        }
+      }
+    },
+    "素材库还是空的" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The asset library is empty"
+          }
+        }
+      }
+    },
+    "素材库里已经有一份叫「%@」的素材。@ 靠标题找素材，换一个吧。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The library already has an asset called “%@”. @ finds assets by title, so pick another one."
           }
         }
       }
@@ -3641,6 +4023,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Your Prompt"
+          }
+        }
+      }
+    },
+    "编辑这份素材，保存后成为新的一版；已经引用的旧版不受影响" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit this asset. Saving makes a new version; references to older versions are not affected"
           }
         }
       }
@@ -3817,6 +4209,26 @@
         }
       }
     },
+    "读不到钥匙串里已保存的密钥（错误 %@），原来的密钥没有动。重新填写并保存会替换它。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the saved key from the Keychain (error %@). The saved key was left as it is; entering and saving a key here replaces it."
+          }
+        }
+      }
+    },
+    "读不到钥匙串里的 API 密钥（错误 %@），请求没有发出。如果系统弹出钥匙串授权，请点「始终允许」；也可以在 设置 ▸ 服务商 里重新填写密钥。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the API key from the Keychain (error %@), so the request wasn't sent. If macOS asks for Keychain access, choose Always Allow; or enter the key again in Settings ▸ Providers."
+          }
+        }
+      }
+    },
     "费用" : {
       "localizations" : {
         "en" : {
@@ -3863,12 +4275,12 @@
         }
       }
     },
-    "跨项目素材库将在下一次迭代中加入" : {
+    "跳到引入它的消息" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cross-project asset library is coming in a future update"
+            "value" : "Go to the message that introduced it"
           }
         }
       }
@@ -4055,6 +4467,16 @@
         }
       }
     },
+    "还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assets yet. Create one, or import .md and .txt files. Type @ in a conversation to reference one."
+          }
+        }
+      }
+    },
     "还没有选择模型" : {
       "localizations" : {
         "en" : {
@@ -4081,6 +4503,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No provider configured yet. Open Settings (⌘,) to add one."
+          }
+        }
+      }
+    },
+    "这一版是空的。点工具栏的「编辑」写点内容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version is empty. Click Edit in the toolbar to write something."
           }
         }
       }
@@ -4352,6 +4784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default Model"
+          }
+        }
+      }
+    },
+    "（已删除的素材）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(deleted asset)"
           }
         }
       }

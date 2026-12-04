@@ -1,4 +1,5 @@
 import Foundation
+import InkstoneKit
 import SwiftData
 import Testing
 @testable import Inkstone
@@ -39,8 +40,9 @@ import Testing
         let h = Harness(aux: true)
         await h.send("我自己的开头")
         let mine = try projects(h)
-        let reused = Asset(kind: .character, name: "林砚秋")
+        let reused = Asset(name: "林砚秋")
         h.container.mainContext.insert(reused)
+        h.container.mainContext.insert(AssetVersion(number: 1, title: "林砚秋", text: "作者自己的设定", asset: reused))
 
         let first = try SampleContent.addTutorial(h.container.mainContext, engine: h.engine)
         await h.engine.settle()
@@ -64,9 +66,14 @@ import Testing
         #expect(h.engine.outline(of: all[1]).map { h.engine.text(of: $0) } == ["第一幕　雨夜", "第二幕　码头"])
         // The guide's conversations open at the top; the sample story and the author's own do not.
         let opensAtTop = { (c: Conversation) in ReadingSettings.opensAtTop(c.id, h.defaults) }
-        #expect(guide.sortedConversations.count == 8 && guide.sortedConversations.allSatisfy(opensAtTop))
+        #expect(guide.sortedConversations.count == 9 && guide.sortedConversations.allSatisfy(opensAtTop))
         #expect(!all[1].sortedConversations.contains(where: opensAtTop))
         #expect(!opensAtTop(h.conversation))
+        // The asset chapter's sample message references two library assets.
+        let assetChapter = try #require(guide.sortedConversations.first { $0.title.hasPrefix("9 ·") })
+        let referencing = try #require(assetChapter.nodes?.first { $0.text.contains(AssetMarkers.open) })
+        #expect(h.engine.displayText(referencing) == "@林砚秋回到@雾港旧城的第一个晚上，他会先去哪里？")
+        #expect(!(assetChapter.nodes ?? []).contains { $0.text.contains("@{") })
     }
 
     @Test func theTutorialManuscriptShowsEachFeature() async throws {
@@ -74,9 +81,9 @@ import Testing
         let guide = try #require(try SampleContent.addTutorial(h.container.mainContext, engine: h.engine))
         let engine = h.engine
 
-        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿", "四　写作、阅读与设置"])
+        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿", "四　写作、阅读、设置与素材"])
         let blocks = engine.blocks(of: guide)
-        #expect(blocks.count == 15)
+        #expect(blocks.count == 16)
         // Collected blocks lead back to their reply.
         let collected = blocks.filter { $0.sourceNodeID != nil }
         #expect(!collected.isEmpty)

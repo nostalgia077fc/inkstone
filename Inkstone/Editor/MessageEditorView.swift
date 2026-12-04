@@ -33,7 +33,7 @@ struct MessageEditorView: View {
             controller.configure(bookFonts: node.role == .assistant && serifReplies,
                                  size: node.role == .assistant ? replyFontSize : uiFontSize)
             controller.onCancel = cancel
-            controller.load(node.text)
+            controller.load(engine.displayText(node))
             DispatchQueue.main.async { controller.focus() }
         }
         .confirmationDialog("放弃这次修改？", isPresented: $confirmDiscard) {

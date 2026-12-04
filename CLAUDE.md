@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）、`v0.3.0`（界面双语、素材库）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -31,7 +31,7 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- v0.2.1 时有 54 个 app 测试和 66 个 InkstoneKit 测试，全部通过，编译没有警告。
+- v0.3.0 时有 68 个 app 测试和 74 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
 - 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南（`Tools/make_seed.py` 里的「使用指南」项目，改完重新生成 JSON）。改了界面文字或行为，也要同步改指南里的说明。
@@ -54,9 +54,9 @@ cd Packages/InkstoneKit && swift test
 
 ## 代码结构要点
 
-- `Inkstone/Model/Models.swift`：当前的数据结构是 SchemaV7，迁移计划是 `InkstoneMigrationPlan`。
-  - 改模型就新增一个 SchemaV8，加进迁移计划，旧版本冻结在 `SchemaVn.swift` 里。
-  - V7 已随 v0.2.0 发布，冻结了；下一次改模型从 SchemaV8 开始。
+- `Inkstone/Model/Models.swift`：当前的数据结构是 SchemaV8（素材版本 `AssetVersion`、素材回收站），迁移计划是 `InkstoneMigrationPlan`。
+  - 改模型就新增一个 SchemaV9，加进迁移计划，旧版本冻结在 `SchemaVn.swift` 里。
+  - V7 已随 v0.2.0 发布，冻结在 `SchemaV7.swift`。V8 已随 v0.3.0 发布，也不能再改：要改模型就新增 SchemaV9，同时把 V8 冻结进 `SchemaV8.swift`。
   - 不要随手改模型属性的默认值，那会改变数据结构。
   - 每次升级前 app 会自动备份数据库（StoreBackup）。
 - `Inkstone/Chat/ChatEngine.swift`：发送、分支、重新生成、压缩、删除消息都在这里。路径工具用 `path(to:in:)` 和 `isHead(_:)`。
@@ -77,5 +77,9 @@ cd Packages/InkstoneKit && swift test
 ## 下一步
 
 - **主稿**（代码里叫 `Manuscript`，v0.2.0 时界面上叫「稿件」）第一版已随 v0.2.0 合并进 `main`。主稿只放作者想定了的内容，不是草稿箱，界面和使用指南的措辞要保持这个分量。导出和从操作记录恢复暂不做。
-- **素材库**：怎么进入写作流程已经定了，写在 `docs/asset-design.md`（只在对话里 @、引用挂在对话树上、快照、原位展开、压缩时提前、@ 对话可嵌套）。种类不做限定、同一版只展开一次、在概览里显示当前带的素材也已定；界面还没想好，文档末尾「待定」里的事要先和作者讨论。
-- 模型里的 `Asset`（V3 起）界面还没有用到。`Chapter` 已不再使用，保留只是为了旧数据库能打开。
+- **素材库**：设计在 `docs/asset-design.md`。第一版（素材、版本、@ 素材）已随 v0.3.0 合并进 `main`：
+  - 引擎在 `Inkstone/Chat/AssetLibrary.swift`（`ChatEngine` 的扩展）；标记的解析和上下文展开在 InkstoneKit 的 `AssetMarkers`、`AssetExpansion`。
+  - 消息正文里的引用存成 `⟦@版本 ID⟧`，界面上显示成 `@名称`。凡是把消息正文给人看或给辅助模型的地方，都要用 `engine.displayText(_:)`，不要直接用 `node.text`。
+  - 素材库全局一份，`Asset.projects`、`kindRaw`、`body` 不再使用（`body` 在启动时搬进第一版）。
+  - 下一轮：@ 对话（引用对话压缩后的样子，自动存进素材库，可以嵌套）。
+- `Chapter` 已不再使用，保留只是为了旧数据库能打开。

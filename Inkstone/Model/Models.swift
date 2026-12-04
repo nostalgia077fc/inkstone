@@ -141,29 +141,63 @@ final class ManuscriptEvent {
     var kind: ManuscriptEventKind { ManuscriptEventKind(rawValue: kindRaw) ?? .write }
 }
 
+/// Unused since V8 (assets have no fixed kinds; authors title them as they like). Kept so `kindRaw`
+/// keeps its stored default.
 enum AssetKind: String, CaseIterable, Codable {
     case character, place, setting, note
 }
 
-/// Cross-project library material: characters, places, world-building, notes.
+/// A library asset: one document of any length (a character, a place, world-building, notes…),
+/// shared by every project. Its text lives in versions; a reference in a message pins one version
+/// (see docs/asset-design.md).
 @Model
 final class Asset {
     var id: UUID = UUID()
     var kindRaw: String = AssetKind.note.rawValue
+    /// The current title (the newest version's).
     var name: String = ""
+    /// The text before V8, when assets had no versions. Moved into the first version on launch.
     var body: String = ""
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
+    /// Unused since V8: the library is shared by all projects.
     var projects: [Project]? = []
+    /// In the trash since this date (V8).
+    var deletedAt: Date?
 
-    var kind: AssetKind {
-        get { AssetKind(rawValue: kindRaw) ?? .note }
-        set { kindRaw = newValue.rawValue }
+    @Relationship(deleteRule: .cascade, inverse: \AssetVersion.asset)
+    var versions: [AssetVersion]? = []
+
+    init(name: String) {
+        self.name = name
     }
 
-    init(kind: AssetKind, name: String) {
-        self.kindRaw = kind.rawValue
-        self.name = name
+    /// Versions, oldest first.
+    var sortedVersions: [AssetVersion] {
+        (versions ?? []).sorted { $0.number < $1.number }
+    }
+
+    var currentVersion: AssetVersion? {
+        (versions ?? []).max { $0.number < $1.number }
+    }
+}
+
+/// One saved version of an asset (V8). Never changes once saved: references point at it.
+@Model
+final class AssetVersion {
+    var id: UUID = UUID()
+    /// 1, 2, 3… in the order saved.
+    var number: Int = 1
+    var title: String = ""
+    var text: String = ""
+    var createdAt: Date = Date()
+    var asset: Asset?
+
+    init(number: Int, title: String, text: String, asset: Asset) {
+        self.number = number
+        self.title = title
+        self.text = text
+        self.asset = asset
     }
 }
 
@@ -345,6 +379,34 @@ final class ProviderConfig {
     var endpoint: ProviderEndpoint {
         ProviderEndpoint(kind: kind, baseURL: baseURL, apiKey: Keychain.apiKey(for: id) ?? "")
     }
+
+    /// The provider to send requests with. If the saved key can't be read, every request fails with
+    /// that reason instead of going out without a key (which the server answers with a bare 401).
+    func makeProvider() -> any LLMProvider {
+        if case let .failed(status) = Keychain.lookup(for: id) {
+            return UnavailableProvider(error: APIKeyUnreadable(status: status))
+        }
+        return ProviderFactory.make(endpoint)
+    }
+}
+
+struct APIKeyUnreadable: LocalizedError, Equatable {
+    let status: OSStatus
+
+    var errorDescription: String? {
+        String(localized: "读不到钥匙串里的 API 密钥（错误 \(String(status))），请求没有发出。如果系统弹出钥匙串授权，请点「始终允许」；也可以在 设置 ▸ 服务商 里重新填写密钥。")
+    }
+}
+
+/// Fails every request with one error.
+struct UnavailableProvider: LLMProvider {
+    let error: any Error & Sendable
+
+    func stream(_ request: ChatRequest) -> AsyncThrowingStream<StreamEvent, Error> {
+        AsyncThrowingStream { $0.finish(throwing: error) }
+    }
+
+    func listModels() async throws -> [String] { throw error }
 }
 
 // MARK: - Schema versions
@@ -354,18 +416,18 @@ final class ProviderConfig {
 /// 2. bump `SchemaLatest` to a new version listing the top-level classes,
 /// 3. add a migration stage to `InkstoneMigrationPlan`.
 /// The store is backed up automatically before a new version first opens it (see `StoreBackup`).
-enum SchemaV7: VersionedSchema {
-    static let versionIdentifier = Schema.Version(7, 0, 0)
+enum SchemaV8: VersionedSchema {
+    static let versionIdentifier = Schema.Version(8, 0, 0)
     static var models: [any PersistentModel.Type] {
         [Project.self, Chapter.self, Asset.self, Conversation.self, MessageNode.self, ProviderConfig.self,
-         ManuscriptBlock.self, BlockVersion.self, ManuscriptEvent.self]
+         ManuscriptBlock.self, BlockVersion.self, ManuscriptEvent.self, AssetVersion.self]
     }
 }
 
-typealias SchemaLatest = SchemaV7
+typealias SchemaLatest = SchemaV8
 
 enum InkstoneMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self] }
     static var stages: [MigrationStage] {
         [
             // V2: per-reply generation stats (effort, duration, first-token time).
@@ -380,6 +442,8 @@ enum InkstoneMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: SchemaV5.self, toVersion: SchemaV6.self),
             // V7: the manuscript (blocks, block versions, operation log; summary and spend on the project).
             .lightweight(fromVersion: SchemaV6.self, toVersion: SchemaV7.self),
+            // V8: asset versions and asset trash (text before V8 moves into a first version on launch).
+            .lightweight(fromVersion: SchemaV7.self, toVersion: SchemaV8.self),
         ]
     }
 }

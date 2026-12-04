@@ -8,6 +8,7 @@ struct ComposerView: View {
     @Environment(ChatEngine.self) private var engine
     @Environment(\.uiScale) private var uiScale
     @State private var draft = ""
+    @State private var selection: TextSelection?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -15,6 +16,7 @@ struct ComposerView: View {
         VStack(spacing: 8) {
             positionBanner(generating: generating)
             if !generating, draft.isEmpty { suggestionBar }
+            assetBar
             VStack(spacing: 0) {
                 ZStack(alignment: .topLeading) {
                     if draft.isEmpty {
@@ -25,7 +27,7 @@ struct ComposerView: View {
                             .padding(.vertical, 8)
                             .allowsHitTesting(false)
                     }
-                    TextEditor(text: $draft)
+                    TextEditor(text: $draft, selection: $selection)
                         .uiFont(.body)
                         .scrollContentBackground(.hidden)
                         .focused($focused)
@@ -33,6 +35,11 @@ struct ComposerView: View {
                         .frame(minHeight: 61 * uiScale, maxHeight: 240 * uiScale)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 10)
+                        .onKeyPress(.tab) {
+                            guard let first = completions.first else { return .ignored }
+                            complete(with: first)
+                            return .handled
+                        }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
@@ -40,6 +47,7 @@ struct ComposerView: View {
                     ModelPickerMenu(conversation: conversation)
                     ComposerPromptButton(conversation: conversation)
                     EffortMenu(conversation: conversation)
+                    assetMenu
                     Spacer()
                     sendButton(generating: generating)
                 }
@@ -107,6 +115,113 @@ struct ComposerView: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
         }
+    }
+
+    // MARK: Assets
+
+    /// Character offset of the cursor in the draft (the end when unknown).
+    private var cursor: Int {
+        guard case let .selection(range)? = selection?.indices,
+              range.upperBound <= draft.endIndex else { return draft.count }
+        return draft.distance(from: draft.startIndex, to: range.upperBound)
+    }
+
+    /// The `@…` being typed at the cursor.
+    private var partial: (start: Int, typed: String)? {
+        AssetMarkers.partialName(in: draft, cursor: cursor)
+    }
+
+    /// Assets the `@…` being typed could mean, unless it already names one exactly.
+    private var completions: [Asset] {
+        guard let partial else { return [] }
+        let matches = engine.assetCompletions(for: partial.typed)
+        if matches.count == 1, matches[0].name == partial.typed { return [] }
+        return Array(matches.prefix(8))
+    }
+
+    /// While typing `@…`: the matching assets. Otherwise: what the message will reference.
+    @ViewBuilder
+    private var assetBar: some View {
+        let options = completions
+        let referenced = options.isEmpty && draft.contains("@")
+            ? Array(Set(AssetMarkers.references(in: engine.resolveReferences(draft)))) : []
+        if !options.isEmpty || !referenced.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: "doc.text")
+                    .foregroundStyle(.tertiary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        if !options.isEmpty {
+                            ForEach(options) { asset in
+                                Button { complete(with: asset) } label: {
+                                    Text(verbatim: "@" + asset.name)
+                                        .lineLimit(1)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(.quaternary.opacity(0.6), in: .capsule)
+                                        .contentShape(.capsule)
+                                }
+                                .buttonStyle(.plain)
+                                .help(options.first?.id == asset.id ? "引用这份素材（Tab）" : "引用这份素材")
+                            }
+                        } else {
+                            Text("将引用")
+                            ForEach(referenced.compactMap { id in engine.assetSnapshot(id).map { (id, $0) } }, id: \.0) { _, snapshot in
+                                Text(String(localized: "@\(snapshot.title) · 第 \(snapshot.version) 版 · 约 \(TokenEstimate.tokens(snapshot.text).formatted()) tokens"))
+                                    .lineLimit(1)
+                                    .foregroundStyle(Color.accentColor)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background(Color.accentColor.opacity(0.1), in: .capsule)
+                            }
+                        }
+                    }
+                }
+            }
+            .uiFont(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+        }
+    }
+
+    /// Inserts an asset reference at the cursor.
+    private var assetMenu: some View {
+        Menu {
+            let assets = engine.referenceableAssets()
+            if assets.isEmpty {
+                Text("素材库还是空的")
+            }
+            ForEach(assets) { asset in
+                Button(asset.name) { insert("@" + asset.name) }
+            }
+        } label: {
+            Image(systemName: "at")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("引用素材库里的一份素材（也可以直接输入 @）")
+        .accessibilityLabel("引用素材")
+    }
+
+    /// Replaces the `@…` being typed with the full reference.
+    private func complete(with asset: Asset) {
+        guard let partial else { return insert("@" + asset.name) }
+        let start = draft.index(draft.startIndex, offsetBy: partial.start)
+        let end = draft.index(draft.startIndex, offsetBy: cursor)
+        replace(start..<end, with: "@" + asset.name)
+    }
+
+    private func insert(_ text: String) {
+        let at = draft.index(draft.startIndex, offsetBy: min(cursor, draft.count))
+        replace(at..<at, with: text)
+    }
+
+    private func replace(_ range: Range<String.Index>, with text: String) {
+        let offset = draft.distance(from: draft.startIndex, to: range.lowerBound) + text.count
+        draft.replaceSubrange(range, with: text)
+        selection = TextSelection(insertionPoint: draft.index(draft.startIndex, offsetBy: offset))
+        focused = true
     }
 
     @ViewBuilder
