@@ -119,6 +119,20 @@ import Testing
         #expect(lastMain(h).contains("【素材：陈默 · 第 1 版】"))
     }
 
+    @Test func aNewAssetGetsVersionOneOnFirstSaveAndIsDroppedIfCancelled() throws {
+        let h = Harness()
+        let draft = h.engine.createDraftAsset()
+        #expect(h.engine.referenceableAssets().isEmpty)
+        h.engine.discardIfNeverSaved(draft)
+        #expect(h.engine.libraryAssets().isEmpty)
+
+        let asset = h.engine.createDraftAsset()
+        #expect(h.engine.saveAssetVersion(asset, title: "钟楼", text: "钟停在三点十分。"))
+        #expect(asset.currentVersion?.number == 1)
+        h.engine.discardIfNeverSaved(asset)
+        #expect(h.engine.libraryAssets().map(\.name) == ["钟楼"])
+    }
+
     @Test func assetsFromBeforeVersionsGetAFirstVersion() throws {
         let h = Harness()
         let legacy = Asset(name: "旧素材")

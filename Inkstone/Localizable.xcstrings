@@ -774,17 +774,6 @@
         }
       }
     },
-    "人物 · 场景 · 设定" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Characters · Scenes · Settings"
-          }
-        }
-      }
-    },
     "从主稿中移除" : {
       "localizations" : {
         "en" : {
@@ -1400,17 +1389,6 @@
         }
       }
     },
-    "删除的项目和对话会先放在这里，可以随时还原。" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deleted projects and conversations are kept here first; you can restore them any time."
-          }
-        }
-      }
-    },
     "删除这一块" : {
       "localizations" : {
         "en" : {
@@ -1873,17 +1851,6 @@
         }
       }
     },
-    "回收站里的所有项目和对话都会被永久删除，无法恢复。" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All projects and conversations in the Trash will be deleted permanently. This can't be undone."
-          }
-        }
-      }
-    },
     "在下面写一段" : {
       "localizations" : {
         "en" : {
@@ -2197,12 +2164,32 @@
         }
       }
     },
-    "导入文件…" : {
+    "导入 .md、.txt 文件，每个文件成为一份素材" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import Files…"
+            "value" : "Import .md and .txt files, one asset per file"
+          }
+        }
+      }
+    },
+    "导入…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import…"
+          }
+        }
+      }
+    },
+    "导入素材…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Assets…"
           }
         }
       }
@@ -2346,6 +2333,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "References · %lld"
+          }
+        }
+      }
+    },
+    "引用素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference an Asset"
           }
         }
       }
@@ -2879,22 +2876,22 @@
         }
       }
     },
+    "新建一份素材" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a new asset"
+          }
+        }
+      }
+    },
     "新建素材" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Asset"
-          }
-        }
-      }
-    },
-    "新建素材，或导入 .md、.txt 文件" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New asset, or import .md and .txt files"
           }
         }
       }
@@ -4258,17 +4255,6 @@
         }
       }
     },
-    "跨项目素材库将在下一次迭代中加入" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A cross-project asset library is coming in a future update"
-          }
-        }
-      }
-    },
     "跳到引入它的消息" : {
       "localizations" : {
         "en" : {
@@ -4461,12 +4447,12 @@
         }
       }
     },
-    "还没有素材。点 ＋ 新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。" : {
+    "还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No assets yet. Click + to create one, or import .md and .txt files. Type @ in a conversation to reference one."
+            "value" : "No assets yet. Create one, or import .md and .txt files. Type @ in a conversation to reference one."
           }
         }
       }

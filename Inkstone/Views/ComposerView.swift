@@ -187,7 +187,7 @@ struct ComposerView: View {
     /// Inserts an asset reference at the cursor.
     private var assetMenu: some View {
         Menu {
-            let assets = engine.libraryAssets()
+            let assets = engine.referenceableAssets()
             if assets.isEmpty {
                 Text("素材库还是空的")
             }
@@ -201,6 +201,7 @@ struct ComposerView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .help("引用素材库里的一份素材（也可以直接输入 @）")
+        .accessibilityLabel("引用素材")
     }
 
     /// Replaces the `@…` being typed with the full reference.

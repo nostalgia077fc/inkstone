@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
@@ -13,6 +14,7 @@ struct RootView: View {
 
     @State private var selection: UUID?
     @State private var reviewMode = false
+    @State private var importingAssets = false
     @AppStorage("showBranchMap") private var showBranchMap = true
     @AppStorage(TextSettings.uiSizeKey) private var uiFontSize = TextSizes.defaultUI
     @AppStorage(NewConversationSettings.providerKey) private var defaultProviderID = ""
@@ -40,6 +42,7 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: $selection, newConversation: newConversation(in:), newProject: newProject,
+                        newAsset: newAsset, importAssets: { importingAssets = true },
                         sidebarCollapsed: columnVisibility == .detailOnly)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
         } detail: {
@@ -72,6 +75,11 @@ struct RootView: View {
             engine.manuscriptEditing = nil
         }
         .onAppear(perform: seedIfNeeded)
+        .fileImporter(isPresented: $importingAssets, allowedContentTypes: Self.importTypes,
+                      allowsMultipleSelection: true) { result in
+            guard case let .success(urls) = result else { return }
+            if let first = engine.importAssets(from: urls).first { selection = first.id }
+        }
     }
 
     private var actions: WindowActions {
@@ -80,6 +88,8 @@ struct RootView: View {
         var actions = WindowActions(
             newConversation: { newConversation(in: selectedProject) },
             newProject: newProject,
+            newAsset: newAsset,
+            importAssets: { importingAssets = true },
             toggleBranchMap: { showBranchMap.toggle() },
             openBranchMapWindow: conversation.map { c in { openWindow(id: "branch-map", value: c.id) } },
             regenerate: lastReply.map { reply in { engine.regenerate(reply) } },
@@ -152,6 +162,15 @@ struct RootView: View {
         let conversation = Conversation(project: target, providerID: providerID, model: model)
         context.insert(conversation)
         selection = conversation.id
+    }
+
+    static let importTypes: [UTType] = [.plainText, UTType(filenameExtension: "md") ?? .plainText]
+
+    /// A new, empty asset, opened in its editor.
+    private func newAsset() {
+        let asset = engine.createDraftAsset()
+        engine.assetEditRequest = asset.id
+        selection = asset.id
     }
 
     private func newProject() {

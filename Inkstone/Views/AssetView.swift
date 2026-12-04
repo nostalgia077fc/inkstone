@@ -22,7 +22,11 @@ struct AssetView: View {
     var body: some View {
         Group {
             if editing {
-                AssetEditor(asset: asset) { editing = false; viewingID = nil }
+                AssetEditor(asset: asset) { saved in
+                    editing = false
+                    viewingID = nil
+                    if !saved { engine.discardIfNeverSaved(asset) }
+                }
             } else {
                 AssetReader(asset: asset, version: shown, viewingID: $viewingID)
             }
@@ -115,7 +119,8 @@ private struct AssetReader: View {
 
 private struct AssetEditor: View {
     let asset: Asset
-    var done: () -> Void
+    /// Called with whether a version was saved.
+    var done: (Bool) -> Void
     @Environment(ChatEngine.self) private var engine
     @AppStorage(TextSettings.replySizeKey) private var replyFontSize = TextSizes.defaultReply
     @State private var title = ""
@@ -127,7 +132,8 @@ private struct AssetEditor: View {
     var body: some View {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let taken = engine.assetTitleTaken(trimmed, except: asset)
-        let unchanged = trimmed == asset.currentVersion?.title && text == asset.currentVersion?.text
+        let unchanged = asset.currentVersion != nil
+            && trimmed == asset.currentVersion?.title && text == asset.currentVersion?.text
         VStack(alignment: .leading, spacing: 12) {
             TextField("标题", text: $title)
                 .textFieldStyle(.plain)
@@ -150,10 +156,10 @@ private struct AssetEditor: View {
                     .uiFont(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("取消", role: .cancel, action: done)
+                Button("取消", role: .cancel) { done(false) }
                     .keyboardShortcut(.cancelAction)
                 Button("保存") {
-                    if engine.saveAssetVersion(asset, title: trimmed, text: text) { done() }
+                    if engine.saveAssetVersion(asset, title: trimmed, text: text) { done(true) }
                 }
                 .keyboardShortcut(.return, modifiers: .command)
                 .buttonStyle(.borderedProminent)

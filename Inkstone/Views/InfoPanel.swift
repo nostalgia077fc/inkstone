@@ -59,7 +59,7 @@ private struct ConversationInfo: View {
             Facts(rows: [
                 (String(localized: "消息"), String(localized: "\(nodes.count) 条 · 当前路径 \(path.count) 条")),
                 (String(localized: "分支"), String(localized: "\(snapshot.index.leaves.count) 个分支")),
-                (String(localized: "字数"), String(localized: "当前路径 \(path.reduce(0) { $0 + $1.text.count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字")),
+                (String(localized: "字数"), String(localized: "当前路径 \(path.reduce(0) { $0 + engine.displayText($1).count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + engine.displayText($1).count }.formatted()) 字")),
                 (String(localized: "创建"), conversation.createdAt.formatted(date: .abbreviated, time: .shortened)),
                 (String(localized: "修改"), conversation.updatedAt.formatted(date: .abbreviated, time: .shortened)),
             ])
@@ -72,6 +72,7 @@ private struct ConversationInfo: View {
 private struct ProjectInfo: View {
     let project: Project
     let spend: Spend
+    @Environment(ChatEngine.self) private var engine
 
     var body: some View {
         let conversations = project.sortedConversations

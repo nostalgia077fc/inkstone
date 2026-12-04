@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct SidebarView: View {
     @Environment(\.modelContext) private var context
@@ -11,6 +10,8 @@ struct SidebarView: View {
     @Binding var selection: UUID?
     var newConversation: (Project?) -> Void
     var newProject: () -> Void
+    var newAsset: () -> Void
+    var importAssets: () -> Void
     /// The sidebar's toolbar items move into the window toolbar when it is collapsed; only keep 新对话 then.
     var sidebarCollapsed = false
 
@@ -21,7 +22,6 @@ struct SidebarView: View {
     @State private var renaming: RenameTarget?
     @State private var renameText = ""
     @State private var showTrash = false
-    @State private var importingAssets = false
 
     private var assets: [Asset] {
         libraryAssets.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -53,7 +53,7 @@ struct SidebarView: View {
 
             Section {
                 if assets.isEmpty {
-                    Text("还没有素材。点 ＋ 新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
+                    Text("还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
                         .uiFont(.callout)
                         .foregroundStyle(.tertiary)
                         .selectionDisabled()
@@ -70,21 +70,19 @@ struct SidebarView: View {
                             }
                         }
                 }
-            } header: {
-                HStack {
-                    Text("素材库").uiFont(.subheadline, weight: .semibold)
-                    Spacer()
-                    Menu {
-                        Button("新建素材") { newAsset() }
-                        Button("导入文件…") { importingAssets = true }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("新建素材，或导入 .md、.txt 文件")
+                // Below the list rather than in the section header (header buttons are easy to hit by accident).
+                HStack(spacing: 12) {
+                    Button(action: newAsset) { Label("新建素材", systemImage: "plus") }
+                        .help("新建一份素材")
+                    Button(action: importAssets) { Label("导入…", systemImage: "square.and.arrow.down") }
+                        .help("导入 .md、.txt 文件，每个文件成为一份素材")
                 }
+                .buttonStyle(.borderless)
+                .uiFont(.callout)
+                .foregroundStyle(.secondary)
+                .selectionDisabled()
+            } header: {
+                Text("素材库").uiFont(.subheadline, weight: .semibold)
             }
         }
         .listStyle(.sidebar)
@@ -118,11 +116,6 @@ struct SidebarView: View {
             if let project = projects.first(where: { $0.conversations?.contains { $0.id == id } == true }) {
                 expanded.insert(project.id)
             }
-        }
-        .fileImporter(isPresented: $importingAssets, allowedContentTypes: Self.importTypes,
-                      allowsMultipleSelection: true) { result in
-            guard case let .success(urls) = result else { return }
-            if let first = engine.importAssets(from: urls).first { selection = first.id }
         }
         .alert("重命名", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("名称", text: $renameText)
@@ -169,14 +162,6 @@ struct SidebarView: View {
         }
         Divider()
         Button("移到回收站", role: .destructive) { moveToTrash(conversation) }
-    }
-
-    static let importTypes: [UTType] = [.plainText, UTType(filenameExtension: "md") ?? .plainText]
-
-    private func newAsset() {
-        let asset = engine.createAsset(title: String(localized: "新素材"), text: "")
-        selection = asset.id
-        engine.assetEditRequest = asset.id
     }
 
     private func applyRename() {

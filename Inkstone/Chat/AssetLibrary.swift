@@ -13,6 +13,11 @@ extension ChatEngine {
         return all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// Assets an `@` can reference: in the library and saved at least once.
+    func referenceableAssets() -> [Asset] {
+        libraryAssets().filter { $0.currentVersion != nil }
+    }
+
     func asset(id: UUID) -> Asset? {
         try? context.fetch(FetchDescriptor<Asset>(predicate: #Predicate { $0.id == id })).first
     }
@@ -56,7 +61,7 @@ extension ChatEngine {
 
     /// Assets an `@` being typed could mean: titles containing the typed text, those starting with it first.
     func assetCompletions(for typed: String) -> [Asset] {
-        let assets = libraryAssets()
+        let assets = referenceableAssets()
         guard !typed.isEmpty else { return assets }
         let matching = assets.filter { $0.name.localizedCaseInsensitiveContains(typed) }
         return matching.filter { $0.name.hasPrefix(typed) } + matching.filter { !$0.name.hasPrefix(typed) }
@@ -119,6 +124,23 @@ extension ChatEngine {
         revision += 1
         try? context.save()
         return asset
+    }
+
+    /// A new asset with no version yet: it gets version 1 when its editor first saves, and is
+    /// discarded if the editor is cancelled before that.
+    func createDraftAsset() -> Asset {
+        let asset = Asset(name: availableAssetTitle(String(localized: "新素材")))
+        context.insert(asset)
+        revision += 1
+        return asset
+    }
+
+    /// Drops an asset that was never saved (see `createDraftAsset`).
+    func discardIfNeverSaved(_ asset: Asset) {
+        guard (asset.versions ?? []).isEmpty else { return }
+        context.delete(asset)
+        revision += 1
+        try? context.save()
     }
 
     /// Saves an edit as a new version. Returns false when nothing changed or the title is taken.
