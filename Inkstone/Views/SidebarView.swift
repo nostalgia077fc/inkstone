@@ -1,10 +1,12 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SidebarView: View {
     @Environment(\.modelContext) private var context
     @Environment(ChatEngine.self) private var engine
     @Query(sort: \Project.sortIndex) private var allProjects: [Project]
+    @Query(filter: #Predicate<Asset> { $0.deletedAt == nil }) private var libraryAssets: [Asset]
 
     @Binding var selection: UUID?
     var newConversation: (Project?) -> Void
@@ -19,6 +21,11 @@ struct SidebarView: View {
     @State private var renaming: RenameTarget?
     @State private var renameText = ""
     @State private var showTrash = false
+    @State private var importingAssets = false
+
+    private var assets: [Asset] {
+        libraryAssets.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
 
     var body: some View {
         List(selection: $selection) {
@@ -45,13 +52,39 @@ struct SidebarView: View {
             }
 
             Section {
-                Label("人物 · 场景 · 设定", systemImage: "person.2.crop.square.stack")
-                    .uiFont(.body)
-                    .foregroundStyle(.tertiary)
-                    .help("跨项目素材库将在下一次迭代中加入")
-                    .selectionDisabled()
+                if assets.isEmpty {
+                    Text("还没有素材。点 ＋ 新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
+                        .uiFont(.callout)
+                        .foregroundStyle(.tertiary)
+                        .selectionDisabled()
+                }
+                ForEach(assets) { asset in
+                    Label(asset.name, systemImage: "doc.text")
+                        .uiFont(.body)
+                        .lineLimit(1)
+                        .tag(asset.id)
+                        .contextMenu {
+                            Button("移到回收站", role: .destructive) {
+                                if selection == asset.id { selection = nil }
+                                engine.moveToTrash(asset)
+                            }
+                        }
+                }
             } header: {
-                Text("素材库").uiFont(.subheadline, weight: .semibold)
+                HStack {
+                    Text("素材库").uiFont(.subheadline, weight: .semibold)
+                    Spacer()
+                    Menu {
+                        Button("新建素材") { newAsset() }
+                        Button("导入文件…") { importingAssets = true }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("新建素材，或导入 .md、.txt 文件")
+                }
             }
         }
         .listStyle(.sidebar)
@@ -85,6 +118,11 @@ struct SidebarView: View {
             if let project = projects.first(where: { $0.conversations?.contains { $0.id == id } == true }) {
                 expanded.insert(project.id)
             }
+        }
+        .fileImporter(isPresented: $importingAssets, allowedContentTypes: Self.importTypes,
+                      allowsMultipleSelection: true) { result in
+            guard case let .success(urls) = result else { return }
+            if let first = engine.importAssets(from: urls).first { selection = first.id }
         }
         .alert("重命名", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("名称", text: $renameText)
@@ -131,6 +169,14 @@ struct SidebarView: View {
         }
         Divider()
         Button("移到回收站", role: .destructive) { moveToTrash(conversation) }
+    }
+
+    static let importTypes: [UTType] = [.plainText, UTType(filenameExtension: "md") ?? .plainText]
+
+    private func newAsset() {
+        let asset = engine.createAsset(title: String(localized: "新素材"), text: "")
+        selection = asset.id
+        engine.assetEditRequest = asset.id
     }
 
     private func applyRename() {

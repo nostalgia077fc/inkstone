@@ -102,7 +102,9 @@ struct MessageRow: View {
     }
 
     private var userBubble: some View {
-        let text = InlineMarkup.attributed(node.text, baseFont: .systemFont(ofSize: 13 * uiScale))
+        let text = InlineMarkup.highlightingReferences(
+            InlineMarkup.attributed(engine.displayText(node), baseFont: .systemFont(ofSize: 13 * uiScale)),
+            titles: engine.referencedTitles(in: node.text))
         let isLong = promptFullHeight > collapsedHeight
         return VStack(alignment: .trailing, spacing: 6) {
             Text(text)
@@ -121,7 +123,7 @@ struct MessageRow: View {
                 Button {
                     withAnimation(.snappy) { promptExpanded.toggle() }
                 } label: {
-                    Label(promptExpanded ? "收起" : "展开全文 · \(node.text.count) 字",
+                    Label(promptExpanded ? "收起" : "展开全文 · \(engine.displayText(node).count) 字",
                           systemImage: promptExpanded ? "chevron.up" : "chevron.down")
                         .uiFont(.caption)
                 }
@@ -199,7 +201,7 @@ struct MessageRow: View {
     private var actions: some View {
         IconButton("复制", systemImage: "doc.on.doc") {
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(node.text, forType: .string)
+            NSPasteboard.general.setString(engine.displayText(node), forType: .string)
         }
         if node.role == .assistant {
             RegenerateButton(node: node)

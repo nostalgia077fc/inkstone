@@ -1,0 +1,178 @@
+import Foundation
+import InkstoneKit
+import SwiftData
+
+/// The asset library: one shared library of documents, each with saved versions, referenced from the
+/// author's messages with `@名称` (see docs/asset-design.md). An extension of `ChatEngine`.
+extension ChatEngine {
+    // MARK: Reading
+
+    /// Assets not in the trash, by title.
+    func libraryAssets() -> [Asset] {
+        let all = (try? context.fetch(FetchDescriptor<Asset>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []
+        return all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func asset(id: UUID) -> Asset? {
+        try? context.fetch(FetchDescriptor<Asset>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    func assetVersion(id: UUID) -> AssetVersion? {
+        try? context.fetch(FetchDescriptor<AssetVersion>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    /// The pinned text of one version. Versions never change once saved, so lookups are cached.
+    func assetSnapshot(_ versionID: UUID) -> AssetSnapshot? {
+        if let cached = assetSnapshots[versionID] { return cached }
+        guard let version = assetVersion(id: versionID) else { return nil }
+        let snapshot = AssetSnapshot(title: version.title, version: version.number, text: version.text)
+        assetSnapshots[versionID] = snapshot
+        return snapshot
+    }
+
+    /// Message text as shown in the interface: references read `@名称`.
+    func displayText(_ text: String) -> String {
+        AssetMarkers.replacing(text) { "@" + (assetSnapshot($0)?.title ?? String(localized: "（已删除的素材）")) }
+    }
+
+    func displayText(_ node: MessageNode) -> String { displayText(node.text) }
+
+    /// The titles referenced in a message (for highlighting `@名称` in the transcript).
+    func referencedTitles(in text: String) -> [String] {
+        AssetMarkers.references(in: text).compactMap { assetSnapshot($0)?.title }
+    }
+
+    /// Turns `@名称` into references to the current versions. `keeping`: versions a message referenced
+    /// before it was edited; an `@名称` for the same asset keeps that version.
+    func resolveReferences(_ text: String, keeping previous: [UUID] = []) -> String {
+        let kept = Dictionary(previous.compactMap { id in assetVersion(id: id).flatMap { v in v.asset.map { ($0.id, v) } } },
+                              uniquingKeysWith: { first, _ in first })
+        let candidates = libraryAssets().compactMap { asset -> AssetMarkers.Candidate? in
+            guard let version = kept[asset.id] ?? asset.currentVersion else { return nil }
+            return AssetMarkers.Candidate(name: asset.name, versionID: version.id)
+        }
+        return AssetMarkers.resolve(text, candidates: candidates)
+    }
+
+    /// Assets an `@` being typed could mean: titles containing the typed text, those starting with it first.
+    func assetCompletions(for typed: String) -> [Asset] {
+        let assets = libraryAssets()
+        guard !typed.isEmpty else { return assets }
+        let matching = assets.filter { $0.name.localizedCaseInsensitiveContains(typed) }
+        return matching.filter { $0.name.hasPrefix(typed) } + matching.filter { !$0.name.hasPrefix(typed) }
+    }
+
+    /// Every message that references one of the asset's versions, newest first.
+    func references(to asset: Asset) -> [(node: MessageNode, version: AssetVersion)] {
+        let versions = Dictionary(uniqueKeysWithValues: (asset.versions ?? []).map { ($0.id, $0) })
+        guard !versions.isEmpty else { return [] }
+        let marker = AssetMarkers.open
+        let nodes = (try? context.fetch(FetchDescriptor<MessageNode>(predicate: #Predicate { $0.text.contains(marker) }))) ?? []
+        return nodes
+            .filter { $0.conversation?.deletedAt == nil && $0.conversation?.project?.deletedAt == nil }
+            .flatMap { node in
+                Set(AssetMarkers.references(in: node.text)).compactMap { versions[$0].map { (node: node, version: $0) } }
+            }
+            .sorted { $0.node.createdAt > $1.node.createdAt }
+    }
+
+    /// The asset versions a project's conversations reference, by first reference.
+    func referencedVersions(in project: Project) -> [AssetVersion] {
+        var seen: Set<UUID> = []
+        let nodes = (project.conversations ?? []).filter { $0.deletedAt == nil }.flatMap { $0.nodes ?? [] }
+            .sorted { $0.createdAt < $1.createdAt }
+        var result: [AssetVersion] = []
+        for node in nodes {
+            for id in AssetMarkers.references(in: node.text) where !seen.contains(id) {
+                seen.insert(id)
+                if let version = assetVersion(id: id) { result.append(version) }
+            }
+        }
+        return result
+    }
+
+    // MARK: Writing
+
+    /// A title no other asset in the library uses (adds " 2", " 3"… when needed).
+    func availableAssetTitle(_ base: String, except asset: Asset? = nil) -> String {
+        let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
+        let start = trimmed.isEmpty ? String(localized: "新素材") : trimmed
+        var title = start
+        var number = 2
+        while assetTitleTaken(title, except: asset) {
+            title = "\(start) \(number)"
+            number += 1
+        }
+        return title
+    }
+
+    func assetTitleTaken(_ title: String, except asset: Asset? = nil) -> Bool {
+        libraryAssets().contains { $0.name == title && $0.id != asset?.id }
+    }
+
+    /// A new asset with its first version.
+    @discardableResult
+    func createAsset(title: String, text: String) -> Asset {
+        let asset = Asset(name: availableAssetTitle(title))
+        context.insert(asset)
+        context.insert(AssetVersion(number: 1, title: asset.name, text: text, asset: asset))
+        revision += 1
+        try? context.save()
+        return asset
+    }
+
+    /// Saves an edit as a new version. Returns false when nothing changed or the title is taken.
+    @discardableResult
+    func saveAssetVersion(_ asset: Asset, title: String, text: String) -> Bool {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, !assetTitleTaken(title, except: asset) else { return false }
+        let current = asset.currentVersion
+        guard current?.title != title || current?.text != text else { return false }
+        context.insert(AssetVersion(number: (current?.number ?? 0) + 1, title: title, text: text, asset: asset))
+        asset.name = title
+        asset.updatedAt = .now
+        revision += 1
+        try? context.save()
+        return true
+    }
+
+    /// Imports text files (`.md`, `.txt`…) as new assets, titled after the file name.
+    func importAssets(from urls: [URL]) -> [Asset] {
+        urls.compactMap { url in
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            return createAsset(title: url.deletingPathExtension().lastPathComponent, text: text)
+        }
+    }
+
+    /// Soft delete. References keep working: the versions stay until the trash is emptied.
+    func moveToTrash(_ asset: Asset) {
+        asset.deletedAt = .now
+        revision += 1
+        try? context.save()
+    }
+
+    /// Back from the trash. If another asset took its title meanwhile, it gets a new one.
+    func restore(_ asset: Asset) {
+        asset.deletedAt = nil
+        let title = availableAssetTitle(asset.name, except: asset)
+        if title != asset.name {
+            asset.name = title
+        }
+        revision += 1
+        try? context.save()
+    }
+
+    /// Assets from before V8 kept their text in `body`: give each a first version.
+    func migrateLegacyAssets() {
+        let assets = (try? context.fetch(FetchDescriptor<Asset>())) ?? []
+        var changed = false
+        for asset in assets where (asset.versions ?? []).isEmpty {
+            context.insert(AssetVersion(number: 1, title: asset.name, text: asset.body, asset: asset))
+            asset.body = ""
+            changed = true
+        }
+        if changed { try? context.save() }
+    }
+}

@@ -180,7 +180,7 @@ struct BranchMapCanvas: View {
                 guard id != hovered else { return }
                 hovered = id
                 if let id, let node = model.snapshot.lookup[id] {
-                    NodePreviewPanel.show(node, scale: uiScale)
+                    NodePreviewPanel.show(node, scale: uiScale, engine: engine)
                 } else {
                     NodePreviewPanel.hide()
                 }

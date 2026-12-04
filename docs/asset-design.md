@@ -6,7 +6,7 @@
 
 ## 中文
 
-2026-12-03 和作者讨论定下了素材怎么进入写作流程。界面还没定，见文末「待定」。代码里的类型叫 `Asset`。
+2026-12-03 和作者讨论定下了素材怎么进入写作流程，2026-12-04 定了界面。还没定的见文末「待定」。代码里的类型叫 `Asset`。
 
 ### 出发点
 
@@ -56,9 +56,23 @@
 - **同一版只展开一次**：同一份素材的同一版在一条路径上出现多次（包括嵌套在被引用的对话里），只在第一次出现处展开，后面写「（某某 第 N 版，见前）」。第一次出现的位置就是它进入故事的时间点。
 - **在概览里看见素材**：当前分支带了哪些素材（版本、token 数、在哪条消息引入），显示在对话页的概览里；主稿页右侧的汇总里也显示，内容是这个项目里引用过的素材。
 
+### 界面（2026-12-04 定）
+
+- **全局一份素材库，跨项目共用。** 任何项目的对话都能 @ 任何素材。
+- **侧栏列出素材，点开在主界面显示**，像主稿页：正文在中间，右侧概览显示版本历史和引用过它的对话。
+- **点「编辑」、改完点「保存」才产生新版本。** 平时只读；旧版本都留着，可以切换查看。每次 @ 钉住的是当时的那一版：两次 @ 之间素材改过，前一次仍用旧版，后一次用新版。
+- 第一版只做素材本身和 @ 素材；@ 对话放到下一轮。
+
+### 实现（第一版，2026-12-04）
+
+- 数据：SchemaV8 新增 `AssetVersion`（版本号、标题、正文，保存后不再改），`Asset` 加了 `deletedAt`（回收站）。V7 里素材的 `body` 在启动时搬进第一版。`kindRaw` 和 `projects` 不再使用。
+- 引用不单独建表：消息正文里存 `⟦@版本 ID⟧`，需要时从路径上解析。草案里的「新增引用：消息 → 素材的某一版」就是这个标记。
+- 作者输入 `@名称`，发送时换成当时最新一版的标记；按最长的名字匹配，所以后面不用加空格。编辑消息时，编辑器里显示 `@名称`，保存时同一份素材沿用原来的版本。
+- 界面上：对话里的 `@名称` 用强调色显示；输入框里仍是普通文字，上方会提示匹配的素材，写好后显示「将引用」哪些素材、第几版。没有做成输入框里的小标签，因为那要把输入框换成自己写的编辑器，第一版先不做。
+- 代码：解析和展开在 InkstoneKit 的 `AssetMarkers`、`AssetExpansion`；引擎在 `Inkstone/Chat/AssetLibrary.swift`；界面是 `AssetView.swift`、侧栏、输入框和概览。
+
 ### 待定
 
-- 素材库的界面：在哪里打开、怎么浏览、怎么编辑。
 - 素材多了以后，除了在概览里看见，还要不要做：新对话沿用某个对话的素材、素材组、输入框上方提示「要 @ 某某吗」。
 - 上下文用量里，素材单独算一块。
 
@@ -66,7 +80,7 @@
 
 ## English
 
-Settled with the author on 2026-12-03: how assets enter the writing flow. The interface is not decided yet; see "Open questions" at the end. In code the type is called `Asset`.
+Settled with the author on 2026-12-03: how assets enter the writing flow; the interface was settled on 2026-12-04. What is still open is under "Open questions" at the end. In code the type is called `Asset`.
 
 ### Starting point
 
@@ -116,8 +130,22 @@ Settled with the author on 2026-12-03: how assets enter the writing flow. The in
 - **Each version expands once**: if the same version of the same asset appears several times on one path (including nested inside a referenced conversation), it is expanded only at its first appearance, and later ones read "(X version N, see above)". The first appearance is when it enters the story.
 - **Assets visible in the Overview**: the assets the current branch carries (version, token count, which message introduced them) appear in the conversation's Overview. The Info pane on the manuscript page shows them too, covering every asset referenced in the project.
 
+### Interface (settled 2026-12-04)
+
+- **One global asset library, shared across projects.** A conversation in any project can @ any asset.
+- **Assets are listed in the sidebar and open in the main area**, like the manuscript page: the text in the middle, and the Overview on the right shows the version history and the conversations that referenced it.
+- **A new version is made only by clicking Edit and then Save.** Otherwise the asset is read-only; old versions are kept and can be viewed. Each @ pins the version current at that moment: if the asset changes between two @s, the earlier one keeps the old version and the later one uses the new one.
+- The first version covers assets and @ assets only; @ conversations come in the next round.
+
+### Implementation (first version, 2026-12-04)
+
+- Data: SchemaV8 adds `AssetVersion` (number, title, text; never changed once saved), and `Asset` gains `deletedAt` (trash). A V7 asset's `body` moves into its first version at launch. `kindRaw` and `projects` are no longer used.
+- References have no table of their own: message text stores `⟦@version id⟧`, parsed from the path when needed. This marker is the draft's "reference: message → a version of an asset".
+- The author types `@name`; on send it becomes a marker for the newest version at that moment. The longest name wins, so no space is needed after it. When a message is edited, the editor shows `@name`, and saving keeps the version the same asset had before.
+- Interface: `@name` is shown in the accent colour in conversations. In the message field it stays plain text; matching assets are suggested above it, and once written it shows which assets and versions the message "will reference". It is not an inline tag inside the field, which would need a custom editor in place of the current one; that is left out of the first version.
+- Code: parsing and expansion are `AssetMarkers` and `AssetExpansion` in InkstoneKit; the engine is `Inkstone/Chat/AssetLibrary.swift`; the interface is `AssetView.swift`, the sidebar, the message field and the Overview.
+
 ### Open questions
 
-- The asset library interface: where it opens, how to browse it, how to edit.
 - Once there are many assets, besides seeing them in the Overview, should there also be: a new conversation reusing another conversation's assets, asset groups, a hint above the message field such as "@ X?"
 - Counting assets as their own slice of context usage.

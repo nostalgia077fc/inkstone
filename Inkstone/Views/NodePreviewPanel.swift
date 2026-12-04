@@ -68,8 +68,8 @@ final class FloatingPreview {
 
 /// Branch-map node previews.
 enum NodePreviewPanel {
-    @MainActor static func show(_ node: MessageNode, scale: CGFloat) {
-        FloatingPreview.shared.show(key: node.id, NodePreviewContent(node: node, scale: scale))
+    @MainActor static func show(_ node: MessageNode, scale: CGFloat, engine: ChatEngine) {
+        FloatingPreview.shared.show(key: node.id, NodePreviewContent(node: node, text: engine.displayText(node), scale: scale))
     }
 
     @MainActor static func hide() { FloatingPreview.shared.hide() }
@@ -77,6 +77,8 @@ enum NodePreviewPanel {
 
 private struct NodePreviewContent: View {
     let node: MessageNode
+    /// The message as shown (references read `@名称`).
+    let text: String
     let scale: CGFloat
 
     var body: some View {
@@ -123,8 +125,8 @@ private struct NodePreviewContent: View {
     }
 
     private var preview: String {
-        if node.text.isEmpty { return node.errorMessage ?? String(localized: "（空）") }
-        let plain = InlineMarkup.parse(node.text).map(\.text).joined()
+        if text.isEmpty { return node.errorMessage ?? String(localized: "（空）") }
+        let plain = InlineMarkup.parse(text).map(\.text).joined()
         return plain.count > 900 ? String(plain.prefix(900)) + "…" : plain
     }
 }

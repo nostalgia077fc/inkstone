@@ -19,6 +19,7 @@ Status: early (0.2.1), personal use. The data format may still change between ve
 - **Writing prompt layers**: base writing guidelines, model-family notes, project style and conversation instructions. Each reply records the prompt it was generated with.
 - **Reading**: replies render as Markdown, including tables and LaTeX math. Book fonts, separate sizes for reply and interface text, and a review mode for reading straight through.
 - **Context compression**: when a conversation nears its budget, earlier messages are condensed into an editable "story so far" written by the conversation's own model.
+- **Asset library**: characters, places, world-building and notes, shared by every project. Create assets or import .md and .txt files; each edit is saved as a new version. Type @ and a name in a conversation to reference one: the model gets its text where it was referenced, pinned to the version current at that moment, kept verbatim through compression.
 - **Utility model** (optional): node and path summaries, automatic titles, and suggestions for what to say next.
 - **Interface in Simplified Chinese or English**: follows the system language by default; change it in Settings ▸ General ▸ Language.
 - **Cost estimates** from [LiteLLM's public price table](https://github.com/BerriAI/litellm), refreshed weekly, with manual overrides.

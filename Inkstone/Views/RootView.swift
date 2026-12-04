@@ -31,6 +31,12 @@ struct RootView: View {
         return conversation
     }
 
+    /// A library asset picked in the sidebar (not one in the trash).
+    private var selectedAsset: Asset? {
+        guard let selection, let asset = engine.asset(id: selection), asset.deletedAt == nil else { return nil }
+        return asset
+    }
+
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: $selection, newConversation: newConversation(in:), newProject: newProject,
@@ -41,6 +47,12 @@ struct RootView: View {
                 ConversationView(conversation: conversation, showBranchMap: $showBranchMap,
                                  reviewMode: reviewMode, toggleReviewMode: toggleReviewMode)
                     .id(conversation.id)
+            } else if let asset = selectedAsset {
+                AssetView(asset: asset, showOverview: $showBranchMap) { conversation, node in
+                    selection = conversation.id
+                    engine.focus(node)
+                }
+                .id(asset.id)
             } else if let project = projects.first(where: { $0.id == selection }) {
                 // Clicking a project opens its manuscript.
                 ManuscriptView(project: project, showOverview: $showBranchMap) { conversation, node in
@@ -150,6 +162,7 @@ struct RootView: View {
     }
 
     private func seedIfNeeded() {
+        engine.migrateLegacyAssets()
         if allProjects.isEmpty {
             context.insert(Project(name: String(localized: "我的项目")))
 

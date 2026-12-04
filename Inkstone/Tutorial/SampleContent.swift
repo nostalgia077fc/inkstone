@@ -103,15 +103,17 @@ enum SampleContent {
         let needed = Set(projects.flatMap(\.assets))
         var assets: [String: Asset] = [:]
         for seed in seedAssets where needed.contains(seed.key) {
-            if let match = existing.first(where: { $0.name == seed.name }) {
+            if let match = existing.first(where: { $0.name == seed.name && $0.deletedAt == nil }) {
                 assets[seed.key] = match
                 continue
             }
-            let asset = Asset(kind: AssetKind(rawValue: seed.kind) ?? .note, name: seed.name)
-            asset.body = seed.body
+            let asset = Asset(name: seed.name)
             context.insert(asset)
+            context.insert(AssetVersion(number: 1, title: seed.name, text: seed.body, asset: asset))
             assets[seed.key] = asset
         }
+        // `@{key}` in a seed message becomes a reference to the asset's current version.
+        let references = assets.compactMapValues { $0.currentVersion?.id }
 
         return projects.enumerated().map { index, seed in
             let project = Project(name: seed.name)
@@ -119,7 +121,9 @@ enum SampleContent {
             project.stylePrompt = seed.stylePrompt
             context.insert(project)
             project.assets = seed.assets.compactMap { assets[$0] }
-            let conversations = seed.conversations.map { insert($0, into: project, provider: provider, context: context) }
+            let conversations = seed.conversations.map {
+                insert($0, into: project, provider: provider, references: references, context: context)
+            }
             if seed.readFromTop == true {
                 ReadingSettings.markOpensAtTop(conversations.map(\.conversation.id), defaults)
             }
@@ -136,7 +140,7 @@ enum SampleContent {
     }
 
     private static func insert(_ seed: SeedConversation, into project: Project, provider: ProviderConfig?,
-                               context: ModelContext) -> Inserted {
+                               references: [String: UUID], context: ModelContext) -> Inserted {
         let conversation = Conversation(project: project, providerID: provider?.id, model: provider?.defaultModel ?? "")
         conversation.title = seed.title
         conversation.systemPrompt = seed.systemPrompt
@@ -151,7 +155,7 @@ enum SampleContent {
         for (index, seedNode) in seed.nodes.enumerated() {
             let node = MessageNode(
                 role: ChatRole(rawValue: seedNode.role) ?? .user,
-                text: seedNode.text,
+                text: withReferences(seedNode.text, references),
                 parentID: seedNode.parent.flatMap { created[$0]?.id },
                 conversation: conversation
             )
@@ -189,6 +193,16 @@ enum SampleContent {
         }
         conversation.updatedAt = start.addingTimeInterval(Double(seed.nodes.count) * 60)
         return Inserted(conversation: conversation, nodes: created)
+    }
+
+    /// Replaces each `@{key}` with a reference marker for that seed asset.
+    static func withReferences(_ text: String, _ references: [String: UUID]) -> String {
+        guard text.contains("@{") else { return text }
+        var result = text
+        for (key, id) in references {
+            result = result.replacingOccurrences(of: "@{\(key)}", with: AssetMarkers.marker(id))
+        }
+        return result
     }
 
     /// Builds the manuscript as if the steps had been done a minute apart, ending now. Written directly
@@ -292,8 +306,10 @@ enum SampleContent {
         try context.delete(model: Conversation.self)
         try context.delete(model: Chapter.self)
         try context.delete(model: Project.self)
+        try context.delete(model: AssetVersion.self)
         try context.delete(model: Asset.self)
         try context.save()
+        engine.assetSnapshots = [:]
         engine.defaults.removeObject(forKey: ReadingSettings.fromTopKey)
         engine.invalidateTrees()
     }
