@@ -25,7 +25,7 @@ struct ConversationView: View {
             }
         }
         .environment(\.reviewMode, reviewMode)
-        .navigationTitle(conversation.title)
+        .navigationTitle(conversation.displayTitle)
         .navigationSubtitle(conversation.project?.name ?? "")
         .inspector(isPresented: $showBranchMap) {
             BranchMapPanel(conversation: conversation)

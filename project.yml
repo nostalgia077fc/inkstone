@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: zh-Hans
 # Signing identity and team come from Config/Signing.xcconfig (+ the untracked Config/Local.xcconfig).
 configFiles:
   Debug: Config/Signing.xcconfig
@@ -39,6 +40,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Inkstone/Inkstone.entitlements
         CODE_SIGN_STYLE: Automatic
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
   InkstoneTests:
     type: bundle.unit-test
@@ -67,3 +70,5 @@ schemes:
     test:
       targets:
         - InkstoneTests
+      # Tests assert on Chinese UI strings; run them in the source language whatever the system's is.
+      language: zh-Hans

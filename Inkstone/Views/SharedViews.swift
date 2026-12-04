@@ -41,5 +41,5 @@ extension View {
 }
 
 extension MessageNode {
-    var starActionTitle: String { isStarred ? "取消星标" : "星标" }
+    var starActionTitle: LocalizedStringKey { isStarred ? "取消星标" : "星标" }
 }

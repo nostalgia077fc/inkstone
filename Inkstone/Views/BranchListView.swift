@@ -137,7 +137,7 @@ private struct BranchRow: View {
         if let label = node.label { return label }
         if let summary = node.summary, !summary.isEmpty { return summary }
         let preview = node.text.replacingOccurrences(of: "\n", with: " ")
-        return preview.isEmpty ? "（空）" : String(preview.prefix(40))
+        return preview.isEmpty ? String(localized: "（空）") : String(preview.prefix(40))
     }
 }
 

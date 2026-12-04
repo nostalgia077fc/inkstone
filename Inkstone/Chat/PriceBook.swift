@@ -68,7 +68,7 @@ final class PriceBook {
         do {
             let (data, response) = try await URLSession.shared.data(from: PriceTable.sourceURL)
             if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-                throw ProviderError.http(status: http.statusCode, message: "下载价格表失败")
+                throw ProviderError.http(status: http.statusCode, message: String(localized: "下载价格表失败"))
             }
             let parsed = try PriceTable.parseLiteLLM(data)
             table = parsed
@@ -78,7 +78,7 @@ final class PriceBook {
                 try? JSONEncoder().encode(parsed).write(to: url, options: .atomic)
             }
         } catch {
-            lastError = error.localizedDescription
+            lastError = KitStrings.describe(error)
         }
     }
 }
@@ -104,9 +104,10 @@ enum PriceFormat {
     }
 
     static func unitLine(_ price: ModelPrice) -> String {
-        var parts = ["输入 \(perMillion(price.input))", "输出 \(perMillion(price.output))"]
-        if let read = price.cacheRead { parts.append("缓存读 \(perMillion(read))") }
-        if let write = price.cacheWrite { parts.append("缓存写 \(perMillion(write))") }
-        return parts.joined(separator: " · ") + " / 百万 tokens"
+        var parts = [String(localized: "输入 \(perMillion(price.input))"), String(localized: "输出 \(perMillion(price.output))")]
+        if let read = price.cacheRead { parts.append(String(localized: "缓存读 \(perMillion(read))")) }
+        if let write = price.cacheWrite { parts.append(String(localized: "缓存写 \(perMillion(write))")) }
+        return parts.joined(separator: " · ") + String(localized: " / 百万 tokens")
+
     }
 }

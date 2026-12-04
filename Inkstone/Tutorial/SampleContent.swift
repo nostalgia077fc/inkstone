@@ -314,13 +314,15 @@ enum SampleContent {
 
     /// Asks for confirmation, then runs `action`; shows any error in an alert.
     @MainActor
-    static func confirmAndRun(title: String, message: String, confirm: String = "继续", action: () throws -> Void) {
+    static func confirmAndRun(title: LocalizedStringResource, message: LocalizedStringResource,
+                              confirm: LocalizedStringResource = "继续", action: () throws -> Void) {
         let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = message
+        alert.messageText = String(localized: title)
+        alert.informativeText = String(localized: message)
         alert.alertStyle = .warning
-        alert.addButton(withTitle: confirm)
-        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: String(localized: confirm))
+        alert.addButton(withTitle: String(localized: "取消"))
+
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try action()

@@ -84,7 +84,7 @@ struct BlockEditorView: View {
         .padding(.vertical, 8)
     }
 
-    private var subtitle: String {
+    private var subtitle: LocalizedStringKey {
         if !isNew {
             return block?.sourceNodeID != nil ? "保存后成为新版本，定稿时的原文和来源不变" : "保存后成为新版本，之前的版本保留"
         }

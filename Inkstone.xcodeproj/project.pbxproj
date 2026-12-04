@@ -26,6 +26,8 @@
 		4EBCCA3F2213299BA75B045A /* NodePreviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDED5C413FC79A100208EF87 /* NodePreviewPanel.swift */; };
 		5386990950689063FBC000A2 /* PriceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EACED9F6335A980BB0AA2A3 /* PriceSettings.swift */; };
 		5630223D13ED9D00686D5927 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8C698DD2725F65A646A24E /* SettingsView.swift */; };
+		5B0B103F5015C780C75C854A /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94228129027DB7741AC0B62C /* LocalizationTests.swift */; };
+		5DACFA2E670C69BE5B9A13FE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8CCD509DB3DD72DC95B4B60B /* Localizable.xcstrings */; };
 		631309B44E5430EA906D748C /* RichTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09187A16AA4CD38B4401FBFB /* RichTextEditor.swift */; };
 		753AA39D2904521D5BC748F4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BE54077292E7BDED708FD8 /* Models.swift */; };
 		7BD804710C943A82F62CBE98 /* SampleContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58F2A1A15D37A012E7521096 /* SampleContent.swift */; };
@@ -47,6 +49,7 @@
 		CA1529C69D7CEA5C11BC93D4 /* MessageEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C65A3FDD5BA4465CA0223C /* MessageEditorView.swift */; };
 		CEC6445B03B9326D1B4DFBF9 /* InfoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B91EEB211F1B6E79F4F40174 /* InfoPanel.swift */; };
 		CFD79A7E10CEB8F2BB3F61E6 /* BranchMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883CFEB41EB2F10C5DB42D48 /* BranchMapView.swift */; };
+		D3AB1E946979BA3428F0C739 /* KitStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FCA4CD01E0928C9D393E5B3 /* KitStrings.swift */; };
 		D9686EC4B878F2D8F602D0E4 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = 03BB561FA61EA67229ED3870 /* SwiftMath */; };
 		E0778EBD9CDB79087EBA34CD /* InkstoneKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8C643E710406B0770DEA30EF /* InkstoneKit */; };
 		E3AD68E38BB93475EC2DAA01 /* StoreBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E333914972191C9E34B27A3 /* StoreBackup.swift */; };
@@ -80,6 +83,7 @@
 		2E333914972191C9E34B27A3 /* StoreBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackup.swift; sourceTree = "<group>"; };
 		3B120CBDE11DB17C5E83D23C /* SchemaV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaV2.swift; sourceTree = "<group>"; };
 		3B355F4AB99ECE1807FC24DD /* PriceBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceBook.swift; sourceTree = "<group>"; };
+		3FCA4CD01E0928C9D393E5B3 /* KitStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStrings.swift; sourceTree = "<group>"; };
 		516ADF414A73D62F95A5D228 /* ManuscriptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManuscriptTests.swift; sourceTree = "<group>"; };
 		57344F5B74502083B8FC446F /* ChatEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatEngine.swift; sourceTree = "<group>"; };
 		58F2A1A15D37A012E7521096 /* SampleContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleContent.swift; sourceTree = "<group>"; };
@@ -98,6 +102,8 @@
 		883CFEB41EB2F10C5DB42D48 /* BranchMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchMapView.swift; sourceTree = "<group>"; };
 		893FB188133062E2E3414F07 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		8ADC004000CA46CE571C9C9A /* UIScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIScale.swift; sourceTree = "<group>"; };
+		8CCD509DB3DD72DC95B4B60B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		94228129027DB7741AC0B62C /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		95D78513333EAD5AC5EC634F /* SampleContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleContentTests.swift; sourceTree = "<group>"; };
 		95DEFFE1CBD1C184D6C117D9 /* Inkstone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Inkstone.entitlements; sourceTree = "<group>"; };
 		A0A566A2D2145BC3F35D4A22 /* Harness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Harness.swift; sourceTree = "<group>"; };
@@ -159,6 +165,7 @@
 				B8DE9893D7D99857EF10F925 /* ChatEngineTests.swift */,
 				032556AEEC77F25E4E36CC3F /* CompressionTests.swift */,
 				A0A566A2D2145BC3F35D4A22 /* Harness.swift */,
+				94228129027DB7741AC0B62C /* LocalizationTests.swift */,
 				516ADF414A73D62F95A5D228 /* ManuscriptTests.swift */,
 				95D78513333EAD5AC5EC634F /* SampleContentTests.swift */,
 			);
@@ -223,6 +230,7 @@
 			isa = PBXGroup;
 			children = (
 				57344F5B74502083B8FC446F /* ChatEngine.swift */,
+				3FCA4CD01E0928C9D393E5B3 /* KitStrings.swift */,
 				C8E0150A626A9413B8284696 /* Manuscript.swift */,
 				3B355F4AB99ECE1807FC24DD /* PriceBook.swift */,
 				70009262A06C11B63B23A30B /* Settings.swift */,
@@ -252,6 +260,7 @@
 			children = (
 				95DEFFE1CBD1C184D6C117D9 /* Inkstone.entitlements */,
 				A0B30F1363DDCFBBD09281EB /* InkstoneApp.swift */,
+				8CCD509DB3DD72DC95B4B60B /* Localizable.xcstrings */,
 				60CCF54D3DBEBB1D9A469F7E /* Chat */,
 				FB9993C010FED841D1F8B3C0 /* Editor */,
 				BED87D4B08CDC79D7259F70B /* Model */,
@@ -347,11 +356,12 @@
 				};
 			};
 			buildConfigurationList = A1A51799A8A5CEC97D732BCE /* Build configuration list for PBXProject "Inkstone" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = FF90817E15187506F702AD7A;
 			minimizedProjectReferenceProxies = 1;
@@ -375,6 +385,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5DACFA2E670C69BE5B9A13FE /* Localizable.xcstrings in Resources */,
 				EED518AF8B55410AEC083D6E /* SampleContent.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -397,6 +408,7 @@
 				0EF77CC8F9D7C08587191463 /* InlineMarkup+Display.swift in Sources */,
 				ADE9738107BC2852860D9C8F /* InspectorView.swift in Sources */,
 				04FF0A04F735355FBF1D0776 /* Keychain.swift in Sources */,
+				D3AB1E946979BA3428F0C739 /* KitStrings.swift in Sources */,
 				A6A0623568E1DC0015FB928F /* Manuscript.swift in Sources */,
 				10524C4CE6C9A1674C592FED /* ManuscriptPanel.swift in Sources */,
 				3D7CEC50EDCDA6D4829CAA3A /* ManuscriptView.swift in Sources */,
@@ -437,6 +449,7 @@
 				3A708FF332B0217040FC54F6 /* ChatEngineTests.swift in Sources */,
 				AA6C2AB4F35C2D237CAD19F3 /* CompressionTests.swift in Sources */,
 				1B89834A49E0137D91C39842 /* Harness.swift in Sources */,
+				5B0B103F5015C780C75C854A /* LocalizationTests.swift in Sources */,
 				3680D25A953F70A9E3B9F6A6 /* ManuscriptTests.swift in Sources */,
 				B3301D2E6BF12CA444CEBD18 /* SampleContentTests.swift in Sources */,
 			);
@@ -633,12 +646,14 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.inkstone.mac;
 				PRODUCT_NAME = Inkstone;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
@@ -660,12 +675,14 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.inkstone.mac;
 				PRODUCT_NAME = Inkstone;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;

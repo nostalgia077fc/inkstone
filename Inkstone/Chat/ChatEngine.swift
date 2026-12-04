@@ -324,7 +324,7 @@ final class ChatEngine {
         touch(conversation)
 
         guard let config = overrideProvider ?? provider(for: conversation) else {
-            reply.errorMessage = "还没有配置 Provider。打开「设置」(⌘,) 添加一个。"
+            reply.errorMessage = String(localized: "还没有配置服务商。打开「设置」(⌘,) 添加一个。")
             return
         }
         let model = overrideModel ?? conversation.resolvedModel(config)
@@ -410,11 +410,11 @@ final class ChatEngine {
             }
             switch reply.stopReason {
             case "refusal":
-                reply.errorMessage = "模型拒绝了这次请求。可以改写提示后重试，或换一个模型。"
+                reply.errorMessage = String(localized: "模型拒绝了这次请求。可以改写提示后重试，或换一个模型。")
             case let reason? where reason.hasPrefix("blocked") || reason == "SAFETY":
-                reply.errorMessage = "请求被 Provider 的安全过滤拦截（\(reason)）。"
+                reply.errorMessage = String(localized: "请求被服务商的安全过滤拦截（\(reason)）。")
             default:
-                if reply.isTruncated { reply.errorMessage = "回复达到长度上限，被截断了。" }
+                if reply.isTruncated { reply.errorMessage = String(localized: "回复达到长度上限，被截断了。") }
             }
         } catch is CancellationError {
             flush()
@@ -424,7 +424,7 @@ final class ChatEngine {
             reply.stopReason = "cancelled"
         } catch {
             flush()
-            reply.errorMessage = error.localizedDescription
+            reply.errorMessage = KitStrings.describe(error)
         }
         reply.conversation.map(touch)
     }
@@ -539,7 +539,7 @@ final class ChatEngine {
                                                      for: conversation)
                 node.pathSummary = Prompts.cleanParagraph(pathText)
             } catch {
-                if node.summary == nil { node.summary = "（摘要失败：\(error.localizedDescription)）" }
+                if node.summary == nil { node.summary = String(localized: "（摘要失败：\(KitStrings.describe(error))）") }
             }
             try? self.context.save()
         }
@@ -643,7 +643,7 @@ final class ChatEngine {
     func compress(upTo node: MessageNode) {
         guard let conversation = node.conversation, !compressing.contains(conversation.id) else { return }
         guard let config = provider(for: conversation) else {
-            compressionErrors[conversation.id] = "还没有配置 Provider"
+            compressionErrors[conversation.id] = String(localized: "还没有配置服务商")
             return
         }
         let headPath = visiblePath(of: conversation)
@@ -672,12 +672,13 @@ final class ChatEngine {
                 let result = try await self.collect(llm.stream(request))
                 if let price = self.priceLookup(model) { conversation.compressionCost += price.cost(result.usage) }
                 let summary = Prompts.cleanParagraph(result.text)
-                guard !summary.isEmpty else { throw ProviderError.api("模型没有返回前情提要") }
+                guard !summary.isEmpty else { throw ProviderError.api(String(localized: "模型没有返回前情提要")) }
+
                 node.contextSummary = summary
                 node.contextSummaryDate = .now
                 self.revision += 1
             } catch {
-                self.compressionErrors[conversation.id] = error.localizedDescription
+                self.compressionErrors[conversation.id] = KitStrings.describe(error)
             }
             try? self.context.save()
         }

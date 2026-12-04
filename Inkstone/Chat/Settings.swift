@@ -10,6 +10,39 @@ enum NewConversationSettings {
     static let modelKey = "defaultModel"
 }
 
+/// Settings ▸ 通用 ▸ 语言. The choice is stored as `AppleLanguages` in the app's own defaults, the
+/// standard per-app language override; macOS reads it at launch, so a change applies after a restart.
+enum LanguageSettings {
+    enum Choice: String, CaseIterable, Identifiable {
+        case system
+        case simplifiedChinese = "zh-Hans"
+        case english = "en"
+        var id: String { rawValue }
+    }
+
+    static let key = "AppleLanguages"
+
+    /// What the author picked (not a launch argument such as `-AppleLanguages (en)`).
+    static func choice(_ defaults: UserDefaults = .standard) -> Choice {
+        let domain = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0) }
+        guard let first = (domain?[key] as? [String])?.first else { return .system }
+        if first.hasPrefix("zh") { return .simplifiedChinese }
+        if first.hasPrefix("en") { return .english }
+        return .system
+    }
+
+    static func setChoice(_ choice: Choice, _ defaults: UserDefaults = .standard) {
+        if choice == .system {
+            defaults.removeObject(forKey: key)
+        } else {
+            defaults.set([choice.rawValue], forKey: key)
+        }
+    }
+
+    /// The choice in effect for this run of the app.
+    static let atLaunch = choice()
+}
+
 /// Settings ▸ 通用 ▸ 文字 (sizes and ranges are in `TextSizes`).
 enum TextSettings {
     static let uiSizeKey = "uiFontSize"

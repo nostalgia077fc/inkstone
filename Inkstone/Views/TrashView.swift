@@ -22,6 +22,7 @@ struct TrashButton: View {
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
         .help("回收站")
+        .accessibilityLabel("回收站")
         .popover(isPresented: $isPresented, arrowEdge: .trailing) {
             TrashView()
         }
@@ -69,7 +70,7 @@ struct TrashView: View {
                         Section("项目") {
                             ForEach(projects) { project in
                                 row(title: project.name,
-                                    detail: "\(project.sortedConversations.count) 个对话",
+                                    detail: String(localized: "\(project.sortedConversations.count) 个对话"),
                                     deletedAt: project.deletedAt,
                                     restore: { project.deletedAt = nil },
                                     purge: { pendingPurge = .project(project) })
@@ -79,8 +80,8 @@ struct TrashView: View {
                     if !looseConversations.isEmpty {
                         Section("对话") {
                             ForEach(looseConversations) { conversation in
-                                row(title: conversation.title,
-                                    detail: conversation.project?.name ?? "无项目",
+                                row(title: conversation.displayTitle,
+                                    detail: conversation.project?.name ?? String(localized: "无项目"),
                                     deletedAt: conversation.deletedAt,
                                     restore: { conversation.deletedAt = nil },
                                     purge: { pendingPurge = .conversation(conversation) })
@@ -117,7 +118,7 @@ struct TrashView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lineLimit(1)
-                Text([detail, deletedAt.map { "删除于 \(Self.relative($0))" }]
+                Text([detail, deletedAt.map { String(localized: "删除于 \(Self.relative($0))") }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -134,7 +135,8 @@ struct TrashView: View {
 
     /// "刚刚" for the first minute rather than a ticking seconds count.
     private static func relative(_ date: Date) -> String {
-        Date.now.timeIntervalSince(date) < 60 ? "刚刚" : date.formatted(.relative(presentation: .named))
+        Date.now.timeIntervalSince(date) < 60 ? String(localized: "刚刚") : date.formatted(.relative(presentation: .named))
+
     }
 
     private func purge(_ project: Project) {

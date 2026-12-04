@@ -47,7 +47,7 @@ struct BranchMapWindow: View {
                 BranchListView(conversation: conversation)
                     .frame(minWidth: 240, idealWidth: 300, maxWidth: 420)
             }
-            .navigationTitle("结构 · \(conversation.title)")
+            .navigationTitle("结构 · \(conversation.displayTitle)")
             .uiTextSize(uiFontSize)
             .toolbar {
                 ToolbarItem {
@@ -93,11 +93,11 @@ private struct FitButton: View {
 /// Header bar of an inspector pane: title on the left, controls on the right, divider below.
 /// Same height whether or not it has buttons.
 struct InspectorHeader<Trailing: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let trailing: Trailing
     @Environment(\.uiScale) private var uiScale
 
-    init(_ title: String, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+    init(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.title = title
         self.trailing = trailing()
     }
@@ -121,7 +121,8 @@ struct InspectorHeader<Trailing: View>: View {
 /// Icon button sized like a toolbar control (the bare borderless icons were too small to hit).
 private struct MapHeaderButton: View {
     let systemImage: String
-    let help: String
+    let help: LocalizedStringKey
+
     let action: () -> Void
     @State private var hovering = false
     @Environment(\.uiScale) private var uiScale

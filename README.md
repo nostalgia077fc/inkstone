@@ -10,19 +10,20 @@ Status: early (0.2.1), personal use. The data format may still change between ve
 
 - **Branching conversations**
   - Regenerate a reply, possibly with another model; edit any message; roll back to any point. Each one opens a branch.
-  - A map (结构) and a branch list show the whole tree. Click a node to jump there.
-- **Main draft (主稿)**: one per project; click the project name to open it. Conversations are scratch paper; the main draft holds only what you have settled on. When a reply in any conversation or branch is right, add it to the end of the main draft (添加到主稿末尾), write your own passages between replies, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the auxiliary model keeps a summary on top.
-- **Tutorial**: 帮助 ▸ 添加使用指南 adds a guide project and a sample story next to your own work.
+  - A structure map and a branch list show the whole tree. Click a node to jump there.
+- **Manuscript**: one per project; click the project name to open it. Conversations are scratch paper; the manuscript holds only what you have settled on. When a reply in any conversation or branch is right, add it to the end of the manuscript, write your own passages between replies, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the utility model keeps a summary on top.
+- **Tutorial**: Help ▸ Add User Guide adds a guide project and a sample story next to your own work. Both are in Chinese for now.
 - **Providers**
   - Anthropic, OpenAI-compatible endpoints (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…) and Google Gemini.
   - API keys are stored in the macOS Keychain only.
 - **Writing prompt layers**: base writing guidelines, model-family notes, project style and conversation instructions. Each reply records the prompt it was generated with.
 - **Reading**: replies render as Markdown, including tables and LaTeX math. Book fonts, separate sizes for reply and interface text, and a review mode for reading straight through.
 - **Context compression**: when a conversation nears its budget, earlier messages are condensed into an editable "story so far" written by the conversation's own model.
-- **Auxiliary model** (optional): node and path summaries, automatic titles, and suggestions for what to say next.
+- **Utility model** (optional): node and path summaries, automatic titles, and suggestions for what to say next.
+- **Interface in Simplified Chinese or English**: follows the system language by default; change it in Settings ▸ General ▸ Language.
 - **Cost estimates** from [LiteLLM's public price table](https://github.com/BerriAI/litellm), refreshed weekly, with manual overrides.
 
-Planned work and decisions are listed in [TODO.md](TODO.md). It is written in Chinese, like the app's interface.
+Planned work and decisions are listed in [TODO.md](TODO.md), which is in Chinese. Design notes in [docs/](docs/) are in both Chinese and English.
 
 ## Requirements
 
@@ -40,7 +41,7 @@ open Inkstone.xcodeproj
 
 Run the `Inkstone` scheme. Swift Package Manager fetches the only dependency, [SwiftMath](https://github.com/mgriebling/SwiftMath).
 
-Then open Settings (⌘,) ▸ Provider, add a provider and enter its API key.
+Then open Settings (⌘,) ▸ Providers, add a provider and enter its API key.
 
 ### Signing
 
@@ -81,6 +82,9 @@ This runs the tests for the platform-independent core: providers, tree layout, M
 | `Inkstone/` | The macOS app: SwiftUI views, SwiftData models, the chat engine |
 | `Packages/InkstoneKit/` | Core library with no UI: LLM providers and streaming, tree index and layout, Markdown and math parsing, prompts, prices |
 | `InkstoneTests/` | App tests (chat engine, compression) |
-| `Tools/make_seed.py` | Generates the tutorial (帮助 ▸ 添加使用指南) and the debug test data (开发 ▸ 载入测试数据) |
+| `Inkstone/Localizable.xcstrings` | Interface strings: Simplified Chinese is the source language, with English translations |
+| `Tools/l10n_en.py` | Writes the English translations into the string catalog; `--check` lists missing and unused keys |
+| `Tools/make_seed.py` | Generates the tutorial (Help ▸ Add User Guide) and the debug test data (Develop ▸ Load Test Data) |
+| `docs/` | Design notes and test reports, in Chinese and English |
 
 Data lives in the app sandbox. iCloud sync is not enabled yet.

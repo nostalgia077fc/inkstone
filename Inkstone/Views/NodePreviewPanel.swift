@@ -87,7 +87,8 @@ private struct NodePreviewContent: View {
             }
             HStack(spacing: 6) {
                 Image(systemName: node.role == .user ? "person" : "sparkle")
-                Text(node.role == .user ? "作者" : (node.model ?? "AI"))
+                Text(node.role == .user ? String(localized: "作者") : (node.model ?? "AI"))
+
                 if node.role == .assistant {
                     // Same model + prompt pairing as everywhere else (static here: the panel is click-through).
                     Image(systemName: PromptIndicator.symbol)
@@ -122,7 +123,7 @@ private struct NodePreviewContent: View {
     }
 
     private var preview: String {
-        if node.text.isEmpty { return node.errorMessage ?? "（空）" }
+        if node.text.isEmpty { return node.errorMessage ?? String(localized: "（空）") }
         let plain = InlineMarkup.parse(node.text).map(\.text).joined()
         return plain.count > 900 ? String(plain.prefix(900)) + "…" : plain
     }

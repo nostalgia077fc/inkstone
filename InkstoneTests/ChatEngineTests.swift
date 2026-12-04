@@ -192,7 +192,7 @@ import Testing
         let h = Harness()
         h.conversation.providerID = nil
         await h.send("一")
-        #expect(h.head?.errorMessage?.contains("Provider") == true)
+        #expect(h.head?.errorMessage?.contains("服务商") == true)
         #expect(h.llm.requests.isEmpty)
     }
 
