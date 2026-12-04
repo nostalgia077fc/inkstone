@@ -82,19 +82,19 @@ struct MessageEditorView: View {
         .padding(.vertical, 8)
     }
 
-    private var subtitle: String {
+    private var subtitle: LocalizedStringKey {
         if node.role == .user { return "保存后从这里分叉，原消息和它之后的内容都保留" }
         return "保存后作为新分支，原回复保留"
     }
 
     /// What the edited message is responding to (or what it prompted), for orientation.
-    private var contextText: (label: String, text: String)? {
+    private var contextText: (label: LocalizedStringKey, text: String)? {
         guard let parentID = node.parentID, let conversation = node.conversation,
               let parent = engine.nodes(of: conversation)[parentID], !parent.text.isEmpty else { return nil }
         return (parent.role == .user ? "回复的是" : "接在这条回复之后", parent.text)
     }
 
-    private func contextStrip(_ context: (label: String, text: String)) -> some View {
+    private func contextStrip(_ context: (label: LocalizedStringKey, text: String)) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(context.label)
                 .uiFont(.caption)
@@ -168,7 +168,7 @@ struct FormatButtons: View {
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 
-    private func button(_ style: InlineStyle, systemImage: String, help: String) -> some View {
+    private func button(_ style: InlineStyle, systemImage: String, help: LocalizedStringKey) -> some View {
         let active = controller.activeStyles.contains(style)
         return Button {
             controller.toggle(style)

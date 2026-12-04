@@ -44,7 +44,7 @@ struct PromptIndicator: View {
 
     /// nil = not recorded (replies from before prompts were recorded); "" = no system prompt.
     let prompt: String?
-    var title = "系统提示词"
+    var title: LocalizedStringKey = "系统提示词"
     @Environment(\.uiScale) private var uiScale
     @State private var key = UUID()
 
@@ -60,8 +60,8 @@ struct PromptIndicator: View {
     }
 
     static func shortDescription(_ prompt: String?) -> String {
-        guard let prompt else { return "提示词未记录" }
-        return prompt.isEmpty ? "无系统提示词" : "提示词 \(prompt.count) 字"
+        guard let prompt else { return String(localized: "提示词未记录") }
+        return prompt.isEmpty ? String(localized: "无系统提示词") : String(localized: "提示词 \(prompt.count) 字")
     }
 }
 
@@ -74,7 +74,7 @@ struct ModelPromptLabel: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(node.model ?? node.providerName ?? "AI")
+            Text(node.model ?? node.providerName.map(MessageNode.displaySource) ?? "AI")
                 .lineLimit(1)
                 .contentShape(.rect)
                 .hoverPreview(key: key) { ReplyInfoContent(node: node, scale: uiScale) }
@@ -92,7 +92,7 @@ struct ReplyInfoContent: View {
         VStack(alignment: .leading, spacing: 8 * scale) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkle")
-                Text(node.model ?? "未知模型").fontWeight(.semibold).textSelection(.enabled)
+                Text(node.model ?? String(localized: "未知模型")).fontWeight(.semibold).textSelection(.enabled)
             }
             .font(.system(size: 13 * scale))
             Grid(alignment: .leading, horizontalSpacing: 12 * scale, verticalSpacing: 4 * scale) {
@@ -117,13 +117,14 @@ struct ReplyInfoContent: View {
 
     private var rows: [(String, String)] {
         var rows: [(String, String)] = []
-        if let provider = node.providerName { rows.append(("Provider", provider)) }
-        if let effort = node.effortUsed { rows.append(("思考强度", effort)) }
-        rows.append(("生成于", node.createdAt.formatted(date: .abbreviated, time: .shortened)))
+        if let provider = node.providerName { rows.append((String(localized: "服务商"), provider)) }
+        if let effort = node.effortUsed { rows.append((String(localized: "思考强度"), ReasoningEffort.displayName(effort)))
+ }
+        rows.append((String(localized: "生成于"), node.createdAt.formatted(date: .abbreviated, time: .shortened)))
         if node.durationSeconds > 0 {
-            var timing = String(format: "%.1f 秒", node.durationSeconds)
-            if node.firstTokenSeconds > 0 { timing += String(format: "（首字 %.1f 秒）", node.firstTokenSeconds) }
-            rows.append(("用时", timing))
+            var timing = String(format: String(localized: "%.1f 秒"), node.durationSeconds)
+            if node.firstTokenSeconds > 0 { timing += String(format: String(localized: "（首字 %.1f 秒）"), node.firstTokenSeconds) }
+            rows.append((String(localized: "用时"), timing))
         }
         // Stored counts follow Anthropic's convention: inputTokens excludes cached tokens.
         let totalInput = node.inputTokens + node.cacheReadTokens
@@ -131,33 +132,33 @@ struct ReplyInfoContent: View {
             var input = "\(totalInput.formatted()) tokens"
             if node.cacheReadTokens > 0 {
                 let ratio = Double(node.cacheReadTokens) / Double(totalInput)
-                input += "（缓存命中 \(node.cacheReadTokens.formatted()) · \(Int((ratio * 100).rounded()))%）"
+                input += String(localized: "（缓存命中 \(node.cacheReadTokens.formatted()) · \(Int((ratio * 100).rounded()))%）")
             }
-            rows.append(("输入", input))
+            rows.append((String(localized: "输入"), input))
         }
         if node.outputTokens > 0 {
             var output = "\(node.outputTokens.formatted()) tokens"
             let writing = node.durationSeconds - node.firstTokenSeconds
             if node.durationSeconds > 0, writing > 0.2 {
-                output += String(format: " · %.0f tokens/秒", Double(node.outputTokens) / writing)
+                output += String(format: String(localized: " · %.0f tokens/秒"), Double(node.outputTokens) / writing)
             }
-            rows.append(("输出", output))
+            rows.append((String(localized: "输出"), output))
         }
         if let match = priceMatch {
             if node.contextTokens > 0 {
-                rows.append(("费用", "约 " + PriceFormat.dollars(match.price.cost(node.usage))))
+                rows.append((String(localized: "费用"), String(localized: "约 \(PriceFormat.dollars(match.price.cost(node.usage)))")))
             }
-            rows.append(("单价", PriceFormat.unitLine(match.price)))
+            rows.append((String(localized: "单价"), PriceFormat.unitLine(match.price)))
         }
         if node.contextRawCount >= 0 {
-            rows.append(("上下文", node.contextCheckpointID != nil
-                         ? "前情提要 + 原文 \(node.contextRawCount) 条"
-                         : "完整对话 \(node.contextRawCount) 条"))
+            rows.append((String(localized: "上下文"), node.contextCheckpointID != nil
+                         ? String(localized: "前情提要 + 原文 \(node.contextRawCount) 条")
+                         : String(localized: "完整对话 \(node.contextRawCount) 条")))
         }
-        rows.append(("正文", "\(node.text.count.formatted()) 字"))
-        if !node.thinking.isEmpty { rows.append(("思考", "\(node.thinking.count.formatted()) 字")) }
-        if let reason = stopDescription { rows.append(("结束", reason)) }
-        if node.isManualEdit { rows = [("来源", "手动编辑的版本"), ("正文", "\(node.text.count.formatted()) 字")] }
+        rows.append((String(localized: "正文"), String(localized: "\(node.text.count.formatted()) 字")))
+        if !node.thinking.isEmpty { rows.append((String(localized: "思考"), String(localized: "\(node.thinking.count.formatted()) 字"))) }
+        if let reason = stopDescription { rows.append((String(localized: "结束"), reason)) }
+        if node.isManualEdit { rows = [(String(localized: "来源"), String(localized: "手动编辑的版本")), (String(localized: "正文"), String(localized: "\(node.text.count.formatted()) 字"))] }
         return rows
     }
 
@@ -170,22 +171,22 @@ struct ReplyInfoContent: View {
     private var priceNote: String? {
         guard !node.isManualEdit, node.model != nil else { return nil }
         guard let match = priceMatch else {
-            return PriceBook.shared.table == nil ? "价格表还没下载，暂时无法估算费用" : "价格表里没有这个模型，可以在设置 ▸ 价格里手动填写"
+            return PriceBook.shared.table == nil ? String(localized: "价格表还没下载，暂时无法估算费用") : String(localized: "价格表里没有这个模型，可以在设置 ▸ 价格里手动填写")
         }
         var note: String
         switch match.source {
-        case .manual: note = "估算 · 手动设置的价格"
+        case .manual: note = String(localized: "估算 · 手动设置的价格")
         case let .litellm(key):
-            note = "估算 · LiteLLM 价格表（\(key)）"
+            note = String(localized: "估算 · LiteLLM 价格表（\(key)）")
             if let date = PriceBook.shared.table?.fetchedAt {
-                note += "，更新于 \(date.formatted(date: .abbreviated, time: .omitted))"
+                note += String(localized: "，更新于 \(date.formatted(date: .abbreviated, time: .omitted))")
             }
         }
         if node.cacheWriteTokens == 0, node.createdAt < Self.cacheWriteRecordedSince, match.price.cacheWrite != nil {
-            note += "\n较早的回复没有记录缓存写入，费用可能偏低"
+            note += "\n" + String(localized: "较早的回复没有记录缓存写入，费用可能偏低")
         }
         if let tier = match.price.tier {
-            note += "\n输入超过 \(tier.threshold / 1_000)K tokens 时按更高单价计费"
+            note += "\n" + String(localized: "输入超过 \(tier.threshold / 1_000)K tokens 时按更高单价计费")
         }
         return note
     }
@@ -194,20 +195,20 @@ struct ReplyInfoContent: View {
     private static let cacheWriteRecordedSince = Date(timeIntervalSince1970: 1_794_975_000)
 
     private var stopDescription: String? {
-        if node.errorMessage != nil { return "出错" }
+        if node.errorMessage != nil { return String(localized: "出错") }
         switch node.stopReason {
         case nil: return nil
-        case "end_turn", "stop", "STOP": return "正常结束"
-        case _ where node.isTruncated: return "达到长度上限"
-        case "refusal": return "模型拒绝"
-        case "cancelled": return "手动停止"
+        case "end_turn", "stop", "STOP": return String(localized: "正常结束")
+        case _ where node.isTruncated: return String(localized: "达到长度上限")
+        case "refusal": return String(localized: "模型拒绝")
+        case "cancelled": return String(localized: "手动停止")
         case let other?: return other
         }
     }
 }
 
 struct PromptPreviewContent: View {
-    let title: String
+    let title: LocalizedStringKey
     let prompt: String?
     let scale: CGFloat
 
@@ -233,8 +234,8 @@ struct PromptPreviewContent: View {
     }
 
     private var bodyText: String {
-        guard let prompt else { return "这条回复生成于记录提示词之前，没有保存当时的系统提示词。" }
-        return prompt.isEmpty ? "没有使用系统提示词。" : prompt
+        guard let prompt else { return String(localized: "这条回复生成于记录提示词之前，没有保存当时的系统提示词。") }
+        return prompt.isEmpty ? String(localized: "没有使用系统提示词。") : prompt
     }
 }
 
@@ -304,7 +305,7 @@ struct PromptEditorView: View {
             Section {
                 // Expands in full; the form itself scrolls (no nested scroll area).
                 DisclosureGroup("预览完整的系统提示词", isExpanded: $showPreview) {
-                    Text(engine.assembledPrompt(for: conversation).text ?? "（没有系统提示词）")
+                    Text(engine.assembledPrompt(for: conversation).text ?? String(localized: "（没有系统提示词）"))
                         .font(.system(size: 11, design: .monospaced))
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)

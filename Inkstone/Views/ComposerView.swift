@@ -150,7 +150,8 @@ struct ComposerView: View {
         }
     }
 
-    private func banner(icon: String, text: String, action: (String, () -> Void)?) -> some View {
+    private func banner(icon: String, text: LocalizedStringKey, action: (LocalizedStringKey, () -> Void)?) -> some View {
+
         HStack(spacing: 8) {
             Image(systemName: icon)
             Text(text)
@@ -203,7 +204,7 @@ struct ModelPickerMenu: View {
                 }
             }
             Divider()
-            SettingsLink { Text("管理 Provider…") }
+            SettingsLink { Text("管理服务商…") }
         } label: {
             Text(label)
                 .uiFont(.callout)
@@ -213,7 +214,7 @@ struct ModelPickerMenu: View {
         .buttonStyle(.plain)
         .fixedSize()
         .foregroundStyle(.secondary)
-        .help("切换这个对话使用的 Provider 和模型")
+        .help("切换这个对话使用的服务商和模型")
     }
 
     private var currentProvider: ProviderConfig? {
@@ -223,7 +224,7 @@ struct ModelPickerMenu: View {
     private var currentModel: String { conversation.resolvedModel(currentProvider) }
 
     private var label: String {
-        guard let provider = currentProvider else { return "选择模型" }
+        guard let provider = currentProvider else { return String(localized: "选择模型") }
         let model = currentModel
         return model.isEmpty ? provider.name : model
     }
@@ -240,19 +241,19 @@ struct EffortMenu: View {
                     Text("默认").tag(ReasoningEffort?.none)
                     Divider()
                     ForEach(ReasoningEffort.allCases) { effort in
-                        Text(effort.rawValue).tag(ReasoningEffort?.some(effort))
+                        Text(effort.localizedName).tag(ReasoningEffort?.some(effort))
                     }
                 }
                 .pickerStyle(.inline)
             } label: {
-                Text("思考：\(conversation.effort?.rawValue ?? "默认")")
+                Text("思考：\(conversation.effort?.localizedName ?? String(localized: "默认"))")
                     .uiFont(.callout)
             }
             .menuStyle(.button)
             .buttonStyle(.plain)
             .fixedSize()
             .foregroundStyle(.secondary)
-            .help("思考强度（effort）：越高越深入，也越慢、越贵")
+            .help("思考强度：越高越深入，也越慢、越贵")
         }
     }
 }

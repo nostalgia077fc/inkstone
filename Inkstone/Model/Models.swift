@@ -268,7 +268,12 @@ final class MessageNode {
 
 extension Conversation {
     /// Matches the stored default of `title` (kept as a literal there: model defaults are part of the schema).
+    /// Stored data, kept in Chinese whatever the UI language; show titles through `displayTitle`.
     static let untitled = "新对话"
+
+    /// The title as shown in the UI: the untitled marker is translated.
+    var displayTitle: String { title == Self.untitled ? String(localized: "新对话") : title }
+
 
     /// The model a request from this conversation uses: its own choice, else the provider's default.
     func resolvedModel(_ provider: ProviderConfig?) -> String {
@@ -278,7 +283,14 @@ extension Conversation {
 
 extension MessageNode {
     /// `providerName` of a reply the author wrote by hand (edited, not generated).
+    /// Stored data, kept in Chinese whatever the UI language; show it through `displaySource(_:)`.
     static let manualEdit = "手动编辑"
+
+    /// A model name or the manual-edit marker, as shown in the UI.
+    static func displaySource(_ source: String) -> String {
+        source == manualEdit ? String(localized: "手动编辑") : source
+    }
+
 
     var isManualEdit: Bool { providerName == Self.manualEdit }
 

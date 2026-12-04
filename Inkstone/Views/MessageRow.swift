@@ -159,7 +159,8 @@ struct MessageRow: View {
                 // Cut off by the length limit: offer the usual way on, a "keep going" message.
                 if node.isTruncated, engine.isHead(node), let conversation = node.conversation {
                     Button("发送「接着写」") {
-                        engine.send("从刚才中断的地方接着写下去，不要重复已经写过的内容。", in: conversation)
+                        engine.send(String(localized: "从刚才中断的地方接着写下去，不要重复已经写过的内容。"), in: conversation)
+
                     }
                     .controlSize(.small)
                     .help("发一条新消息让模型从中断处继续；也可以自己写更具体的要求")
@@ -221,13 +222,14 @@ struct MessageRow: View {
 }
 
 struct IconButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     var tint: Color?
     let action: () -> Void
     @Environment(\.uiScale) private var uiScale
 
-    init(_ title: String, systemImage: String, tint: Color? = nil, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, systemImage: String, tint: Color? = nil, action: @escaping () -> Void) {
+
         self.title = title
         self.systemImage = systemImage
         self.tint = tint

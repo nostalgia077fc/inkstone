@@ -49,7 +49,7 @@ private struct OutlinePane: View {
     private func title(of block: ManuscriptBlock) -> String {
         let text = engine.text(of: block)
         let line = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
-        return line.isEmpty ? "（空）" : String(line.prefix(40))
+        return line.isEmpty ? String(localized: "（空）") : String(line.prefix(40))
     }
 
     private func reveal(_ block: ManuscriptBlock) {
@@ -130,15 +130,16 @@ private struct EventRow: View {
     }
 
     private var title: String {
-        let preview = event.preview.isEmpty ? "" : "：\(event.preview)"
+        let preview = event.preview.isEmpty ? "" : String(localized: "：\(event.preview)")
         switch event.kind {
-        case .collect: return "定稿" + preview
-        case .write: return "撰写" + preview
-        case .edit: return "编辑" + preview
-        case .delete: return "删除" + preview
-        case .mark: return "设为标题" + preview
-        case .unmark: return "取消标题" + preview
-        case .milestone: return event.note.isEmpty ? "里程碑" : "里程碑：\(event.note)"
+        case .collect: return String(localized: "定稿") + preview
+        case .write: return String(localized: "撰写") + preview
+        case .edit: return String(localized: "编辑") + preview
+        case .delete: return String(localized: "删除") + preview
+        case .mark: return String(localized: "设为标题") + preview
+        case .unmark: return String(localized: "取消标题") + preview
+        case .milestone: return event.note.isEmpty ? String(localized: "里程碑") : String(localized: "里程碑：\(event.note)")
         }
+
     }
 }

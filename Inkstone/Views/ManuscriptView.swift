@@ -55,7 +55,7 @@ struct ManuscriptView: View {
     private var subtitle: String {
         let blocks = engine.blocks(of: project)
         let characters = blocks.reduce(0) { $0 + engine.text(of: $1).count }
-        return "主稿 · \(blocks.count) 块 · \(characters.formatted()) 字"
+        return String(localized: "主稿 · \(blocks.count) 块 · \(characters.formatted()) 字")
     }
 }
 
@@ -171,9 +171,10 @@ private struct ManuscriptSummaryCard: View {
 
     private var bodyText: String {
         if let summary = project.manuscriptSummary, !summary.isEmpty { return summary }
-        if isEmpty { return "主稿还是空的。有了内容之后，这里会自动生成摘要。" }
-        if engine.auxModel() == nil { return "设置辅助模型后会自动生成摘要；也可以点右边的按钮，选一个模型生成。" }
-        return "摘要会在主稿改动后自动生成。"
+        if isEmpty { return String(localized: "主稿还是空的。有了内容之后，这里会自动生成摘要。") }
+        if engine.auxModel() == nil { return String(localized: "设置辅助模型后会自动生成摘要；也可以点右边的按钮，选一个模型生成。") }
+        return String(localized: "摘要会在主稿改动后自动生成。")
+
     }
 
     private var refreshMenu: some View {
@@ -296,7 +297,7 @@ private struct BlockRow: View {
 
     private var sourceDescription: String {
         var parts = ["「\(block.sourceConversationTitle)」"]
-        if !block.sourceModel.isEmpty { parts.append(block.sourceModel) }
+        if !block.sourceModel.isEmpty { parts.append(MessageNode.displaySource(block.sourceModel)) }
         if let date = block.sourceDate { parts.append(date.formatted(date: .abbreviated, time: .shortened)) }
         return parts.joined(separator: " · ")
     }

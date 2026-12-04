@@ -5,7 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         TabView {
-            Tab("Provider", systemImage: "network") { ProvidersSettings() }
+            Tab("服务商", systemImage: "network") { ProvidersSettings() }
             Tab("通用", systemImage: "gearshape") { GeneralSettings() }
             Tab("价格", systemImage: "dollarsign.circle") { PriceSettings() }
         }
@@ -26,8 +26,8 @@ private struct ProviderPreset: Identifiable {
         .init(name: "OpenAI", kind: .openAICompatible, baseURL: "https://api.openai.com/v1"),
         .init(name: "DeepSeek", kind: .openAICompatible, baseURL: "https://api.deepseek.com/v1"),
         .init(name: "OpenRouter", kind: .openAICompatible, baseURL: "https://openrouter.ai/api/v1"),
-        .init(name: "Ollama（本地）", kind: .openAICompatible, baseURL: "http://localhost:11434/v1"),
-        .init(name: "LM Studio（本地）", kind: .openAICompatible, baseURL: "http://localhost:1234/v1"),
+        .init(name: String(localized: "Ollama（本地）"), kind: .openAICompatible, baseURL: "http://localhost:11434/v1"),
+        .init(name: String(localized: "LM Studio（本地）"), kind: .openAICompatible, baseURL: "http://localhost:1234/v1"),
         .init(name: "Google Gemini", kind: .gemini, baseURL: ProviderKind.gemini.defaultBaseURL),
     ]
 }
@@ -45,7 +45,7 @@ private struct ProvidersSettings: View {
                     ForEach(providers) { provider in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(provider.name)
-                            Text(provider.kind.displayName).font(.caption).foregroundStyle(.secondary)
+                            Text(provider.kind.localizedName).font(.caption).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 2)
                         .tag(provider.id)
@@ -65,14 +65,14 @@ private struct ProvidersSettings: View {
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .fixedSize()
-                    .help("添加 Provider")
+                    .help("添加服务商")
                     Divider().frame(height: 16)
                     Button { removeSelected() } label: {
                         Image(systemName: "minus").frame(width: 24, height: 20)
                     }
                     .buttonStyle(.borderless)
                     .disabled(selection == nil)
-                    .help("删除所选 Provider")
+                    .help("删除所选服务商")
                     Spacer()
                 }
                 .padding(4)
@@ -88,7 +88,7 @@ private struct ProvidersSettings: View {
                     ProviderDetail(provider: provider).id(provider.id)
                 } else {
                     ContentUnavailableView(
-                        "添加一个 Provider",
+                        "添加一个服务商",
                         systemImage: "network",
                         description: Text("点左下角的 + 选择预设：Anthropic、OpenAI、DeepSeek、OpenRouter、Ollama、Gemini……")
                     )
@@ -139,19 +139,19 @@ private struct ProviderDetail: View {
                         provider.kind = newKind
                     }
                 )) {
-                    ForEach(ProviderKind.allCases) { Text($0.displayName).tag($0) }
+                    ForEach(ProviderKind.allCases) { Text($0.localizedName).tag($0) }
                 }
-                TextField("Base URL", text: $provider.baseURL, prompt: Text(provider.kind.defaultBaseURL))
+                TextField("接口地址", text: $provider.baseURL, prompt: Text(provider.kind.defaultBaseURL))
                     .textContentType(.URL)
                 HStack {
-                    SecureField("API Key", text: $apiKey, prompt: Text(provider.kind == .openAICompatible ? "本地模型可留空" : "必填"))
+                    SecureField("API 密钥", text: $apiKey, prompt: Text(provider.kind == .openAICompatible ? "本地模型可留空" : "必填"))
                         .onChange(of: apiKey) { keySaved = false }
                         .onSubmit(saveKey)
                     Button(keySaved ? "已保存" : "保存", action: saveKey)
                         .disabled(keySaved)
                 }
             } footer: {
-                Text("API Key 只保存在本机钥匙串中，不会写入数据库，也不会同步。")
+                Text("API 密钥只保存在本机钥匙串中，不会写入数据库，也不会同步。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -168,7 +168,7 @@ private struct ProviderDetail: View {
                         .disabled(newModel.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 HStack {
-                    Button("从 Provider 获取模型列表") { Task { await fetchModels() } }
+                    Button("从服务商获取模型列表") { Task { await fetchModels() } }
                     Button("测试连接") { Task { await test() } }
                         .disabled(provider.defaultModel.isEmpty)
                     Spacer()
@@ -223,22 +223,22 @@ private struct ProviderDetail: View {
 
     private func fetchModels() async {
         saveKey()
-        status = .working("获取中…")
+        status = .working(String(localized: "获取中…"))
         do {
             let models = try await ProviderFactory.make(provider.endpoint).listModels()
             provider.models = models
             if provider.defaultModel.isEmpty || !models.contains(provider.defaultModel) {
                 provider.defaultModel = models.first(where: { $0 == provider.kind.suggestedModel }) ?? models.first ?? ""
             }
-            status = .success("获取到 \(models.count) 个模型")
+            status = .success(String(localized: "获取到 \(models.count) 个模型"))
         } catch {
-            status = .failure(error.localizedDescription)
+            status = .failure(KitStrings.describe(error))
         }
     }
 
     private func test() async {
         saveKey()
-        status = .working("测试中…")
+        status = .working(String(localized: "测试中…"))
         let request = ChatRequest(
             model: provider.defaultModel,
             messages: [ChatMessage(role: .user, text: "Reply with the single word: OK")],
@@ -250,9 +250,9 @@ private struct ProviderDetail: View {
             for try await event in ProviderFactory.make(provider.endpoint).stream(request) {
                 if case let .textDelta(delta) = event { reply += delta }
             }
-            status = .success("连接正常：\(reply.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))")
+            status = .success(String(localized: "连接正常：\(String(reply.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))"))
         } catch {
-            status = .failure(error.localizedDescription)
+            status = .failure(KitStrings.describe(error))
         }
     }
 }
@@ -277,15 +277,16 @@ private struct GeneralSettings: View {
 
     var body: some View {
         Form {
+            LanguageSection()
             Section("新对话默认使用") {
-                Picker("Provider", selection: $defaultProviderID) {
-                    Text("第一个 Provider").tag("")
+                Picker("服务商", selection: $defaultProviderID) {
+                    Text("第一个服务商").tag("")
                     ForEach(providers) { Text($0.name).tag($0.id.uuidString) }
                 }
                 .onChange(of: defaultProviderID) { defaultModel = "" }
                 if let provider = providers.first(where: { $0.id.uuidString == defaultProviderID }) {
                     Picker("模型", selection: $defaultModel) {
-                        Text("Provider 的默认模型").tag("")
+                        Text("服务商的默认模型").tag("")
                         ForEach(provider.models, id: \.self) { Text($0).tag($0) }
                     }
                 }
@@ -349,7 +350,8 @@ private struct GeneralSettings: View {
     }
 
     /// Fixed-width slider so both rows line up regardless of their labels.
-    private func sizeSlider(_ title: String, value: Binding<Double>, hint: String) -> some View {
+    private func sizeSlider(_ title: LocalizedStringKey, value: Binding<Double>, hint: LocalizedStringKey) -> some View {
+
         LabeledContent {
             HStack(spacing: 10) {
                 Slider(value: value, in: TextSizes.range, step: 1)
@@ -359,6 +361,40 @@ private struct GeneralSettings: View {
         } label: {
             Text(title)
             Text(hint)
+        }
+    }
+}
+
+/// 界面语言: follow the system, or pick one; applies after a restart.
+private struct LanguageSection: View {
+    @State private var choice = LanguageSettings.choice()
+
+    var body: some View {
+        Section("语言") {
+            Picker("界面语言", selection: $choice) {
+                Text("跟随系统").tag(LanguageSettings.Choice.system)
+                Text(verbatim: "简体中文").tag(LanguageSettings.Choice.simplifiedChinese)
+                Text(verbatim: "English").tag(LanguageSettings.Choice.english)
+            }
+            .onChange(of: choice) { LanguageSettings.setChoice(choice) }
+            if choice != LanguageSettings.atLaunch {
+                LabeledContent {
+                    Button("立即重新启动") { Self.relaunch() }
+                } label: {
+                    Text("重新启动 Inkstone 后生效")
+                    Text("对话、主稿和提示词的内容不会改变。")
+                }
+            }
+        }
+    }
+
+    /// Opens a fresh instance (with the same launch arguments), then quits this one.
+    private static func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.arguments = Array(CommandLine.arguments.dropFirst())
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
         }
     }
 }

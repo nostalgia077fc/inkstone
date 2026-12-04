@@ -121,7 +121,7 @@ struct SidebarView: View {
     @ViewBuilder
     private func conversationMenu(_ conversation: Conversation) -> some View {
         Button("重命名…") {
-            renameText = conversation.title
+            renameText = conversation.displayTitle
             renaming = .conversation(conversation)
         }
         Menu("移动到") {
@@ -171,7 +171,7 @@ private struct ConversationRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(conversation.title)
+            Text(conversation.displayTitle)
                 .uiFont(.body)
                 .lineLimit(1)
             Spacer(minLength: 4)

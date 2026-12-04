@@ -89,7 +89,7 @@ struct RootView: View {
         actions.loadTestData = {
             SampleContent.confirmAndRun(
                 title: "载入测试数据？",
-                message: "会先备份数据库，再删除所有项目、对话、主稿和素材，换成内置的使用指南和测试内容。Provider 和 API Key 不受影响。"
+                message: "会先备份数据库，再删除所有项目、对话、主稿和素材，换成内置的使用指南和测试内容。服务商和 API 密钥不受影响。"
             ) {
                 selection = nil
                 try SampleContent.replaceContent(context, engine: engine)
@@ -106,7 +106,7 @@ struct RootView: View {
         actions.clearContent = {
             SampleContent.confirmAndRun(
                 title: "清空所有内容？",
-                message: "会删除所有项目、对话、主稿和素材。Provider 和 API Key 不受影响。此操作无法撤销。"
+                message: "会删除所有项目、对话、主稿和素材。服务商和 API 密钥不受影响。此操作无法撤销。"
             ) {
                 selection = nil
                 try SampleContent.clearContent(context, engine: engine)
@@ -132,7 +132,7 @@ struct RootView: View {
 
     private func newConversation(in project: Project?) {
         let target = project ?? projects.first ?? {
-            let created = Project(name: "我的项目")
+            let created = Project(name: String(localized: "我的项目"))
             context.insert(created)
             return created
         }()
@@ -143,7 +143,7 @@ struct RootView: View {
     }
 
     private func newProject() {
-        let project = Project(name: "新项目")
+        let project = Project(name: String(localized: "新项目"))
         project.sortIndex = (projects.map(\.sortIndex).max() ?? 0) + 1
         context.insert(project)
         selection = project.id
@@ -151,7 +151,8 @@ struct RootView: View {
 
     private func seedIfNeeded() {
         if allProjects.isEmpty {
-            context.insert(Project(name: "我的项目"))
+            context.insert(Project(name: String(localized: "我的项目")))
+
         }
     }
 }
@@ -166,14 +167,14 @@ struct EmptyStateView: View {
         } description: {
             Text(hasProviders
                  ? "新建一个对话。每次重写、编辑和回滚都会保留为分支，随时可以切回去。"
-                 : "先添加一个 Provider（Anthropic、OpenAI 兼容或 Gemini），再开始对话。")
+                 : "先添加一个服务商（Anthropic、OpenAI 兼容或 Gemini），再开始对话。")
         } actions: {
             if hasProviders {
                 Button("新对话", action: newConversation)
                     .keyboardShortcut("n")
                     .buttonStyle(.borderedProminent)
             } else {
-                SettingsLink { Text("添加 Provider…") }
+                SettingsLink { Text("添加服务商…") }
                     .buttonStyle(.borderedProminent)
             }
         }

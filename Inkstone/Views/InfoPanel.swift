@@ -56,11 +56,11 @@ private struct ConversationInfo: View {
         }
         InfoSection("统计") {
             Facts(rows: [
-                ("消息", "\(nodes.count) 条 · 当前路径 \(path.count) 条"),
-                ("分支", "\(snapshot.index.leaves.count) 个"),
-                ("字数", "当前路径 \(path.reduce(0) { $0 + $1.text.count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字"),
-                ("创建", conversation.createdAt.formatted(date: .abbreviated, time: .shortened)),
-                ("修改", conversation.updatedAt.formatted(date: .abbreviated, time: .shortened)),
+                (String(localized: "消息"), String(localized: "\(nodes.count) 条 · 当前路径 \(path.count) 条")),
+                (String(localized: "分支"), String(localized: "\(snapshot.index.leaves.count) 个分支")),
+                (String(localized: "字数"), String(localized: "当前路径 \(path.reduce(0) { $0 + $1.text.count }.formatted()) 字 · 全部 \(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字")),
+                (String(localized: "创建"), conversation.createdAt.formatted(date: .abbreviated, time: .shortened)),
+                (String(localized: "修改"), conversation.updatedAt.formatted(date: .abbreviated, time: .shortened)),
             ])
         }
     }
@@ -83,16 +83,16 @@ private struct ProjectInfo: View {
             .prefix(5)
         if !ranked.isEmpty {
             InfoSection("花费最多的对话") {
-                Facts(rows: ranked.map { ($0.0.title, PriceFormat.dollars($0.1)) })
+                Facts(rows: ranked.map { ($0.0.displayTitle, PriceFormat.dollars($0.1)) })
             }
         }
         InfoSection("统计") {
             Facts(rows: [
-                ("对话", "\(conversations.count) 个"),
-                ("消息", "\(nodes.count) 条"),
-                ("字数", "\(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字"),
-                ("创建", project.createdAt.formatted(date: .abbreviated, time: .shortened)),
-                ("修改", project.updatedAt.formatted(date: .abbreviated, time: .shortened)),
+                (String(localized: "对话"), String(localized: "\(conversations.count) 个对话")),
+                (String(localized: "消息"), String(localized: "\(nodes.count) 条消息")),
+                (String(localized: "字数"), String(localized: "\(nodes.reduce(0) { $0 + $1.text.count }.formatted()) 字")),
+                (String(localized: "创建"), project.createdAt.formatted(date: .abbreviated, time: .shortened)),
+                (String(localized: "修改"), project.updatedAt.formatted(date: .abbreviated, time: .shortened)),
             ])
         }
     }
@@ -121,8 +121,8 @@ private struct SpendSection: View {
                 ForEach(Array(spend.models.enumerated()), id: \.element.id) { index, model in
                     LegendRow(color: Self.palette[index % Self.palette.count],
                               title: model.model,
-                              detail: "\(model.replies) 条 · \(TokenFormat.short(model.tokens)) tokens",
-                              value: model.cost.map(PriceFormat.dollars) ?? "无价格",
+                              detail: String(localized: "\(model.replies) 条回复 · \(TokenFormat.short(model.tokens)) tokens"),
+                              value: model.cost.map(PriceFormat.dollars) ?? String(localized: "无价格"),
                               share: spend.share(of: model))
                 }
             }
@@ -136,9 +136,9 @@ private struct SpendSection: View {
     }
 
     private var breakdown: String {
-        var parts = ["回复 \(PriceFormat.dollars(spend.replyCost))"]
-        if spend.auxCost > 0 { parts.append("辅助 \(PriceFormat.dollars(spend.auxCost))") }
-        if spend.compressionCost > 0 { parts.append("压缩 \(PriceFormat.dollars(spend.compressionCost))") }
+        var parts = [String(localized: "回复 \(PriceFormat.dollars(spend.replyCost))")]
+        if spend.auxCost > 0 { parts.append(String(localized: "辅助 \(PriceFormat.dollars(spend.auxCost))")) }
+        if spend.compressionCost > 0 { parts.append(String(localized: "压缩 \(PriceFormat.dollars(spend.compressionCost))")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -161,7 +161,7 @@ private struct ContextSection: View {
                     .uiFont(.headline)
                     .monospacedDigit()
                 Spacer()
-                Text("\(Int((Double(usage.total) / Double(limit) * 100).rounded()))%" + (usage.measured == nil ? " · 估算" : ""))
+                Text(verbatim: "\(Int((Double(usage.total) / Double(limit) * 100).rounded()))%" + (usage.measured == nil ? String(localized: " · 估算") : ""))
                     .uiFont(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -170,11 +170,11 @@ private struct ContextSection: View {
                 (.purple, Double(usage.summary) / Double(limit)),
                 (.blue, Double(usage.raw) / Double(limit)),
             ], marker: CompressionSettings.triggerRatio)
-            LegendRow(color: .yellow, title: "系统提示词", detail: nil, value: TokenFormat.short(usage.system), share: nil)
+            LegendRow(color: .yellow, title: String(localized: "系统提示词"), detail: nil, value: TokenFormat.short(usage.system), share: nil)
             if usage.checkpoint != nil {
-                LegendRow(color: .purple, title: "前情提要", detail: nil, value: TokenFormat.short(usage.summary), share: nil)
+                LegendRow(color: .purple, title: String(localized: "前情提要"), detail: nil, value: TokenFormat.short(usage.summary), share: nil)
             }
-            LegendRow(color: .blue, title: "原文", detail: "\(usage.rawCount) 条", value: TokenFormat.short(usage.raw), share: nil)
+            LegendRow(color: .blue, title: String(localized: "原文"), detail: String(localized: "\(usage.rawCount) 条消息"), value: TokenFormat.short(usage.raw), share: nil)
 
             Divider().padding(.vertical, 2)
             Toggle("自动压缩", isOn: $auto)
@@ -187,8 +187,8 @@ private struct ContextSection: View {
             .uiFont(.callout)
             .controlSize(.small)
             Text(auto
-                 ? "超过上限的 \(Int(CompressionSettings.triggerRatio * 100))% 时，把较早的内容整理成前情提要，保留最近约 \(Int(CompressionSettings.keepRatio * 100))% 的原文。上限取预算和模型窗口中较小的一个。"
-                 : "不会自动压缩。可以手动压缩，或在结构图上右键某条消息「压缩到这里」。")
+                 ? String(localized: "超过上限的 \(Int(CompressionSettings.triggerRatio * 100))% 时，把较早的内容整理成前情提要，保留最近约 \(Int(CompressionSettings.keepRatio * 100))% 的原文。上限取预算和模型窗口中较小的一个。")
+                 : String(localized: "不会自动压缩。可以手动压缩，或在结构图上右键某条消息「压缩到这里」。"))
                 .uiFont(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -230,8 +230,8 @@ struct StorySoFarEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("前情提要").font(.headline)
-            Text("之后的请求会用它代替这条消息及之前的原文。记错的地方可以直接改。"
-                 + (node.contextSummaryDate.map { " 生成于 \($0.formatted(date: .abbreviated, time: .shortened))。" } ?? ""))
+            Text(String(localized: "之后的请求会用它代替这条消息及之前的原文。记错的地方可以直接改。")
+                 + (node.contextSummaryDate.map { String(localized: " 生成于 \($0.formatted(date: .abbreviated, time: .shortened))。") } ?? ""))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             TextEditor(text: $text)
@@ -268,10 +268,10 @@ struct StorySoFarEditor: View {
 // MARK: - Pieces
 
 private struct InfoSection<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }
@@ -403,11 +403,12 @@ struct ManuscriptInfoPanel: View {
         let characters = blocks.reduce(0) { $0 + engine.text(of: $1).count }
         return InfoSection("主稿") {
             Facts(rows: [
-                ("块", "\(blocks.count) 块 · 来自对话 \(collected) · 自己写 \(blocks.count - collected)"),
-                ("字数", "\(characters.formatted()) 字"),
-                ("结构", "\(blocks.filter(\.isStructure).count) 个标题"),
-                ("改动", "\(edited) 块有多个版本"),
-                ("摘要", project.manuscriptAuxCost > 0 ? PriceFormat.dollars(project.manuscriptAuxCost) : "—"),
+                (String(localized: "块"), String(localized: "\(blocks.count) 块 · 来自对话 \(collected) · 自己写 \(blocks.count - collected)")),
+                (String(localized: "字数"), String(localized: "\(characters.formatted()) 字")),
+                (String(localized: "结构"), String(localized: "\(blocks.filter(\.isStructure).count) 个标题")),
+                (String(localized: "改动"), String(localized: "\(edited) 块有多个版本")),
+                (String(localized: "摘要"), project.manuscriptAuxCost > 0 ? PriceFormat.dollars(project.manuscriptAuxCost) : "—"),
+
             ])
         }
     }
