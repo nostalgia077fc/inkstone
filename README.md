@@ -4,7 +4,7 @@ English | [中文](README.zh-CN.md)
 
 A macOS writing client for working on fiction with large language models. Conversations branch instead of being overwritten. Every regeneration, edit and rollback is kept as a branch you can return to.
 
-Status: early (0.4.0), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade. If the store ever fails to open, the app does not crash: it explains what happened and lets you copy the store and its backups out.
+Status: early (0.4.1), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade. If the store ever fails to open, the app does not crash: it explains what happened and lets you copy the store and its backups out.
 
 ## Features
 
@@ -12,7 +12,7 @@ Status: early (0.4.0), personal use. The data format may still change between ve
   - Regenerate a reply, possibly with another model; edit any message; roll back to any point. Each one opens a branch.
   - A structure map and a branch list show the whole tree. Click a node to jump there.
 - **Manuscript**: one per project; click the project name to open it. Conversations are scratch paper; the manuscript holds only what you have settled on. When a reply in any conversation or branch is right, add it to the end of the manuscript, write your own passages between replies, and star a block to make it a heading in the table of contents. Edits are kept as versions; the source reply is never changed. Every change is logged, ⌘S saves a milestone, and the utility model keeps a summary on top.
-- **Tutorial**: the first launch adds a guide project and a sample story; Help ▸ Add User Guide adds them again later without touching your own work. Both are in Chinese for now.
+- **Tutorial**: the first launch adds a guide project and a sample story; Help ▸ Add User Guide adds them again later without touching your own work. They come in English and Chinese, matching the interface language. English support is not complete yet: the prompts Inkstone sends to models are still in Chinese, so summaries and other helper output may come back in Chinese.
 - **Providers**
   - Anthropic, OpenAI-compatible endpoints (OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio…) and Google Gemini.
   - API keys are stored in the macOS Keychain only.

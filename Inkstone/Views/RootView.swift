@@ -61,7 +61,7 @@ struct RootView: View {
                 .id(asset.id)
             } else if let project = projects.first(where: { $0.id == selection }) {
                 // Clicking a project opens its manuscript.
-                ManuscriptView(project: project, showOverview: $showBranchMap) { conversation, node in
+                ManuscriptView(project: project, showOverview: $showBranchMap, export: { exporting = project }) { conversation, node in
                     selection = conversation.id
                     if let node { engine.focus(node) }
                 }
@@ -106,12 +106,16 @@ struct RootView: View {
             stop: conversation.flatMap { c in engine.isGenerating(in: c) ? { engine.stop(c) } : nil },
             toggleReviewMode: conversation.map { _ in { toggleReviewMode() } }
         )
-        actions.export = selectedProject.map { project in { exporting = project } }
-        actions.importProject = importProject
+        // While the export sheet or an import summary is up, the File menu can't start another one.
+        let busy = exporting != nil || imported != nil
+        if !busy {
+            actions.export = selectedProject.map { project in { exporting = project } }
+            actions.importProject = { importProject() }
+        }
         actions.addTutorial = {
             SampleContent.confirmAndRun(
                 title: "添加使用指南？",
-                message: "会在项目列表最上面加入「使用指南」和「示例：雾港」两个项目。现有的项目和对话不受影响。",
+                message: "会在项目列表最上面加入使用指南和一个示例故事（和界面语言一致）。现有的项目和对话不受影响。",
                 confirm: "添加"
             ) {
                 if let project = try SampleContent.addTutorial(context, engine: engine) {

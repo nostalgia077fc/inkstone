@@ -59,12 +59,67 @@
    "kind": "setting",
    "name": "潮汐历",
    "body": "《盐与星图》世界里的历法：一年分为十三个潮月，每个潮月以当月最大潮的高度命名。第十三个潮月「无潮月」只有九天，海面完全静止，所有航行都被禁止。"
+  },
+  {
+   "key": "en-lin",
+   "kind": "character",
+   "name": "Lin Yanqiu",
+   "body": "Former detective with the Fog Harbor police, thirty-four. Comes back three years after resigning, when his mother dies.\n\n- Looks: thin; half of his left ring finger is missing (an old case). Keeps his hands in his coat pockets.\n- Speech: short sentences, almost no adjectives. Steers any personal question back to the case.\n- Weakness: fog and ship horns frighten him physically, though he never admits it.\n- Secret: his mother gave him a letter before he left. He has never opened it."
+  },
+  {
+   "key": "en-qi",
+   "kind": "character",
+   "name": "Old Qi",
+   "body": "Landlord of 17 Lighthouse Street, in his fifties, a former fisherman.\n\n- Thick fishing-town accent; smacks his lips before he speaks.\n- Warm on the surface, but he knows every tenant's comings and goings.\n- His hands always smell of fish and lamp oil.\n- Involved in the mother's death, but not her killer."
+  },
+  {
+   "key": "en-tang",
+   "kind": "character",
+   "name": "Tang Wan",
+   "body": "Clerk at the Harbour Guild, twenty-seven, Lin Yanqiu's classmate from school.\n\n- Reads a bill of lading the way other people read faces: she can tell which route a ship took.\n- Cool and sharp-tongued, soft on anyone weaker than her."
+  },
+  {
+   "key": "en-chen",
+   "kind": "character",
+   "name": "Chen Mo",
+   "body": "Port Authority inspector, early thirties. Lives on the first floor of 17 Lighthouse Street, next to the mother's room, which everyone calls empty.\n\n- Cap pulled low; smells of camphor.\n- Steps over the seventh stair, the one that creaks.\n- Investigating the *Shun'an*. Whose side he is on is undecided."
+  },
+  {
+   "key": "en-harbor",
+   "kind": "place",
+   "name": "Fog Harbor Old Town",
+   "body": "A northern port city under sea fog four months a year. The old town curves around the bay; Lighthouse Street is the street nearest the docks, with a disused lighthouse at its end. In the fog season people tell the time by ship horns and church bells."
+  },
+  {
+   "key": "en-no17",
+   "kind": "place",
+   "name": "17 Lighthouse Street",
+   "body": "Three storeys of brick, with Old Qi's general store on the ground floor. The east room on the first floor was the mother's and has not been let since. The seventh stair creaks; the top-floor window faces the lighthouse."
+  },
+  {
+   "key": "en-guild",
+   "kind": "place",
+   "name": "Harbour Guild",
+   "body": "A two-storey building behind Pier Three that keeps most of the port's bills and berths. The clerks' office upstairs looks straight onto Pier Three. Night-sailing permits are registered here."
+  },
+  {
+   "key": "en-order",
+   "kind": "setting",
+   "name": "Fog Season Closure Order",
+   "body": "Every fog season the Port Authority closes the harbour at night: no ship may come in or go out. Offenders lose their cargo. The Harbour Guild, though, issues night-sailing permits; on the black market one costs as much as a small boat."
+  },
+  {
+   "key": "en-style",
+   "kind": "note",
+   "name": "Style guide: cold and spare",
+   "body": "- Few adjectives and metaphors; let actions and details carry the feeling.\n- No dialogue tags like \"he said angrily\".\n- One key sensory detail per scene.\n- Don't sum up or reach for meaning at the end of a paragraph."
   }
  ],
  "projects": [
   {
    "name": "使用指南",
    "tutorial": true,
+   "language": "zh",
    "readFromTop": true,
    "stylePrompt": "（这是「项目文风」一层的示例。）面向第一次使用 Inkstone 的作者，说明要具体，指出按钮在哪里。",
    "assets": [
@@ -73,7 +128,7 @@
    ],
    "conversations": [
     {
-     "title": "1 · 从这里开始",
+     "title": "1 · 从这里开始：项目、对话和主稿",
      "systemPrompt": "",
      "effort": null,
      "ageHours": 1,
@@ -89,7 +144,7 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "Inkstone 是一个和大模型一起写小说的地方。它和普通聊天工具最大的不同是：**对话会分支，不会被覆盖**。重新生成、编辑消息、回到更早的地方接着写，原来的内容都还在，随时可以切回去。\n\n## 三层结构\n\n- **项目**：一部作品。左侧栏里每个项目下面是它的对话。\n- **对话**：和模型来回写的地方。对话之间是平级的，按章节、按人物、按试验来开都行。\n- **主稿**：每个项目一份，点左侧栏里的项目名打开。它不和模型对话，只放你在对话里反复推敲、已经想定了的段落，再加上你自己写的衔接和补充。对话是草稿纸，主稿是这部作品本身。\n\n## 开始之前\n\n1. 打开 **设置 ▸ 服务商**（⌘,），添加一个服务商（Anthropic、OpenAI、DeepSeek、OpenRouter、Gemini，或者本地运行的 Ollama、LM Studio），填入 API 密钥。密钥只保存在本机钥匙串中。第一次用到密钥时，macOS 可能会问是否允许 Inkstone 访问钥匙串，点「始终允许」；要是读不到密钥，app 会直接说明，不会把请求发出去。\n2. 在输入框下方选模型。每个对话可以用不同的模型。\n3. ⌘N 新建对话，⇧⌘N 新建项目，左侧栏顶部的两个按钮也一样。\n\n## 左侧栏\n\n- 点项目名打开主稿，点对话名打开对话。对话名右边的数字是它有几条分支。\n- 右键项目或对话可以「重命名…」「移到回收站」；对话还可以「移动到」别的项目。\n- 下面是**素材库**：人物、地点、设定这类资料，所有项目共用，在对话里用 @ 引用，见第 9 个对话。\n- 左下角是**回收站**。删掉的项目、对话和素材先放在那里，可以「还原」，也可以「彻底删除」或「清空回收站」。\n- 菜单 **文件 ▸ 导出…** 和 **文件 ▸ 导入项目…** 以项目为单位导出主稿或整个项目，也能把导出的项目导回来，见第 8 个对话。\n\n这个「使用指南」项目里的对话都是预先写好的示例，可以随便点、随便改。它们打开时停在开头，方便从上往下读；你自己的对话打开时停在最新的一条。\n\n旁边的**示例：雾港**是一部写到一半的悬疑小说，演示一个项目实际用起来的样子：先在对话里搭大纲、试开头，再一章一个对话往下写，用分支比较不同写法，另开对话整理人物和线索；主稿里只收了想定的段落，第五章还在试，所以没有放进去。\n\n这两个项目不需要了，就在左侧栏右键项目，移到回收站。"
+       "text": "Inkstone 是一个和大模型一起写小说的地方。它和普通聊天工具最大的不同是：**对话会分支，不会被覆盖**。重新生成、编辑消息、回到更早的地方接着写，原来的内容都还在，随时可以切回去。\n\n## 三层结构\n\n- **项目**：一部作品。左侧栏里每个项目下面是它的对话。\n- **对话**：和模型来回写的地方。对话之间是平级的，按章节、按人物、按试验来开都行。\n- **主稿**：每个项目一份，点左侧栏里的项目名打开。它不和模型对话，只放你在对话里反复推敲、已经想定了的段落，再加上你自己写的衔接和补充。对话是草稿纸，主稿是这部作品本身。\n\n## 开始之前\n\n1. 打开 **设置 ▸ 服务商**（⌘,），添加一个服务商（Anthropic、OpenAI、DeepSeek、OpenRouter、Gemini，或者本地运行的 Ollama、LM Studio），填入 API 密钥。密钥只保存在本机钥匙串中。第一次用到密钥时，macOS 可能会问是否允许 Inkstone 访问钥匙串，点「始终允许」；要是读不到密钥，app 会直接说明，不会把请求发出去。详见「12 · 设置：辅助模型、服务商、语言和价格」。\n2. ⌘N 新建对话，⇧⌘N 新建项目，左侧栏顶部的两个按钮也一样。\n3. 在输入框下方选模型，写下第一句话，⌘↩ 发送。输入框的其他按钮见「4 · 输入框和消息下方的按钮」。\n\n## 左侧栏\n\n- 点项目名打开主稿，点对话名打开对话。对话名右边的数字是它有几条分支。\n- 右键项目或对话可以「重命名…」「移到回收站」；对话还可以「移动到」别的项目。\n- 下面是**素材库**：人物、地点、设定这类资料，所有项目共用，见「8 · 素材库：添加、版本和 @ 引用」。\n- 左下角是**回收站**。删掉的项目、对话和素材先放在那里，可以「还原」，也可以「彻底删除」或「清空回收站」。\n\n## 这份指南怎么读\n\n每个对话讲一件事，标题就是它讲的内容，按编号从上往下读就行。它们都是预先写好的示例，可以随便点、随便改。指南里的对话打开时停在开头；你自己的对话打开时停在最新的一条。\n\n旁边的**示例：雾港**是一部写到一半的悬疑小说，演示一个项目实际用起来的样子：先在对话里搭大纲、试开头，再一章一个对话往下写，用分支比较不同写法，另开对话整理人物和线索；主稿里只收了想定的段落，第五章还在试，所以没有放进去。\n\n这两个项目不需要了，就在左侧栏右键项目，移到回收站；以后想再看，从「13 · 快捷键、数据和备份」里说的菜单重新加入。"
       },
       {
        "id": "n2",
@@ -101,16 +156,16 @@
        "id": "n3",
        "parent": "n2",
        "role": "assistant",
-       "text": "都不是。它们是为这份指南手写的，所以消息上没有模型名，也不计入花费。\n\n你自己的对话里，每条回复下方都会写着用的模型：\n\n- 鼠标停在**模型名**上，会浮出完整的模型名、生成参数、Token 用量和估算的价格。\n- 停在模型名后面的**小图标**上，会浮出这条回复当时用的系统提示词。\n\n按 ⌥⌘M 打开右侧的「概览」，在「汇总」里能看到这个对话的花费；整个项目的花费在主稿页的「汇总」里。"
+       "text": "都不是。它们是为这份指南手写的，所以消息上没有模型名，也不计入花费。\n\n你自己的对话里，每条回复下方都会写着用的模型：\n\n- 鼠标停在**模型名**上，会浮出完整的模型名、生成参数、token 用量和估算的价格。\n- 停在模型名后面的**小图标**上，会浮出这条回复当时用的系统提示词。\n\n花费汇总在右侧的「概览」里，见「3 · 概览：结构图、分支列表和汇总」。"
       }
      ]
     },
     {
-     "title": "2 · 分支：同一个问题的几种回答",
+     "title": "2 · 分支：重新生成、编辑和回到这里",
      "systemPrompt": "",
      "effort": null,
      "ageHours": 2,
-     "head": "n7",
+     "head": "n5",
      "nodes": [
       {
        "id": "n0",
@@ -150,29 +205,17 @@
        "id": "n5",
        "parent": "n4",
        "role": "assistant",
-       "text": "对，开头句有三个版本，它们是同一个问题的三个回答，也就是三条**分支**。回到上一条回复，下方的 ‹ 2 / 3 › 可以在它们之间切换。\n\n产生分支的几种方式：\n\n- **重新生成**（⌘R，或回复下方的循环箭头）：同一个问题再问一次，新回答成为并排的分支。长按这个按钮，可以换一个模型来写。\n- **编辑**：改你自己发过的消息，会另起一条分支，原来的不变。这个对话的第一条消息就被编辑过一次，切过去看看。\n- **回到这里**：在更早的某条消息上选「回到这里」，从那里接着写，之后的内容保留为分支。这时输入框上方会提示你：发送的内容会开出一条新分支。\n\n给分支起个名字（「命名分支…」），或者加星标，之后更容易找到。"
+       "text": "对，开头句有三个版本，它们是同一个问题的三个回答，也就是三条**分支**。回到上一条回复，下方的 ‹ 2 / 3 › 可以在它们之间切换。\n\n## 产生分支的三种方式\n\n- **重新生成**（⌘R，或回复下方的循环箭头）：同一个问题再问一次，新回答成为并排的分支。长按这个按钮，可以换一个模型来写。\n- **编辑**：改你自己发过的消息，会另起一条分支，原来的不变。这个对话的第一条消息就被编辑过一次：回到第一条消息，用 ‹ › 切过去看看。\n- **回到这里**：在更早的某条消息上选「回到这里」，从那里接着写，之后的内容保留为分支。这时输入框上方会提示你：发送的内容会开出一条新分支。\n\n## 找回分支\n\n- 在消息的菜单里「命名分支…」，或者点星标，之后更容易找到。\n- 整棵树、全部分支的列表都在右侧的「概览」里，见「3 · 概览：结构图、分支列表和汇总」。\n\n所有分支都会保留，不用担心试坏了。真想删掉某一条，见「4 · 输入框和消息下方的按钮」里的「删除」。"
       },
       {
        "id": "n6",
-       "parent": "n5",
-       "role": "user",
-       "text": "右边的结构图和分支列表怎么用？"
-      },
-      {
-       "id": "n7",
-       "parent": "n6",
-       "role": "assistant",
-       "text": "按 ⌥⌘M 打开「概览」。\n\n## 结构\n\n整棵树画在这里，每个圆点是一条消息，蓝色的线是你现在所在的分支。\n\n- **预览**：鼠标停在圆点上，会浮出这条消息的内容。\n- **跳转**：点一下圆点就跳到那条消息。也可以先点一下结构图，再用 ↑ ↓ 走到上一条、下一条，← → 换到相邻的分支，↩ 跳过去。\n- **缩放**：拖动可以平移，触控板双指捏合可以缩放，上方也有放大、缩小按钮。取景框按钮会缩放到从开头到当前位置的整条分支。\n- **折叠**：没有分叉的一长串消息会收成一条虚线，上面的数字是收起了几条。点一下展开，「重新折叠」再收回去。\n- **右键**：跳到这里、回到这里、压缩到这里、删除这条消息。\n- **大窗口**：⌥⇧⌘M 在新窗口中打开结构，分支很多的时候更好看。\n\n## 分支\n\n列出每一条分支，可以按名字、星标和摘要查找。\n\n- 设置了辅助模型时，每条分支会自动得到一句话摘要。还没有摘要的，可以右键「生成摘要」，或者点「全部摘要」一次补齐；右键「用其他模型生成摘要」可以换一个模型来写。\n- 你改写过的消息会标上「作者改写」。\n\n## 汇总\n\n这个对话的花费、各模型用量、上下文用量、压缩设置和统计。整个项目的汇总不在这里，在主稿页的概览里。"
-      },
-      {
-       "id": "n8",
        "parent": null,
        "role": "user",
        "text": "给第一章写一个开头句，安静一点，不要悬念。"
       },
       {
-       "id": "n9",
-       "parent": "n8",
+       "id": "n7",
+       "parent": "n6",
        "role": "assistant",
        "text": "雨下了一整夜，到天亮的时候，灯塔街的石板缝里长出了一层细细的绿。",
        "label": "安静的开头"
@@ -180,10 +223,52 @@
      ]
     },
     {
-     "title": "3 · 提示词的三层",
-     "systemPrompt": "（这是「本对话」一层的示例。）回答尽量简短，用列表。",
+     "title": "3 · 概览：结构图、分支列表和汇总",
+     "systemPrompt": "",
      "effort": null,
      "ageHours": 3,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "右边那一栏是什么？结构图和分支列表怎么用？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "那是**概览**，⌥⌘M 显示或隐藏。在对话页，它分三栏：结构、分支、汇总。打开「2 · 分支：重新生成、编辑和回到这里」再看会更清楚，那里有好几条分支。\n\n## 结构\n\n整棵树画在这里，每个圆点是一条消息，蓝色的线是你现在所在的分支。\n\n- **预览**：鼠标停在圆点上，会浮出这条消息的内容。\n- **跳转**：点一下圆点就跳到那条消息。也可以先点一下结构图，再用 ↑ ↓ 走到上一条、下一条，← → 换到相邻的分支，↩ 跳过去。\n- **缩放**：拖动可以平移，触控板双指捏合可以缩放，上方也有放大、缩小按钮。取景框按钮会缩放到从开头到当前位置的整条分支。\n- **折叠**：没有分叉的一长串消息会收成一条虚线，上面的数字是收起了几条。点一下展开，「重新折叠」再收回去。\n- **右键**：跳到这里、回到这里、压缩到这里、删除这条消息。\n- **大窗口**：⌥⇧⌘M 在新窗口中打开结构，分支很多的时候更好看。\n\n## 分支\n\n列出每一条分支，可以按名字、星标和摘要查找。\n\n- 设置了辅助模型时，每条分支会自动得到一句话摘要。还没有摘要的，可以右键「生成摘要」，或者点「全部摘要」一次补齐；右键「用其他模型生成摘要」可以换一个模型来写。辅助模型见「12 · 设置：辅助模型、服务商、语言和价格」。\n- 你改写过的消息会标上「作者改写」。\n\n## 汇总\n\n这个对话的花费、各模型用量、上下文用量、压缩设置、带了哪些素材，以及统计。上下文和压缩见「6 · 长对话：上下文和压缩」，素材见「8 · 素材库：添加、版本和 @ 引用」。\n\n整个项目的汇总不在这里，在主稿页的概览里：主稿页的概览是另一组三栏，目录、历史、汇总，见「7 · 主稿：只放想定了的内容」。"
+      }
+     ]
+    },
+    {
+     "title": "4 · 输入框和消息下方的按钮",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 4,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "写的时候，输入框和消息下面那些按钮都是做什么的？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## 输入框\n\n- **⌘↩ 发送**。生成的时候按 ⌘.，或者点停止按钮，可以中断。\n- **模型名**（输入框下方）：换这个对话用的服务商和模型，每个对话各自记住。菜单里的「管理服务商…」直接打开设置。\n- **系统提示词**：这个对话和这个项目的要求，见「5 · 系统提示词：三层要求」。\n- **思考**：支持的模型可以选思考强度，从「低」到「最高」，越高越深入，也越慢、越贵。思考过的回复上方会有一个「思考过程」，点开能看到模型是怎么想的。\n- **@**：引用素材库里的素材或者同一个项目里的另一个对话。可以直接输入 @ 加名字，也可以点输入框下方的 @ 按钮选，见「8 · 素材库：添加、版本和 @ 引用」和「9 · @ 对话：告诉模型另一个对话写了什么」。\n- **建议**：设置了辅助模型时，输入框上方会给出几条下一步可以写什么。点一条只会填进输入框，不会直接发送；↻ 换一批，× 隐藏。\n- 当前位置是一条还没有回复的消息时，输入框上方会出现「生成回复」。\n\n## 消息下面的按钮\n\n从左到右：\n\n- **‹ 1 / 3 ›**：同一个位置的几个版本，点箭头切换，见「2 · 分支：重新生成、编辑和回到这里」。\n- **复制**：复制整条消息。\n- **重新生成**（⌘R）：开出一条新分支；长按可以换模型重写。\n- **添加到主稿末尾**：只放想定了的回复，见「7 · 主稿：只放想定了的内容」。\n- **编辑**：打开编辑器，保存后成为新分支，原消息不变。编辑器支持 ⌘B 粗体、⌘I 斜体、⌘U 下划线，⌘↩ 保存，Esc 取消，底部显示字数。\n- **回到这里**：从这条消息接着写，之后的内容保留为分支。\n- **星标**：标记重要的位置，概览的「分支」栏可以按星标查找。\n- **删除**：永久删除这一条，之后的内容接到上一条后面，其他分支不受影响。这一步不能撤销，会先问你。\n\n回复被中途停下时会标上「已停止」。旁边的「发送「接着写」」让模型从断开的地方继续；也可以自己写一句更具体的要求。"
+      }
+     ]
+    },
+    {
+     "title": "5 · 系统提示词：三层要求",
+     "systemPrompt": "（这是「本对话」一层的示例。）回答尽量简短，用列表。",
+     "effort": null,
+     "ageHours": 5,
      "head": "n3",
      "nodes": [
       {
@@ -196,7 +281,7 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "把要求写进**系统提示词**。它由三层拼起来，从上到下依次是：\n\n| 层 | 在哪里改 | 对谁生效 |\n|---|---|---|\n| 基础写作规范 | 设置 ▸ 通用 | 所有对话 |\n| 项目文风 | 输入框旁的「系统提示词」按钮 | 这个项目里的所有对话 |\n| 本对话 | 同上 | 只有这个对话 |\n\n- 项目文风适合写叙事视角、时态、基调这类整部作品都要守的规矩。\n- 本对话适合写这一章、这一场的特殊要求。\n- 这个对话两层都填了示例。点「系统提示词」按钮能看到，展开「预览完整的系统提示词」能看到最终发给模型的全文。\n\n每条回复都会记下它当时用的系统提示词。鼠标停在回复下方模型名后面的小图标上就能看到，以后改了提示词，也能查到旧回复是在什么要求下写的。"
+       "text": "把要求写进**系统提示词**。它由三层拼起来，从上到下依次是：\n\n| 层 | 在哪里改 | 对谁生效 |\n|---|---|---|\n| 基础写作规范 | 设置 ▸ 通用 ▸ 写作提示词 | 所有对话 |\n| 项目文风 | 输入框下方的「系统提示词」按钮 | 这个项目里的所有对话 |\n| 本对话 | 同上 | 只有这个对话 |\n\n- 项目文风适合写叙事视角、时态、基调这类整部作品都要守的规矩。\n- 本对话适合写这一章、这一场的特殊要求。\n- 这个对话两层都填了示例。点「系统提示词」按钮能看到，展开「预览完整的系统提示词」能看到最终发给模型的全文。\n\n每条回复都会记下它当时用的系统提示词。鼠标停在回复下方模型名后面的小图标上就能看到，以后改了提示词，也能查到旧回复是在什么要求下写的。"
       },
       {
        "id": "n2",
@@ -208,15 +293,15 @@
        "id": "n3",
        "parent": "n2",
        "role": "assistant",
-       "text": "它是三层里最底下的一层，在 **设置 ▸ 通用 ▸ 写作提示词**：\n\n- **基础写作规范**：让模型直接写正文，不寒暄、不总结、不加标题列表，用中文全角标点。不想要可以关掉。\n- **按模型调整**：针对 Claude、GPT、Gemini、DeepSeek 各自的习惯，再补充几句。\n- **规范内容 ▸ 编辑…**：打开规范全文自己改；改乱了可以「恢复默认」。"
+       "text": "它是三层里最底下的一层，在 **设置 ▸ 通用 ▸ 写作提示词**：\n\n- **基础写作规范**：让模型直接写正文，不寒暄、不总结、不加标题列表，用中文全角标点。不想要可以关掉。\n- **按模型调整**：针对 Claude、GPT、Gemini、DeepSeek 各自的习惯，再补充几句。\n- **规范内容 ▸ 编辑…**：打开规范全文自己改；改乱了可以「恢复默认」。\n\n这些提示词目前只有中文。写英文作品时，建议关掉基础写作规范，或者把它改成你自己的英文要求。"
       }
      ]
     },
     {
-     "title": "4 · 长对话与压缩",
+     "title": "6 · 长对话：上下文和压缩",
      "systemPrompt": "",
      "effort": null,
-     "ageHours": 4,
+     "ageHours": 6,
      "head": "n11",
      "nodes": [
       {
@@ -290,15 +375,15 @@
        "id": "n11",
        "parent": "n10",
        "role": "assistant",
-       "text": "那是一个**压缩点**。对话越长，每次请求要发送的内容就越多，又慢又贵。压缩会把前面的内容换成一段「前情提要」：\n\n- 在结构图上右键某条消息，或者在消息的菜单里，选「压缩到这里」。模型会把从开头到这条的内容写成提要，之后的请求只发提要，加上它后面的原文。\n- 原文不会删除，对话里照常显示，只是变淡一些，下面多了一行标记。\n- 「查看提要」可以看提要的内容。模型记错的地方可以直接改；「取消压缩」恢复发送原文。\n- 概览的「汇总」里能看到上下文用了多少，也可以设置：\n  - **自动压缩**：上下文快到预算时自动压缩，保留后面一部分原文。\n  - **预算**：从 32K 到 1M，按你用的模型来选。\n  - **立即压缩**：马上把到目前为止的全部内容整理成提要，用的是当前对话的模型。\n\n这个对话第三段的提要是手写的示例。"
+       "text": "那是一个**压缩点**。对话越长，每次请求要发送的内容就越多，又慢又贵。压缩会把前面的内容换成一段「前情提要」：\n\n- 在结构图上右键某条消息，或者在消息的菜单里，选「压缩到这里」。模型会把从开头到这条的内容写成提要，之后的请求只发提要，加上它后面的原文。\n- 原文不会删除，对话里照常显示，只是变淡一些，下面多了一行标记。\n- 「查看提要」可以看提要的内容。模型记错的地方可以直接改；「取消压缩」恢复发送原文。\n- 概览的「汇总」里能看到上下文用了多少，也可以设置：\n  - **自动压缩**：上下文快到预算时自动压缩，保留后面一部分原文。\n  - **预算**：从 32K 到 1M，按你用的模型来选。\n  - **立即压缩**：马上把到目前为止的全部内容整理成提要，用的是当前对话的模型。\n\n这个对话第三段的提要是手写的示例。\n\n想让另一个对话知道这个对话写了什么，不用复制粘贴，用 @ 对话，见「9 · @ 对话：告诉模型另一个对话写了什么」。"
       }
      ]
     },
     {
-     "title": "5 · 主稿：只放想定了的内容",
+     "title": "7 · 主稿：只放想定了的内容",
      "systemPrompt": "",
      "effort": null,
-     "ageHours": 5,
+     "ageHours": 7,
      "head": "n3",
      "nodes": [
       {
@@ -311,7 +396,7 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "用**主稿**。每个项目一份，点左侧栏里的项目名打开。\n\n先说清楚它的分量：**主稿不是草稿箱**。真正的草稿箱是对话本身，重新生成、编辑、开分支，怎么试都不会丢。主稿只放你已经想定了的部分：这一段读过几遍，和前后接得上，你愿意让它成为这部作品的一部分，再把它放进来。\n\n## 怎么用\n\n- **定稿**：每条回复下方有「添加到主稿末尾」按钮（带加号的文本图标）。点了之后，整条回复接到主稿最后，按钮变成「已定稿」，并记下它来自哪个对话、哪个模型。之后对话怎么改，主稿里这一块都不变。\n- **自己写**：主稿工具栏的「写一段」加在末尾；每一块下方的按钮可以在它后面插一段；最上面有「在开头写一段」。衔接、过渡、标题，都可以自己写。\n- **修改**：在主稿里编辑一块会保存为新版本，定稿时的原文保留，用 ‹ › 切换。编辑器支持 ⌘B 粗体、⌘I 斜体、⌘U 下划线，⌘↩ 保存，Esc 取消。\n- **来源**：从对话定稿的块，下方写着来自哪个对话，点一下就跳回那条回复。\n- **结构**：点一块下方的星标，它就成了标题，出现在概览的「目录」里，点一下就跳过去。比如写一块「第二幕」再标上星，就是一个分幕。\n- **移除**：把这一块拿出主稿。对话里的原回复还在，想清楚之后可以再添加。\n- **里程碑**：⌘S 存一个里程碑，可以写一句备注。每一次定稿、修改、移除都记在概览的「历史」里。\n- **摘要**：设置了辅助模型时，主稿顶部的摘要会在你停手几秒后自动更新，概括这部作品写到了哪里。摘要右上角的按钮可以马上重写，也可以换一个模型来写。\n- **导出**：主稿页右上角的「导出」把主稿存成 Markdown 或纯文本，可以选择附上摘要和每块的来源；也可以在这里导出整个项目。详见第 8 个对话的「导出和导入」。\n- **项目汇总**：主稿页概览的「汇总」是整个项目的：所有对话加起来的花费、花费最多的对话、项目统计，以及主稿自己的块数、字数和改动。对话页的「汇总」只看当前这个对话。\n\n这个项目的主稿就是这样一块一块定下来的。点左侧栏的「使用指南」打开看看。"
+       "text": "用**主稿**。每个项目一份，点左侧栏里的项目名打开。\n\n先说清楚它的分量：**主稿不是草稿箱**。真正的草稿箱是对话本身，重新生成、编辑、开分支，怎么试都不会丢。主稿只放你已经想定了的部分：这一段读过几遍，和前后接得上，你愿意让它成为这部作品的一部分，再把它放进来。\n\n## 怎么用\n\n- **定稿**：每条回复下方有「添加到主稿末尾」按钮（带加号的文本图标）。点了之后，整条回复接到主稿最后，按钮变成「已定稿」，并记下它来自哪个对话、哪个模型。之后对话怎么改，主稿里这一块都不变。\n- **自己写**：主稿工具栏的「写一段」加在末尾；每一块下方的按钮可以在它后面插一段；最上面有「在开头写一段」。衔接、过渡、标题，都可以自己写。\n- **修改**：在主稿里编辑一块会保存为新版本，定稿时的原文保留，用 ‹ › 切换。编辑器支持 ⌘B 粗体、⌘I 斜体、⌘U 下划线，⌘↩ 保存，Esc 取消。\n- **来源**：从对话定稿的块，下方写着来自哪个对话，点一下就跳回那条回复。\n- **结构**：点一块下方的星标，它就成了标题，出现在概览的「目录」里，点一下就跳过去。比如写一块「第二幕」再标上星，就是一个分幕。\n- **移除**：把这一块拿出主稿。对话里的原回复还在，想清楚之后可以再添加。\n- **里程碑**：⌘S 存一个里程碑，可以写一句备注。每一次定稿、修改、移除都记在概览的「历史」里。\n- **摘要**：设置了辅助模型时，主稿顶部的摘要会在你停手几秒后自动更新，概括这部作品写到了哪里。摘要右上角的按钮可以马上重写，也可以换一个模型来写。\n- **导出**：主稿页右上角的「导出」把主稿存成 Markdown 或纯文本，也可以导出整个项目，见「10 · 导出和导入：以项目为单位」。\n\n## 主稿页的概览\n\n主稿页右侧的概览有三栏：\n\n- **目录**：标了星的块，点一下跳过去。\n- **历史**：每一次定稿、撰写、修改、移除和里程碑。\n- **汇总**：整个项目的：所有对话加起来的花费、花费最多的对话、项目统计、引用过的素材，以及主稿自己的块数、字数和改动。对话页的「汇总」只看当前这个对话。\n\n这个项目的主稿就是这样一块一块定下来的。点左侧栏的「使用指南」打开看看。"
       },
       {
        "id": "n2",
@@ -328,74 +413,11 @@
      ]
     },
     {
-     "title": "6 · 写作时的小工具",
-     "systemPrompt": "",
-     "effort": null,
-     "ageHours": 6,
-     "head": "n1",
-     "nodes": [
-      {
-       "id": "n0",
-       "parent": null,
-       "role": "user",
-       "text": "写的时候，输入框和消息下面那些按钮都是做什么的？"
-      },
-      {
-       "id": "n1",
-       "parent": "n0",
-       "role": "assistant",
-       "text": "## 输入框\n\n- **⌘↩ 发送**。生成的时候按 ⌘.，或者点停止按钮，可以中断。\n- **模型名**（输入框下方）：换这个对话用的服务商和模型，每个对话各自记住。菜单里的「管理服务商…」直接打开设置。\n- **系统提示词**：这个对话和这个项目的要求，见第 3 个对话。\n- **思考**：支持的模型可以选思考强度，从「低」到「最高」，越高越深入，也越慢、越贵。思考过的回复上方会有一个「思考过程」，点开能看到模型是怎么想的。\n- **@**：引用素材库里的素材。可以直接输入 @ 加名字，也可以点输入框下方的 @ 按钮选，见第 9 个对话。\n- **建议**：设置了辅助模型时，输入框上方会给出几条下一步可以写什么。点一条只会填进输入框，不会直接发送；↻ 换一批，× 隐藏。\n- 当前位置是一条还没有回复的消息时，输入框上方会出现「生成回复」。\n\n## 消息下面的按钮\n\n从左到右：\n\n- **‹ 1 / 3 ›**：同一个位置的几个版本，点箭头切换。\n- **复制**：复制整条消息。\n- **重新生成**（⌘R）：开出一条新分支；长按可以换模型重写。\n- **添加到主稿末尾**：只放想定了的回复，见第 5 个对话。\n- **编辑**：打开编辑器，保存后成为新分支，原消息不变。编辑器支持 ⌘B 粗体、⌘I 斜体、⌘U 下划线，⌘↩ 保存，Esc 取消，底部显示字数。\n- **回到这里**：从这条消息接着写，之后的内容保留为分支。\n- **星标**：标记重要的位置，「分支」页可以按星标查找。\n- **删除**：永久删除这一条，之后的内容接到上一条后面，其他分支不受影响。这一步不能撤销，会先问你。\n\n回复被中途停下时会标上「已停止」。旁边的「发送「接着写」」让模型从断开的地方继续；也可以自己写一句更具体的要求。"
-      }
-     ]
-    },
-    {
-     "title": "7 · 阅读：字体、字号与审阅模式",
-     "systemPrompt": "",
-     "effort": null,
-     "ageHours": 7,
-     "head": "n1",
-     "nodes": [
-      {
-       "id": "n0",
-       "parent": null,
-       "role": "user",
-       "text": "怎么让回复读起来更舒服？"
-      },
-      {
-       "id": "n1",
-       "parent": "n0",
-       "role": "assistant",
-       "text": "## 字体和字号\n\n在 **设置 ▸ 通用 ▸ 文字**：\n\n- **书卷字体**（默认打开）：回复用衬线体排版，中文是宋体，西文是 Tiempos（没有安装时用 New York），日文、韩文用明朝体。关掉就换成系统的无衬线体。\n- **回复字号**：只调回复正文，12 到 25。\n- **界面字号**：调其余的文字和按钮，也是 12 到 25。两个分开调，正文可以放大，界面保持紧凑。\n\n## 审阅模式\n\n⇧⌘R，或者工具栏右上角的审阅按钮。中间只留下正文，你的消息缩成很小的一行，适合写完一段之后从头连贯地读一遍。再按 ⇧⌘R 或 Esc 退出。\n\n## Markdown、表格和公式\n\n回复按 Markdown 排版：**粗体**、*斜体*、列表、引用和表格都能正常显示。\n\n| 写法 | 效果 |\n|---|---|\n| `**粗体**` | **粗体** |\n| `*斜体*` | *斜体* |\n\n数学公式用 LaTeX 写。行内用一对 `$`，比如 $E = mc^2$；单独一行用一对 `$$`：\n\n$$\n\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\n$$\n\n公式写错、渲染不出来的时候，会直接显示原文。"
-      }
-     ]
-    },
-    {
-     "title": "8 · 设置、花费与快捷键",
+     "title": "8 · 素材库：添加、版本和 @ 引用",
      "systemPrompt": "",
      "effort": null,
      "ageHours": 8,
-     "head": "n1",
-     "nodes": [
-      {
-       "id": "n0",
-       "parent": null,
-       "role": "user",
-       "text": "还有哪些设置？快捷键有哪些？"
-      },
-      {
-       "id": "n1",
-       "parent": "n0",
-       "role": "assistant",
-       "text": "## 辅助模型\n\n**设置 ▸ 通用 ▸ 辅助模型**：选一个便宜、快的模型。它在每条回复后发几次很短的请求，下面三件事可以分别开关：\n\n- 回复后自动生成摘要（分支摘要）\n- 自动起对话标题\n- 输入框上方的建议\n\n主稿摘要也由它来写。不设置也能正常写作，只是这些都不会自动出现。\n\n## 服务商\n\n**设置 ▸ 服务商**：左下角的 + 选择预设来添加。「从服务商获取模型列表」把能用的模型拉下来，也可以手动添加；「测试连接」检查 API 密钥和接口地址是否可用；每个服务商有自己的默认模型。**设置 ▸ 通用 ▸ 新对话默认使用** 决定 ⌘N 新建的对话用哪个模型。\n\n## 界面语言\n\n**设置 ▸ 通用 ▸ 语言**：界面可以用简体中文或 English，默认跟随系统。改了以后重新启动才生效，设置里有「立即重新启动」按钮。它只改变菜单、按钮和提示这些界面文字；对话、主稿、提示词和这份使用指南的内容都不变。\n\n## 价格\n\n**设置 ▸ 价格**：花费按公开的价格表估算。价格表每周自动更新，也可以「立即更新」，或者给某个模型手动填价格。这些都是估算，可能和实际账单有出入。\n\n## 快捷键\n\n| 快捷键 | 作用 |\n|---|---|\n| ⌘N | 新对话 |\n| ⇧⌘N | 新项目 |\n| ⌘↩ | 发送；在编辑器里是保存 |\n| ⌘. | 停止生成 |\n| ⌘R | 重新生成最后一条回复 |\n| ⇧⌘R | 审阅模式 |\n| Esc | 退出审阅模式；在编辑器里是取消 |\n| ⌥⌘M | 显示或隐藏概览 |\n| ⌥⇧⌘M | 在新窗口中打开结构 |\n| ⌘S | 在主稿里存一个里程碑 |\n| ⌘B ⌘I ⌘U | 编辑器里的粗体、斜体、下划线 |\n| ↑ ↓ ← → ↩ | 在结构图里移动和跳转 |\n| ⌘, | 设置 |\n\n## 导出和导入\n\n导出和导入都以**项目**为单位。点主稿页右上角的 **导出**（或菜单 **文件 ▸ 导出…**），再选一种：\n\n- **导出主稿**：存成一个 Markdown 或纯文本文件。每块用当前显示的那一版，已移除的块不导出。Markdown 里项目名是一级标题，标星的块是二级标题，粗体、斜体、下划线保留；纯文本只留文字。可以勾选附上主稿摘要和每块的来源，都不勾就是一份干净的书稿。\n- **导出项目**：选一个位置，Inkstone 在里面新建一个以项目命名的文件夹。里面的 project.json 是完整数据（所有对话、分支、主稿、操作记录，以及引用到的素材的全部版本）；主稿、每条分支、每份素材另存一份 Markdown，不用 Inkstone 也能读。**API 密钥不会导出**，回收站里的对话和已移除的主稿块也不导出。\n\n**文件 ▸ 导入项目…** 选一个导出的项目文件夹，项目会作为一份副本加进来，现有内容一样都不动。素材按身份比对，不按名字：本机已有完全一样的就直接沿用；本机的版本少就补上；两边各自改过、或只是同名，就作为新素材加进来，自动改名（例如「陈默 2」）。无论哪种情况，对话里的每个 @ 读到的内容都和导出时一字不差。导入的服务商不带密钥，导入完成后会提示你到 设置 ▸ 服务商 里填上；写作提示词只在你这边还是默认值时才沿用导入的设置。\n\n## 数据和备份\n\n作品都保存在本机的数据库里，暂时不同步 iCloud。每次升级数据结构之前，Inkstone 会先自动备份一份数据库。万一哪天打不开数据库，Inkstone 不会加载任何内容，也不会改动它，而是告诉你出了什么问题：可以点 **复制数据到…** 把数据库和全部备份复制到安全的地方，或者 **在访达中显示** 文件所在的位置。如果刚换过版本（特别是换回了旧版本），装回之前用的那一版通常就能打开。\n\n这份指南和「示例：雾港」是第一次打开 Inkstone 时自动加入的。删掉以后想再看，可以从菜单 **帮助 ▸ 添加使用指南** 重新加入。它只会追加，不会动你已有的内容。"
-      }
-     ]
-    },
-    {
-     "title": "9 · 素材库：人物、地点和设定",
-     "systemPrompt": "",
-     "effort": null,
-     "ageHours": 9,
-     "head": "n5",
+     "head": "n3",
      "nodes": [
       {
        "id": "n0",
@@ -419,19 +441,112 @@
        "id": "n3",
        "parent": "n2",
        "role": "assistant",
-       "text": "上面这条消息引用了两份素材：@林砚秋 和 @雾港旧城，它们是「示例：雾港」用的素材，就在左侧栏的素材库里。这条消息发给模型的时候，两份素材的原文会接在问题后面。\n\n按 ⌥⌘M 打开右侧的「概览」，「汇总」里的**素材**一栏列出了当前分支带了哪些素材、第几版、大约多少 token，点一下就跳到引入它的消息。主稿页的「汇总」里也有一栏素材，列出整个项目引用过的素材。\n\n打开一份素材，右侧概览的**引用**一栏会列出所有引用过它的消息，点一下就打开那个对话。\n\n不需要的素材右键「移到回收站」。已经引用过它的消息不受影响；只有在回收站里彻底删除以后，那些引用才找不到原文。"
-      },
+       "text": "上面这条消息引用了两份素材：@林砚秋 和 @雾港旧城，它们是「示例：雾港」用的素材，就在左侧栏的素材库里。这条消息发给模型的时候，两份素材的原文会接在问题后面。\n\n按 ⌥⌘M 打开右侧的「概览」，「汇总」里的**素材**一栏列出了当前分支带了哪些素材、第几版、大约多少 token，点一下就跳到引入它的消息。主稿页的「汇总」里也有一栏素材，列出整个项目引用过的素材。\n\n打开一份素材，右侧概览的**引用**一栏会列出所有引用过它的消息，点一下就打开那个对话。\n\n不需要的素材右键「移到回收站」。已经引用过它的消息不受影响；只有在回收站里彻底删除以后，那些引用才找不到原文。\n\n@ 还可以引用同一个项目里的另一个对话，见「9 · @ 对话：告诉模型另一个对话写了什么」。"
+      }
+     ]
+    },
+    {
+     "title": "9 · @ 对话：告诉模型另一个对话写了什么",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 9,
+     "head": "n1",
+     "nodes": [
       {
-       "id": "n4",
-       "parent": "n3",
+       "id": "n0",
+       "parent": null,
        "role": "user",
        "text": "第二章想接着第一章写，怎么让模型知道第一章发生了什么？"
       },
       {
-       "id": "n5",
-       "parent": "n4",
+       "id": "n1",
+       "parent": "n0",
        "role": "assistant",
-       "text": "在输入框里 **@ 第一章那个对话的标题**。同一个项目里的其他对话也会出现在 @ 的补全和 @ 按钮的菜单里，对话前面有一个对话气泡的图标。\n\n## 发送时发生什么\n\n- 点发送时，Inkstone 先用那个对话自己的模型，把它的当前分支压缩成一份前情提要，再把消息发出去。压缩时输入框上方会显示进度；压缩失败就不发送，输入框里的内容也还在。\n- 压缩的结果存进素材库，叫「前情：对话标题」，图标是对话气泡。开头是那个对话引用过的素材，后面是前情提要。被引用的那个对话本身不会被压缩，也不会有任何改动。\n- 模型看到的是这份快照的全文，里面的素材也一起展开；同一版素材在一条分支上仍然只展开一次。\n\n## 复用和更新\n\n- 那个对话之后没有写新内容，再 @ 它就直接沿用上一份快照，不会重新压缩，也不花钱。输入框上方「将引用」会写明是「沿用」还是「发送时压缩」。\n- 那个对话写了新内容，再 @ 它就会重新压缩，存成这份快照的新一版。已经发出去的消息仍然用旧版。\n- 也可以直接 @「前情：…」这份素材，用的是它现在的那一版，不会重新压缩。\n- 快照是只读的，不能手动编辑。打开它，点**打开对话**可以回到它压缩的那个对话。\n- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。"
+       "text": "在输入框里 **@ 第一章那个对话的标题**。同一个项目里的其他对话也会出现在 @ 的补全和 @ 按钮的菜单里，对话前面有一个对话气泡的图标。\n\n## 发送时发生什么\n\n- 点发送时，Inkstone 先用那个对话自己的模型，把它的当前分支压缩成一份前情提要，再把消息发出去。压缩时输入框上方会显示进度；压缩失败就不发送，输入框里的内容也还在。\n- 压缩的结果存进素材库，叫「前情：对话标题」，图标是对话气泡。开头是那个对话引用过的素材，后面是前情提要。被引用的那个对话本身不会被压缩，也不会有任何改动。\n- 模型看到的是这份快照的全文，里面的素材也一起展开；同一版素材在一条分支上仍然只展开一次。压缩本身怎么回事，见「6 · 长对话：上下文和压缩」。\n\n## 复用和更新\n\n- 那个对话之后没有写新内容，再 @ 它就直接沿用上一份快照，不会重新压缩，也不花钱。输入框上方「将引用」会写明是「沿用」还是「发送时压缩」。\n- 那个对话写了新内容，再 @ 它就会重新压缩，存成这份快照的新一版。已经发出去的消息仍然用旧版。\n- 也可以直接 @「前情：…」这份素材，用的是它现在的那一版，不会重新压缩。\n- 快照是只读的，不能手动编辑。打开它，点**打开对话**可以回到它压缩的那个对话。\n- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。"
+      }
+     ]
+    },
+    {
+     "title": "10 · 导出和导入：以项目为单位",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 10,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "怎么把写好的东西拿出来？换一台 Mac 怎么办？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "导出和导入都以**项目**为单位。点主稿页右上角的 **导出**（或菜单 **文件 ▸ 导出…**，导出的是当前选中的项目），再选一种：\n\n## 导出主稿\n\n存成一个 Markdown 或纯文本文件。每块用当前显示的那一版，已移除的块不导出。\n\n- Markdown：项目名是一级标题，标星的块是二级标题，粗体、斜体、下划线保留。\n- 纯文本：去掉所有格式，只留文字。\n- 可以勾选附上主稿摘要和每块的来源；都不勾就是一份干净的书稿。\n\n## 导出项目\n\n选一个位置，Inkstone 在里面新建一个以项目命名的文件夹：\n\n- **project.json**：完整数据，包括所有对话和分支、主稿和操作记录，以及引用到的素材的全部版本。导入时只读它。\n- 主稿、每条分支、每份素材另存一份 Markdown，不用 Inkstone 也能读。\n- 对话用到的服务商只带名称、类型、接口地址和模型列表，**API 密钥不会导出**。\n- 写作提示词的设置一起带上。回收站里的对话和已移除的主稿块不导出。\n\n## 导入项目\n\n**文件 ▸ 导入项目…** 选一个导出的项目文件夹。项目会作为一份副本加进来，现有内容一样都不动；导入完成后选中新项目，并列出导入了什么。\n\n- **素材按身份比对，不按名字**：本机已有完全一样的，直接沿用；本机的版本少，就补上缺的版本；两边各自改过、或者只是同名，就作为新素材加进来，自动改名（例如「陈默 2」）。无论哪种情况，对话里的每个 @ 读到的内容都和导出时一字不差。\n- **服务商**：本机没有的才加进来，不带密钥，导入后到 **设置 ▸ 服务商** 填上。\n- **写作提示词**：只在你这边还是默认值时，才沿用导入的设置。\n- 中途出错就整个放弃，什么都不会改；用更新版本的 Inkstone 导出的项目，要先升级才能导入。"
+      }
+     ]
+    },
+    {
+     "title": "11 · 阅读：字体、字号、审阅模式和公式",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 11,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "怎么让回复读起来更舒服？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## 字体和字号\n\n在 **设置 ▸ 通用 ▸ 文字**：\n\n- **书卷字体**（默认打开）：回复用衬线体排版，中文是宋体，西文是 Tiempos（没有安装时用 New York），日文、韩文用明朝体。关掉就换成系统的无衬线体。\n- **回复字号**：只调回复正文，12 到 25。\n- **界面字号**：调其余的文字和按钮，也是 12 到 25。两个分开调，正文可以放大，界面保持紧凑。\n\n## 审阅模式\n\n⇧⌘R，或者工具栏右上角的审阅按钮。中间只留下正文，你的消息缩成很小的一行，适合写完一段之后从头连贯地读一遍。再按 ⇧⌘R 或 Esc 退出。\n\n## Markdown、表格和公式\n\n回复按 Markdown 排版：**粗体**、*斜体*、列表、引用和表格都能正常显示。\n\n| 写法 | 效果 |\n|---|---|\n| `**粗体**` | **粗体** |\n| `*斜体*` | *斜体* |\n\n数学公式用 LaTeX 写。行内用一对 `$`，比如 $E = mc^2$；单独一行用一对 `$$`：\n\n$$\n\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\n$$\n\n公式写错、渲染不出来的时候，会直接显示原文。"
+      }
+     ]
+    },
+    {
+     "title": "12 · 设置：辅助模型、服务商、语言和价格",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 12,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "设置里还有哪些要知道的？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "设置用 ⌘, 打开。写作提示词见「5 · 系统提示词：三层要求」，字体和字号见「11 · 阅读：字体、字号、审阅模式和公式」。其余的：\n\n## 辅助模型\n\n**设置 ▸ 通用 ▸ 辅助模型**：选一个便宜、快的模型。它在每条回复后发几次很短的请求，下面三件事可以分别开关：\n\n- 回复后自动生成摘要（分支摘要）\n- 自动起对话标题\n- 输入框上方的建议\n\n主稿摘要也由它来写。不设置也能正常写作，只是这些都不会自动出现。\n\n## 服务商\n\n**设置 ▸ 服务商**：左下角的 + 选择预设来添加。「从服务商获取模型列表」把能用的模型拉下来，也可以手动添加；「测试连接」检查 API 密钥和接口地址是否可用；每个服务商有自己的默认模型。**设置 ▸ 通用 ▸ 新对话默认使用** 决定 ⌘N 新建的对话用哪个模型。\n\n## 界面语言\n\n**设置 ▸ 通用 ▸ 语言**：界面可以用简体中文或 English，默认跟随系统。改了以后重新启动才生效，设置里有「立即重新启动」按钮。它只改变菜单、按钮和提示这些界面文字；对话、主稿和提示词的内容都不变。\n\n使用指南和示例有中文和英文两版。**帮助 ▸ 添加使用指南** 加入和当前界面语言一致的那一版。\n\n## 价格\n\n**设置 ▸ 价格**：花费按公开的价格表估算。价格表每周自动更新，也可以「立即更新」，或者给某个模型手动填价格。这些都是估算，可能和实际账单有出入。"
+      }
+     ]
+    },
+    {
+     "title": "13 · 快捷键、数据和备份",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 13,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "快捷键有哪些？我的作品存在哪里？"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## 快捷键\n\n| 快捷键 | 作用 |\n|---|---|\n| ⌘N | 新对话 |\n| ⇧⌘N | 新项目 |\n| ⌘↩ | 发送；在编辑器里是保存 |\n| ⌘. | 停止生成 |\n| ⌘R | 重新生成最后一条回复 |\n| ⇧⌘R | 审阅模式 |\n| Esc | 退出审阅模式；在编辑器里是取消 |\n| ⌥⌘M | 显示或隐藏概览 |\n| ⌥⇧⌘M | 在新窗口中打开结构 |\n| ⌘S | 在主稿里存一个里程碑 |\n| ⌘B ⌘I ⌘U | 编辑器里的粗体、斜体、下划线 |\n| ↑ ↓ ← → ↩ | 在结构图里移动和跳转 |\n| ⌘, | 设置 |\n\n## 数据和备份\n\n作品都保存在本机的数据库里，暂时不同步 iCloud。要带到另一台 Mac，或者单独留一份，用导出项目，见「10 · 导出和导入：以项目为单位」。\n\n每次升级数据结构之前，Inkstone 会先自动备份一份数据库。万一哪天打不开数据库，Inkstone 不会加载任何内容，也不会改动它，而是告诉你出了什么问题：可以点 **复制数据到…** 把数据库和全部备份复制到安全的地方，或者 **在访达中显示** 文件所在的位置。如果刚换过版本（特别是换回了旧版本），装回之前用的那一版通常就能打开。\n\n## 重新加入这份指南\n\n这份指南和「示例：雾港」是第一次打开 Inkstone 时自动加入的。删掉以后想再看，可以从菜单 **帮助 ▸ 添加使用指南** 重新加入。它只会追加，不会动你已有的内容。"
       }
      ]
     }
@@ -460,7 +575,7 @@
      {
       "op": "write",
       "key": "h2",
-      "text": "二　分支与提示词",
+      "text": "二　对话与分支",
       "structure": true
      },
      {
@@ -484,80 +599,113 @@
      {
       "op": "collect",
       "key": "tree",
-      "conversation": 1,
-      "node": "n7",
+      "conversation": 2,
+      "node": "n1",
       "structure": false
      },
      {
       "op": "collect",
+      "key": "writing",
+      "conversation": 3,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h3",
+      "text": "三　提示词与长对话",
+      "structure": true
+     },
+     {
+      "op": "collect",
       "key": "layers",
-      "conversation": 2,
+      "conversation": 4,
       "node": "n1",
       "structure": false
      },
      {
       "op": "edit",
       "key": "layers",
-      "text": "系统提示词分三层：设置里的**基础写作规范**对所有对话生效；**项目文风**对一个项目里的所有对话生效；**本对话**只对当前对话生效。后两层都在输入框旁的「系统提示词」按钮里改。\n\n（这一块在主稿里改写过：它有两个版本，用下方的 ‹ › 切回定稿时的原文。）"
+      "text": "系统提示词分三层：设置里的**基础写作规范**对所有对话生效；**项目文风**对一个项目里的所有对话生效；**本对话**只对当前对话生效。后两层都在输入框下方的「系统提示词」按钮里改。\n\n（这一块在主稿里改写过：它有两个版本，用下方的 ‹ › 切回定稿时的原文。）"
      },
      {
       "op": "collect",
       "key": "compression",
-      "conversation": 3,
+      "conversation": 5,
       "node": "n11",
       "structure": false
      },
      {
       "op": "write",
-      "key": "h3",
-      "text": "三　主稿",
+      "key": "h4",
+      "text": "四　主稿",
       "structure": true
      },
      {
       "op": "collect",
       "key": "manuscript",
-      "conversation": 4,
-      "node": "n1",
-      "structure": false
-     },
-     {
-      "op": "collect",
-      "key": "weight",
-      "conversation": 4,
-      "node": "n3",
-      "structure": false
-     },
-     {
-      "op": "write",
-      "key": "h4",
-      "text": "四　写作、阅读、设置与素材",
-      "structure": true
-     },
-     {
-      "op": "collect",
-      "key": "writing",
-      "conversation": 5,
-      "node": "n1",
-      "structure": false
-     },
-     {
-      "op": "collect",
-      "key": "reading",
       "conversation": 6,
       "node": "n1",
       "structure": false
      },
      {
       "op": "collect",
-      "key": "more",
+      "key": "weight",
+      "conversation": 6,
+      "node": "n3",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h5",
+      "text": "五　素材与 @",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "assets",
       "conversation": 7,
       "node": "n1",
       "structure": false
      },
      {
       "op": "collect",
-      "key": "assets",
+      "key": "mention",
       "conversation": 8,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h6",
+      "text": "六　导出、阅读与设置",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "export",
+      "conversation": 9,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "reading",
+      "conversation": 10,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "settings",
+      "conversation": 11,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "keys",
+      "conversation": 12,
       "node": "n1",
       "structure": false
      },
@@ -566,12 +714,13 @@
       "text": "使用指南第一版"
      }
     ],
-    "summary": "这份主稿是 Inkstone 的使用指南，由九个示例对话里定下来的回复和改写组成。开始之前：介绍项目、对话、主稿三层结构，左侧栏和回收站，以及添加服务商和 API 密钥的方法。分支与提示词：讲分支如何产生，结构图、分支列表和汇总怎么用，系统提示词的三层，以及长对话的压缩。主稿：强调主稿只放想定了的内容，说明定稿、撰写、版本、来源、结构标识、移除、里程碑和摘要。写作、阅读与设置：输入框和消息按钮，书卷字体、字号、审阅模式和公式，辅助模型、服务商、界面语言、价格和全部快捷键，以项目为单位的导出和导入，以及数据备份；最后是素材库：新建和导入素材、版本、在对话里用 @ 引用素材或另一个对话，以及模型看到的内容。"
+    "summary": "这份主稿是 Inkstone 的使用指南，由十三个示例对话里定下来的回复和改写组成。开始之前：项目、对话、主稿三层结构，添加服务商和 API 密钥，左侧栏和回收站。对话与分支：分支怎么产生，概览里的结构图、分支列表和汇总，输入框和消息下方的按钮。提示词与长对话：系统提示词的三层，上下文和压缩。主稿：只放想定了的内容，定稿、撰写、版本、来源、结构、移除、里程碑、摘要和主稿页的概览。素材与 @：素材库、版本、@ 引用素材，以及 @ 另一个对话。导出、阅读与设置：以项目为单位的导出和导入，字体、字号、审阅模式和公式，辅助模型、服务商、界面语言、价格，快捷键、数据和备份。"
    }
   },
   {
    "name": "示例：雾港",
    "tutorial": true,
+   "language": "zh",
    "readFromTop": false,
    "stylePrompt": "第三人称限知视角，过去时。冷峻白描：少用形容词，不写心理独白，对白不加提示语。",
    "assets": [
@@ -1477,8 +1626,1518 @@
    }
   },
   {
+   "name": "User Guide",
+   "tutorial": true,
+   "language": "en",
+   "readFromTop": true,
+   "stylePrompt": "(An example of the project style layer.) Written for authors new to Inkstone: be concrete and say where each button is.",
+   "assets": [
+    "en-lin",
+    "en-harbor"
+   ],
+   "conversations": [
+    {
+     "title": "1 · Start Here: Projects, Conversations and the Manuscript",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 1,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "What is Inkstone, and where do I start?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Inkstone is a place to write fiction together with a large language model. What sets it apart from an ordinary chat app: **conversations branch instead of being overwritten**. Regenerate a reply, edit a message, or go back and continue from an earlier point, and everything that was there is still there.\n\n## Three layers\n\n- **Project**: one work. In the sidebar, each project lists its conversations.\n- **Conversation**: where you write back and forth with a model. Conversations sit side by side: open one per chapter, per character, per experiment.\n- **Manuscript**: one per project; click the project's name in the sidebar. It doesn't talk to a model. It holds only the passages you worked out in conversations and settled on, plus the joins you write yourself. Conversations are scratch paper; the manuscript is the work.\n\n## Before you start\n\n1. Open **Settings ▸ Providers** (⌘,), add a provider (Anthropic, OpenAI, DeepSeek, OpenRouter, Gemini, or Ollama / LM Studio running locally) and enter its API key. Keys are kept only in this Mac's Keychain. The first time a key is used, macOS may ask whether Inkstone can use the Keychain: choose Always Allow. If the key can't be read, the app says so instead of sending the request. More in “12 · Settings: Utility Model, Providers, Language and Prices”.\n2. ⌘N starts a conversation, ⇧⌘N a project; the two buttons at the top of the sidebar do the same.\n3. Pick a model below the input box, write your first line and press ⌘↩. The rest of the input box is in “4 · The Input Box and the Buttons Under Messages”.\n\n## The sidebar\n\n- Click a project's name for its manuscript, a conversation's name to open it. The number next to a conversation is how many branches it has.\n- Right-click a project or conversation to Rename… or Move to Trash; a conversation can also Move To another project.\n- Below is the **asset library**: characters, places, world-building, shared by every project. See “8 · The Asset Library: Adding, Versions and @”.\n- At the bottom left is the **Trash**. Deleted projects, conversations and assets wait there: Restore them, Delete Permanently, or Empty Trash.\n\n## How to read this guide\n\nEach conversation covers one topic, and its title says which. Read them in order, top to bottom. They are written in advance as examples, so click and change anything. Guide conversations open at their first message; your own open at the latest one.\n\nNext to it, **Sample: Fog Harbor** is a half-written mystery novel that shows a project in real use: an outline and trial openings first, then one conversation per chapter, branches to compare versions, separate conversations for characters and clues. Its manuscript holds only the settled passages; chapter five is still being tried out, so it isn't there.\n\nWhen you no longer need these two projects, right-click them and move them to the Trash. To add them again, see “13 · Shortcuts, Your Data and Backups”.\n\n## English support is not complete yet\n\nThe interface, this guide and the sample story are in English, but some things are still Chinese only:\n\n- **The prompts Inkstone sends to models.** The base writing guidelines, the per-model adjustments, and the instructions for summaries, titles, suggestions, compression and the manuscript summary are all written in Chinese for now. Replies to your own messages follow the language you write in, so the story itself comes out in English. But the **utility model's work** (branch summaries, titles, suggestions, the manuscript summary) and **compression summaries** may come back in Chinese, and names may be translated (for example “Fog Harbor” turned into Chinese).\n- **The base writing guidelines ask for Chinese punctuation.** For English writing, turn them off in **Settings ▸ General ▸ Writing Prompt**, or replace them with your own English guidelines.\n- **Labels inside requests**, such as the heading the model sees above an asset, are Chinese.\n\nFixing the prompts is on the list. Until then, if a summary comes back in the wrong language, you can rewrite it by hand: summaries and compression summaries are all editable."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Which model wrote these sample replies?"
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "None. They were written by hand for this guide, so they show no model name and cost nothing.\n\nIn your own conversations, every reply names the model under it:\n\n- Hover over the **model name** for the full model name, generation settings, token usage and estimated price.\n- Hover over the **small icon** after it for the system prompt the reply was written with.\n\nSpending is totalled in the Overview on the right; see “3 · The Overview: Map, Branch List and Info”."
+      }
+     ]
+    },
+    {
+     "title": "2 · Branches: Regenerate, Edit and Go Back",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 2,
+     "head": "n5",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Write an opening line for chapter one. One or two sentences that grab the reader at once."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The horn sounded three times, the third shorter than the other two. Everyone in Fog Harbor knew what that meant: a ship had not made it in.",
+       "label": "The horn"
+      },
+      {
+       "id": "n2",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The seventh stair creaks. Only three people in Fog Harbor know that, and one of them is dead.",
+       "label": "Seventh stair",
+       "summary": "A detail only three people know plants a death",
+       "starred": true
+      },
+      {
+       "id": "n3",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "His mother's key had a red thread wound around it. On the train Lin Yanqiu unwound it, then wound it back."
+      },
+      {
+       "id": "n4",
+       "parent": "n2",
+       "role": "user",
+       "text": "Where did that line come from? It looks like there are other versions."
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "assistant",
+       "text": "Yes: there are three opening lines, three answers to the same request, which makes three **branches**. Go back to the previous reply and use ‹ 2 / 3 › under it to switch between them.\n\n## Three ways to branch\n\n- **Regenerate** (⌘R, or the circular arrow under a reply): ask the same thing again; the new answer sits beside the old one. Press and hold the button to rewrite with another model.\n- **Edit**: change a message you sent, and it starts a new branch; the original stays. This conversation's first message was edited once: go back to it and switch with ‹ ›.\n- **Go back here**: on an earlier message, choose Go back here and continue from there; what came after is kept as a branch. The input box then tells you that what you send starts a new branch.\n\n## Finding branches again\n\n- Use Name Branch… in a message's menu, or star it, so it's easy to find later.\n- The whole tree and the list of every branch are in the Overview on the right; see “3 · The Overview: Map, Branch List and Info”.\n\nEvery branch is kept, so there is nothing to break. To delete one for good, see Delete in “4 · The Input Box and the Buttons Under Messages”."
+      },
+      {
+       "id": "n6",
+       "parent": null,
+       "role": "user",
+       "text": "Write an opening line for chapter one. Something quiet, no suspense."
+      },
+      {
+       "id": "n7",
+       "parent": "n6",
+       "role": "assistant",
+       "text": "It rained all night, and by morning a fine green had grown in the cracks between the stones of Lighthouse Street.",
+       "label": "A quiet opening"
+      }
+     ]
+    },
+    {
+     "title": "3 · The Overview: Map, Branch List and Info",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 3,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "What is the panel on the right? How do the map and the branch list work?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "That's the **Overview**; ⌥⌘M shows or hides it. On a conversation it has three tabs: Structure, Branches and Info. It's clearer in “2 · Branches: Regenerate, Edit and Go Back”, which has several branches.\n\n## Structure\n\nThe whole tree is drawn here. Each dot is a message; the blue line is the branch you're on.\n\n- **Preview**: hover over a dot to see the message.\n- **Jump**: click a dot to go to that message. Or click the map once, then use ↑ ↓ to move to the previous or next message, ← → to move to a neighbouring branch, and ↩ to go there.\n- **Zoom**: drag to pan, pinch on the trackpad to zoom, or use the buttons above. The viewfinder button fits the whole branch from the start to where you are.\n- **Folding**: a long run of messages with no fork folds into a dashed line; the number says how many are folded. Click to expand; Collapse Again folds it back.\n- **Right-click**: Jump Here, Go back here, Compress Up to Here, delete the message.\n- **Big window**: ⌥⇧⌘M opens the structure in its own window, handy when there are many branches.\n\n## Branches\n\nEvery branch, searchable by name, star and summary.\n\n- With a utility model set, each branch gets a one-line summary automatically. For one that has none, right-click and Summarize, or click Summarize All; Summarize with Another Model picks a different model. The utility model is in “12 · Settings: Utility Model, Providers, Language and Prices”.\n- Messages you rewrote are marked Rewritten by author.\n\n## Info\n\nThis conversation's cost, usage per model, context usage, compression settings, the assets it carries and some statistics. Context and compression are in “6 · Long Conversations: Context and Compression”, assets in “8 · The Asset Library: Adding, Versions and @”.\n\nThe whole project's totals are not here but on the manuscript page, whose Overview has a different set of tabs: Contents, History and Info. See “7 · The Manuscript: Only What You've Settled On”."
+      }
+     ]
+    },
+    {
+     "title": "4 · The Input Box and the Buttons Under Messages",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 4,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "What do the input box and the buttons under each message do?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## The input box\n\n- **⌘↩ sends.** While a reply is being written, ⌘. or the stop button interrupts it.\n- **Model name** (below the input box): the provider and model for this conversation; each conversation remembers its own. Manage Providers… in that menu opens Settings.\n- **System Prompt**: requirements for this conversation and this project; see “5 · System Prompts: Three Layers”.\n- **Thinking**: for models that support it, choose how hard the model thinks, from Low to the highest level. Higher is deeper, slower and more expensive. A reply that thought shows Thinking above it; open it to see the reasoning.\n- **@**: reference an asset from the library, or another conversation in the same project. Type @ and a name, or pick one with the @ button below the box. See “8 · The Asset Library: Adding, Versions and @” and “9 · @ a Conversation: Tell the Model What Happened Elsewhere”.\n- **Suggestions**: with a utility model set, a few ideas for what to write next appear above the box. Clicking one only fills the box; nothing is sent. ↻ gives new ones, × hides them.\n- When you are at a message with no reply yet, Generate Reply appears above the box.\n\n## The buttons under a message\n\nFrom left to right:\n\n- **‹ 1 / 3 ›**: the versions at this point; click the arrows to switch. See “2 · Branches: Regenerate, Edit and Go Back”.\n- **Copy**: the whole message.\n- **Regenerate** (⌘R): starts a new branch; press and hold to rewrite with another model.\n- **Add to End of Manuscript**: only for replies you've settled on; see “7 · The Manuscript: Only What You've Settled On”.\n- **Edit**: opens the editor; saving makes a new branch and leaves the original alone. The editor has ⌘B bold, ⌘I italic, ⌘U underline, ⌘↩ to save and Esc to cancel, with a word count at the bottom.\n- **Go back here**: continue from this message; what came after is kept as a branch.\n- **Star**: marks an important place; the Branches tab can filter by star.\n- **Delete**: removes this message for good; what followed attaches to the message before it, and other branches are untouched. It can't be undone, so Inkstone asks first.\n\nA reply cut off partway is marked Stopped. Send “Keep Going” next to it lets the model continue from where it broke off; or write a more specific request yourself."
+      }
+     ]
+    },
+    {
+     "title": "5 · System Prompts: Three Layers",
+     "systemPrompt": "(An example of the This Conversation layer.) Keep answers short; use lists.",
+     "effort": null,
+     "ageHours": 5,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "How do I keep the model writing in my style without repeating myself every time?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Put your requirements in the **system prompt**. It is built from three layers, top to bottom:\n\n| Layer | Where to change it | Applies to |\n|---|---|---|\n| Base writing guidelines | Settings ▸ General ▸ Writing Prompt | every conversation |\n| Project style | the System Prompt button below the input box | every conversation in the project |\n| This conversation | the same button | this conversation only |\n\n- Project style suits rules the whole work keeps: point of view, tense, tone.\n- This conversation suits what one chapter or scene needs.\n- This conversation has examples in both layers. Click System Prompt to see them, and open Preview the Full System Prompt to see exactly what the model receives.\n\nEvery reply records the system prompt it was written with. Hover over the small icon after the model name under a reply to see it, so after changing your prompts you can still tell what an old reply was asked for."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "What are the base writing guidelines in Settings?"
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The bottom layer, in **Settings ▸ General ▸ Writing Prompt**:\n\n- **Base Writing Guidelines**: tell the model to write the text itself, with no pleasantries, no summing up, no headings or lists. Turn them off if you don't want them.\n- **Adjust per Model**: a few extra lines for the habits of Claude, GPT, Gemini and DeepSeek.\n- **Guidelines ▸ Edit…**: open the full text and change it; Restore Default if it goes wrong.\n\n**These guidelines are written in Chinese for now, and ask for Chinese punctuation.** For English writing, turn them off or replace them with your own English text. See “English support is not complete yet” in “1 · Start Here: Projects, Conversations and the Manuscript”."
+      }
+     ]
+    },
+    {
+     "title": "6 · Long Conversations: Context and Compression",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 6,
+     "head": "n11",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Let's write it one paragraph at a time. First: Lin Yanqiu gets off the train at Fog Harbor."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "When the last train pulled in, only one lamp on the platform was lit. Lin Yanqiu stepped down with his case, and the fog came rolling from the end of the tracks until it was over his knees."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Second: he can't find a ride outside the station."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "Two rickshaws waited outside the station, their pullers huddled under the canopy. He said Lighthouse Street. The two men looked at each other, and both said no."
+      },
+      {
+       "id": "n4",
+       "parent": "n3",
+       "role": "user",
+       "text": "Third: he decides to walk."
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "assistant",
+       "text": "He turned up his collar and walked towards the sea. The further he went, the clearer the horn: three blasts at a time, the third always a little shorter.",
+       "contextSummary": "Lin Yanqiu came back to Fog Harbor on the last train. The rickshaw pullers outside the station refused to go to Lighthouse Street, so he walked towards the sea, following the horn: three blasts at a time, the third always shorter."
+      },
+      {
+       "id": "n6",
+       "parent": "n5",
+       "role": "user",
+       "text": "Fourth: on the way he meets a child carrying a lamp."
+      },
+      {
+       "id": "n7",
+       "parent": "n6",
+       "role": "assistant",
+       "text": "At the mouth of an alley a child stood in the fog with an oil lamp, perfectly still. Only when Lin Yanqiu was close did the child speak. “Lighthouse Street is to the left, sir. Old Qi told me to wait for you.”"
+      },
+      {
+       "id": "n8",
+       "parent": "n7",
+       "role": "user",
+       "text": "Fifth: he follows the child to the end of Lighthouse Street."
+      },
+      {
+       "id": "n9",
+       "parent": "n8",
+       "role": "assistant",
+       "text": "The child walked fast, the light bobbing in the fog. At the end of Lighthouse Street he looked back. The child and the lamp were gone; there was only the old lighthouse, standing black against the sea."
+      },
+      {
+       "id": "n10",
+       "parent": "n9",
+       "role": "user",
+       "text": "At the third paragraph it says the messages above are sent as a story so far. What does that mean?"
+      },
+      {
+       "id": "n11",
+       "parent": "n10",
+       "role": "assistant",
+       "text": "That is a **compression point**. The longer a conversation, the more each request has to send, which is slow and expensive. Compression replaces the earlier part with a “story so far”:\n\n- Right-click a message on the map, or open a message's menu, and choose Compress Up to Here. The model writes a summary from the start up to that message; later requests send the summary plus the original text after it.\n- Nothing is deleted. The original stays in the conversation, slightly faded, with a marker below it.\n- View Summary shows the summary. Fix anything the model got wrong by editing it; Remove Compression goes back to sending the original text.\n- The Info tab of the Overview shows how much context is used, and has the settings:\n  - **Compress Automatically**: compresses when the context nears the budget, keeping some recent text.\n  - **Budget**: from 32K to 1M; choose to suit your model.\n  - **Compress Now**: summarises everything so far, using this conversation's model.\n\nThe summary at the third paragraph here was written by hand as an example. Note that compression instructions are still Chinese, so a summary may come back in Chinese; you can edit it.\n\nTo let another conversation know what this one says, don't copy and paste: @ it. See “9 · @ a Conversation: Tell the Model What Happened Elsewhere”."
+      }
+     ]
+    },
+    {
+     "title": "7 · The Manuscript: Only What You've Settled On",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 7,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "My finished passages are scattered across conversations and branches. How do I gather them into a draft?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Use the **manuscript**. One per project; click the project's name in the sidebar.\n\nFirst, what it's for: **the manuscript is not a holding pen**. The conversations are your drafts: regenerate, edit, branch, nothing is ever lost there. The manuscript holds only what you've settled on: you've read the passage a few times, it fits what comes before and after, and you want it to be part of the work.\n\n## How to use it\n\n- **Settle a reply**: under each reply is Add to End of Manuscript (a text icon with a plus). The whole reply goes to the end of the manuscript, the button becomes In Manuscript, and the block remembers which conversation and model it came from. Whatever happens in the conversation later, the block doesn't change.\n- **Write your own**: Write in the manuscript's toolbar adds at the end; the button under each block inserts after it; Write at the Beginning is at the top. Joins, transitions, headings: write them yourself.\n- **Revise**: editing a block saves a new version and keeps the original; switch with ‹ ›. The editor has ⌘B bold, ⌘I italic, ⌘U underline, ⌘↩ to save and Esc to cancel.\n- **Source**: a settled block says which conversation it came from; click to jump back to that reply.\n- **Structure**: click the star under a block to make it a heading. It appears in Contents in the Overview; click to jump there. Write a block called “Act Two” and star it, and you have an act.\n- **Remove**: takes the block out of the manuscript. The reply is still in its conversation; you can add it again later.\n- **Milestones**: ⌘S saves a milestone with an optional note. Every settle, edit and removal is in History in the Overview.\n- **Summary**: with a utility model set, the summary at the top updates a few seconds after you stop. The button at its top right rewrites it now, or with another model.\n- **Export**: Export at the top right of the manuscript page saves it as Markdown or plain text, or exports the whole project. See “10 · Export and Import, One Project at a Time”.\n\n## The manuscript's Overview\n\nOn the manuscript page the Overview has three tabs:\n\n- **Contents**: the starred blocks; click to jump.\n- **History**: every settle, write, edit, removal and milestone.\n- **Info**: the whole project: what all its conversations cost, the most expensive conversations, project statistics, the assets referenced, and the manuscript's own blocks, words and changes. A conversation's Info tab covers only that conversation.\n\nThis project's manuscript was built block by block this way. Click “User Guide” in the sidebar to see it."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Can't I just add everything that's decent and pick later in the manuscript?"
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "You can, but it works against you.\n\n- **Replies only go to the end**: replies from conversations are always appended and can't be dragged around. The more you add casually, the more you'll delete and patch later.\n- **Every step is recorded**: settling, editing and removing all go into History, and the summary is rewritten. The cleaner the manuscript, the better History and the summary show where the work really is.\n- **Unsettled text is better off in conversations**: branches sit side by side there, the map shows them at a glance, and nothing is ever lost.\n\nA simple test: **if you reread it tomorrow, you probably wouldn't change where it goes**. Then add it. Small fixes to the wording can wait for the manuscript, where they are saved as versions."
+      }
+     ]
+    },
+    {
+     "title": "8 · The Asset Library: Adding, Versions and @",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 8,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Where do character sheets and setting notes go? How does the model learn about them?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "In the **asset library**, at the bottom of the sidebar. An asset is one document of any length about anything: a character, a place, world-building, a style note. There are no fixed kinds; just give it a clear title. The library is shared by every project, so a series can share one world.\n\n## Adding\n\n- Click **New Asset** below the list (or **File ▸ New Asset**) and write a title and text.\n- Or click **Import…** (**File ▸ Import Assets…**) and choose .md or .txt files; the file name becomes the title.\n- Titles must be unique in the library, because @ finds assets by title.\n\n## Versions\n\nClick an asset in the sidebar to open it. It's read-only until you click **Edit** in the toolbar; **Save** (⌘↩) stores a new version. Old versions are kept: click one under Versions in the Overview.\n\n## Referencing an asset\n\nIn the input box, type **@** and the asset's name, like @Lin Yanqiu. Matching assets appear above the box; click one or press Tab. The @ button below the box works too. Above the box, Will reference lists which assets and versions the message will carry.\n\nEach @ is pinned to **the version current when you send**. Edit the asset later and messages already sent keep the old version; only new @s use the new one. That way earlier text always matches the setting it was written against.\n\n## What the model sees\n\n- The asset's text follows the message that referenced it, under a label with its name and version (that label is in Chinese for now). The model meets it where you brought it in.\n- A version is expanded once per branch; a later @ just points back to it, so it doesn't fill the context twice.\n- Compression never summarises assets: they are kept word for word ahead of the story so far.\n- Assets follow the branch that referenced them; a branch that never @-ed one doesn't carry it.\n\nA good habit: @ the world and the setting at the start, and characters and details when they come up. The model gets less to read, and reads it better."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "@{en-lin} goes back to @{en-harbor} for the first night. Where does he go first?"
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The message above references two assets, @Lin Yanqiu and @Fog Harbor Old Town. They belong to “Sample: Fog Harbor” and are in the library in the sidebar. When the message is sent, both texts follow the question.\n\nPress ⌥⌘M for the Overview: the **assets** section of the Info tab lists which assets this branch carries, which versions and roughly how many tokens; click one to jump to the message that brought it in. The manuscript page's Info tab also lists every asset the project has referenced.\n\nOpen an asset and its **References** section in the Overview lists every message that referenced it; click one to open that conversation.\n\nRight-click an asset you don't need and Move to Trash. Messages that referenced it are unaffected; only after it is deleted permanently from the Trash do those references lose their text.\n\n@ can also reference another conversation in the same project; see “9 · @ a Conversation: Tell the Model What Happened Elsewhere”."
+      }
+     ]
+    },
+    {
+     "title": "9 · @ a Conversation: Tell the Model What Happened Elsewhere",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 9,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter two picks up from chapter one. How do I tell the model what happened in chapter one?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Type **@ and the title of chapter one's conversation**. Other conversations in the same project appear in the @ completions and in the @ button's menu, with a speech-bubble icon.\n\n## What happens when you send\n\n- Inkstone first compresses that conversation's current branch into a story so far, using that conversation's own model, then sends your message. Progress shows above the input box; if compression fails, nothing is sent and your text stays in the box.\n- The result is saved in the asset library as “Story so far: <title>”, with a speech-bubble icon. It starts with the assets that conversation referenced, followed by the summary. The referenced conversation itself is not compressed or changed in any way.\n- The model sees the whole snapshot, with its assets expanded; a version is still expanded once per branch. How compression works is in “6 · Long Conversations: Context and Compression”.\n\n## Reuse and updates\n\n- If that conversation has nothing new, the next @ reuses the snapshot: no compression, no cost. Will reference above the box says whether it reuses or compresses on send.\n- If it has new messages, the next @ compresses again and saves a new version of the snapshot. Messages already sent keep the old version.\n- You can also @ the “Story so far: …” asset directly; that uses its current version without compressing.\n- Snapshots are read-only. Open one and click **Open Conversation** to go to the conversation it came from.\n- Snapshots can nest: when chapter three @s chapter two, the chapter one snapshot that chapter two referenced comes along.\n\nBecause compression instructions are still Chinese, a snapshot of an English conversation may be partly in Chinese, and names may be translated. Snapshots can't be edited; if that happens, compress the conversation yourself and correct the summary, or describe the earlier chapter in your own words."
+      }
+     ]
+    },
+    {
+     "title": "10 · Export and Import, One Project at a Time",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 10,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "How do I get my writing out? What if I move to another Mac?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Export and import work on **one project** at a time. Click **Export** at the top right of the manuscript page (or **File ▸ Export…**, which exports the selected project), then choose:\n\n## Export Manuscript\n\nSaves one Markdown or plain-text file. Each block uses the version on show; removed blocks are left out.\n\n- Markdown: the project name is the top heading, starred blocks are second-level headings, and bold, italic and underline are kept.\n- Plain text: all formatting removed, only the words.\n- Optionally include the manuscript summary and each block's source; with neither, it's a clean draft.\n\n## Export Project\n\nChoose a location and Inkstone creates a folder named after the project:\n\n- **project.json**: the complete data: every conversation and branch, the manuscript and its history, and every version of the assets referenced. Import reads only this.\n- The manuscript, every branch and every asset are also saved as Markdown, readable without Inkstone.\n- Providers the conversations use are saved by name, type, endpoint and model list. **API keys are never exported.**\n- Writing prompt settings come along. Conversations in the Trash and removed blocks are not exported.\n\n## Import Project\n\n**File ▸ Import Project…** and choose an exported project folder. The project comes in as a copy and nothing you already have changes; afterwards the new project is selected, with a summary of what came in.\n\n- **Assets are matched by identity, not by name**: one this Mac already has unchanged is reused; one this Mac has fewer versions of gets the missing versions; one that changed on both sides, or merely shares a name, comes in as a new asset with a new name (such as “Chen Mo 2”). Either way, every @ in the conversations reads exactly what it read at export.\n- **Providers**: only ones this Mac lacks are added, without keys; enter them in **Settings ▸ Providers**.\n- **Writing prompts**: imported settings are used only where yours are still the defaults.\n- If anything fails, the whole import is abandoned and nothing changes. A project exported by a newer Inkstone needs an update first."
+      }
+     ]
+    },
+    {
+     "title": "11 · Reading: Fonts, Sizes, Review Mode and Math",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 11,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "How do I make replies more comfortable to read?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## Fonts and sizes\n\nIn **Settings ▸ General ▸ Text**:\n\n- **Book Typeface** (on by default): replies are set in a serif: Tiempos for Latin text (New York if it isn't installed), Songti for Chinese, Mincho for Japanese and Korean. Turn it off for the system sans-serif.\n- **Reply Text Size**: reply text only, 12 to 25.\n- **Interface Text Size**: everything else, also 12 to 25. Set them apart: large text to read, a compact interface.\n\n## Review mode\n\n⇧⌘R, or the review button at the top right of the toolbar. Only the text is left in the middle and your messages shrink to a thin line: good for reading a stretch straight through. ⇧⌘R or Esc leaves it.\n\n## Markdown, tables and math\n\nReplies are rendered as Markdown: **bold**, *italic*, lists, quotes and tables all display properly.\n\n| You type | You get |\n|---|---|\n| `**bold**` | **bold** |\n| `*italic*` | *italic* |\n\nMath is LaTeX: inline between single `$`, like $E = mc^2$; on its own line between `$$`:\n\n$$\n\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\n$$\n\nIf a formula is wrong and can't be rendered, its source is shown instead."
+      }
+     ]
+    },
+    {
+     "title": "12 · Settings: Utility Model, Providers, Language and Prices",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 12,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "What else is in Settings that I should know about?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "⌘, opens Settings. Writing prompts are in “5 · System Prompts: Three Layers”, fonts and sizes in “11 · Reading: Fonts, Sizes, Review Mode and Math”. The rest:\n\n## Utility model\n\n**Settings ▸ General ▸ Utility Model**: pick a cheap, fast model. After each reply it sends a few very short requests, for three things you can switch on and off separately:\n\n- summaries after each reply (branch summaries)\n- automatic conversation titles\n- suggestions above the input box\n\nIt also writes the manuscript summary. You can write without one; these just won't appear. Its instructions are still Chinese, so for an English story its output may be in Chinese.\n\n## Providers\n\n**Settings ▸ Providers**: add one with + at the bottom left and choose a preset. Fetch Models from Provider lists what you can use, or add models by hand; Test Connection checks the API key and endpoint; each provider has its own default model. **Settings ▸ General ▸ New Conversations Use** decides which model a conversation started with ⌘N uses.\n\n## Language\n\n**Settings ▸ General ▸ Language**: the interface can be English or Simplified Chinese, following the system by default. A change takes effect after a restart; there's a Restart Now button. It changes only menus, buttons and messages; your conversations, manuscripts and prompts stay as they are.\n\nThe user guide and the sample come in English and Chinese. **Help ▸ Add User Guide** adds the edition that matches the interface language.\n\n## Prices\n\n**Settings ▸ Prices**: costs are estimated from a public price table, updated weekly; Update Now, or enter a price for a model by hand. These are estimates and may differ from your bill."
+      }
+     ]
+    },
+    {
+     "title": "13 · Shortcuts, Your Data and Backups",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 13,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "What are the keyboard shortcuts? And where is my writing stored?"
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## Keyboard shortcuts\n\n| Shortcut | Does |\n|---|---|\n| ⌘N | New conversation |\n| ⇧⌘N | New project |\n| ⌘↩ | Send; save in an editor |\n| ⌘. | Stop generating |\n| ⌘R | Regenerate the last reply |\n| ⇧⌘R | Review mode |\n| Esc | Leave review mode; cancel in an editor |\n| ⌥⌘M | Show or hide the Overview |\n| ⌥⇧⌘M | Open the structure in a new window |\n| ⌘S | Save a milestone in the manuscript |\n| ⌘B ⌘I ⌘U | Bold, italic, underline in an editor |\n| ↑ ↓ ← → ↩ | Move and jump on the map |\n| ⌘, | Settings |\n\n## Your data and backups\n\nEverything is stored in a database on this Mac; iCloud sync isn't on yet. To take a project to another Mac, or keep a copy of its own, export it; see “10 · Export and Import, One Project at a Time”.\n\nBefore each upgrade of the data structure, Inkstone backs up the database. If the database ever fails to open, Inkstone loads nothing and changes nothing; it explains what went wrong, and **Copy Data To…** copies the database and every backup somewhere safe, or **Show in Finder** shows where the files are. If you have just changed versions (especially gone back to an older one), reinstalling the version you used before usually opens it again.\n\n## Adding this guide again\n\nThis guide and “Sample: Fog Harbor” were added the first time Inkstone opened. To get them back after deleting them, choose **Help ▸ Add User Guide**. It only adds; nothing you have is touched."
+      }
+     ]
+    }
+   ],
+   "manuscript": {
+    "steps": [
+     {
+      "op": "write",
+      "key": "h1",
+      "text": "I. Before You Start",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "intro",
+      "conversation": 0,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "note",
+      "text": "(This paragraph was written directly in the manuscript. Your own joins are text just like settled replies, and can go anywhere.)",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h2",
+      "text": "II. Conversations and Branches",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "siren",
+      "conversation": 1,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "branches",
+      "conversation": 1,
+      "node": "n5",
+      "structure": false
+     },
+     {
+      "op": "remove",
+      "key": "siren"
+     },
+     {
+      "op": "collect",
+      "key": "tree",
+      "conversation": 2,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "writing",
+      "conversation": 3,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h3",
+      "text": "III. Prompts and Long Conversations",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "layers",
+      "conversation": 4,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "edit",
+      "key": "layers",
+      "text": "The system prompt has three layers: the **base writing guidelines** in Settings apply to every conversation; the **project style** to every conversation in a project; **this conversation** to the current one only. The last two are set with the System Prompt button below the input box.\n\n(This block was revised in the manuscript: it has two versions. Use ‹ › below it to go back to the settled original.)"
+     },
+     {
+      "op": "collect",
+      "key": "compression",
+      "conversation": 5,
+      "node": "n11",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h4",
+      "text": "IV. The Manuscript",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "manuscript",
+      "conversation": 6,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "weight",
+      "conversation": 6,
+      "node": "n3",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h5",
+      "text": "V. Assets and @",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "assets",
+      "conversation": 7,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "mention",
+      "conversation": 8,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "write",
+      "key": "h6",
+      "text": "VI. Export, Reading and Settings",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "export",
+      "conversation": 9,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "reading",
+      "conversation": 10,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "settings",
+      "conversation": 11,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "keys",
+      "conversation": 12,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "milestone",
+      "text": "User guide, first edition"
+     }
+    ],
+    "summary": "This manuscript is Inkstone's user guide, made of replies settled from thirteen example conversations. Before you start: projects, conversations and the manuscript, adding a provider and API key, the sidebar and the Trash, and what is still Chinese only. Conversations and branches: how branches form, the Overview's map, branch list and info, the input box and the buttons under messages. Prompts and long conversations: the three layers of the system prompt, context and compression. The manuscript: only what you've settled on. Assets and @: the library, versions, referencing assets and other conversations. Export, reading and settings: exporting and importing projects, fonts and review mode, the utility model, providers, language, prices, shortcuts and backups."
+   }
+  },
+  {
+   "name": "Sample: Fog Harbor",
+   "tutorial": true,
+   "language": "en",
+   "readFromTop": false,
+   "stylePrompt": "Third person limited, past tense. Cold and spare: few adjectives, no interior monologue, no dialogue tags.",
+   "assets": [
+    "en-lin",
+    "en-qi",
+    "en-tang",
+    "en-chen",
+    "en-harbor",
+    "en-no17",
+    "en-guild",
+    "en-order",
+    "en-style"
+   ],
+   "conversations": [
+    {
+     "title": "Chapter 5: The Lighthouse (Still Trying)",
+     "systemPrompt": "",
+     "effort": "high",
+     "ageHours": 1,
+     "head": "n5",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter five is about the lighthouse. Don't write yet: give me three reasons it might flash on a foggy night, one sentence each, that fit the clues so far."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "1. **A signal**: someone is using the lighthouse to signal the *Shun'an*; one flash means “come in”.\n2. **A search**: Chen Mo is looking for something the mother hid in the tower, striking a match to see, and Lin Yanqiu saw it.\n3. **A vigil**: since the mother drowned, Old Qi climbs up every night and strikes a match, the old custom of lighting the way for the drowned.",
+       "thinking": "Clues so far: the missing Shun'an, the permit, the red thread, Chen Mo's camphor, the flash in chapter one. Put one reason each on the ship, Chen Mo and Old Qi, so the author can choose where the second half of act two leans.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "The third is best; it makes Old Qi real at once. Write a scene: Lin Yanqiu climbs the lighthouse at night and runs into Old Qi."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The tower door wasn't locked. Lin Yanqiu climbed; every rung of the iron ladder shook. Halfway up he smelled a struck match.\n\nSomeone was crouching on the platform at the top, back to him, seven burnt matches laid side by side on the iron plate.\n\n“The day your mother went,” Old Qi said, without turning, “I made her a promise.”",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "label": "Runs into him",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n4",
+       "parent": "n1",
+       "role": "user",
+       "text": "The third is best. Lin Yanqiu climbs the lighthouse at night, but in this scene he doesn't meet Old Qi yet; he only finds traces."
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "assistant",
+       "text": "The tower door wasn't locked. Lin Yanqiu climbed; every rung of the iron ladder shook.\n\nThere was no one on the platform. Wind came through the broken glass, salt with the sea. On the iron plate lay seven burnt matches side by side, evenly spaced; the newest still smelled of sulphur.\n\nSeven. Counting from the fourteenth, today was the seventh day.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "label": "Only traces",
+       "summary": "Seven matches at the top: the seventh day since she drowned",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Chapter 4: The Guild Office",
+     "systemPrompt": "The clues start in this chapter. Give the reader one new fact per scene.",
+     "effort": null,
+     "ageHours": 3,
+     "head": "n6",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter four: the next morning Lin Yanqiu goes to the Harbour Guild to see his classmate Tang Wan. She finds Old Qi bought a night-sailing permit the night his mother died. About 400 words."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The fog hadn't lifted the next day.\n\nThe Guild stood behind the docks; its upstairs window faced Pier Three. Tang Wan sat behind it with three ledgers open. She saw Lin Yanqiu, didn't get up, and pointed her pen at the chair opposite.\n\n“Lighthouse Street?”\n\n“Yes.”\n\n“I'm sorry,” she said, eyes still on the ledger. She turned a page, stopped, turned the ledger round and pushed it across. “October the fourteenth. The night your mother died.”\n\nThe line read: Night-sailing permit, one. *Shun'an*. Handled by Qi.\n\n“A man with a general store,” said Tang Wan. “What does he want with a permit?”\n\nLin Yanqiu looked at the name. It had been written hard; the last stroke had torn the paper.\n\n“Where's the *Shun'an* now?”\n\nTang Wan took the ledger back and closed it. “It never came into port again.”",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "The permit in the ledger; the Shun'an is gone",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Tang Wan wasn't there.\n\nA young man Lin Yanqiu didn't know said she had gone to the Port Authority and would be back in the afternoon. Lin Yanqiu said he would wait.\n\nThe young man poured him tea, went back to his desk, then got up again and put one of the ledgers in a drawer.",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "label": "Tang Wan absent",
+       "summary": "Tang Wan is out; a ledger is put away",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n3",
+       "parent": "n1",
+       "role": "user",
+       "text": "Next they go to Pier Three to look at the Shun'an's old berth."
+      },
+      {
+       "id": "n4",
+       "parent": "n3",
+       "role": "assistant",
+       "text": "Half a mooring line was still tied to a post on Pier Three, cut clean.\n\nTang Wan stayed at the top of the steps. Lin Yanqiu crouched and turned the rope over. A red thread was wound into it, bleached by the water, but you could still tell the colour.\n\nHe pulled it out and closed his hand on it.\n\n“What is it?” asked Tang Wan.\n\n“Nothing.”\n\nThe tide was going out. A fresh notch showed on the post, at exactly the height of a man's neck.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "Cut rope, bleached red thread, the notch on the post",
+       "contextSummary": "Lin Yanqiu came back to Fog Harbor and moved into his mother's old room at 17 Lighthouse Street. The landlord, Old Qi, is off, and someone is in the room next door that should be empty. The next day Tang Wan shows him the Guild ledger: Old Qi bought a night-sailing permit for the Shun'an the night his mother drowned, and the ship never came back. At Pier Three he finds a bleached red thread in a cut mooring line and doesn't tell Tang Wan.",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "user",
+       "text": "Last scene: on the way back to number seventeen someone follows him. It's the man next door, Chen Mo of the Port Authority. Don't let them have it out."
+      },
+      {
+       "id": "n6",
+       "parent": "n5",
+       "role": "assistant",
+       "text": "The fog was thicker than in the morning. At the end of Lighthouse Street Lin Yanqiu heard steps behind him, half a beat off his own.\n\nHe stopped at the shop door and pretended to look for his key. The steps stopped too.\n\n“Mr Lin.”\n\nA man in a Port Authority uniform came out of the fog, early thirties, cap pulled low. He smelled of camphor, the same smell that had come under the door next door last night.\n\n“Port Authority. Chen Mo,” the man said. “Routine registration. New residents have to register.”\n\n“I'm not new.”\n\nChen Mo looked at him a while, wrote something in his notebook, closed it and walked back into the fog. When he went upstairs, the seventh stair didn't creak.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "Chen Mo appears: camphor and a stair that doesn't creak",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Chapter 3: The Landlord",
+     "systemPrompt": "You are helping the author write a mystery set in the fictional port city of Fog Harbor. Keep to a cold, spare style.",
+     "effort": null,
+     "ageHours": 5,
+     "head": "n10",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter three opens: on a rainy night Lin Yanqiu arrives at the old flat at 17 Lighthouse Street and we meet the landlord, Old Qi. The reader should feel uneasy without being able to say why. About 400 words."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Old Qi was already smiling when the door opened.\n\n“Mr Lin! At last!” He took the case from Lin Yanqiu. It wasn't heavy, but he carried it as if it were. “I've aired the place every day, the quilt's been out in the sun, and your mother's room, well, I haven't touched your mother's room.”\n\nLin Yanqiu said nothing. Two teacups stood on the counter. One was still steaming.\n\n“Company?”\n\n“No, no,” said Old Qi. “Just me. When one goes cold I pour another. Old habit.”\n\nHe talked all the way upstairs: the fog season had come early, the Port Authority had raised its fees again, the widow next door had moved out. When the seventh stair creaked he stopped for half a beat, then went on, faster than before.",
+       "summary": "Over-friendly landlord; unease from too much talk",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Too obvious. He talks so much the reader can tell straight away. Hold back."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The door opened a crack. Half of Old Qi's face appeared; only when he saw who it was did he open it.\n\n“You're back.”\n\n“I'm back.”\n\nHe didn't take the case. He turned and went in. Two teacups stood on the counter. Lin Yanqiu looked at them; Old Qi looked at them too. Neither said anything.\n\nThe seventh stair creaked. Ahead of him, Old Qi paused, and didn't look back.",
+       "summary": "Restrained version: almost no talk, the two teacups do the work",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n4",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The door of 17 Lighthouse Street wasn't locked.\n\nThere was no one in the shop. The oil lamp was turned low, and a note lay on the counter: Gone to the docks. Key's in the usual place. — Qi\n\nLin Yanqiu stood a while. He didn't remember any usual place. He hadn't been back in three years, and the note read as if he'd left yesterday.\n\nHe found the key on the door frame. It was warm.",
+       "label": "Landlord absent",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n5",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The rain had soaked Lighthouse Street soft. Lin Yanqiu dragged his case to number seventeen. The shop light was still on, the glass fogged.\n\nHe knocked twice. First a smack of lips inside, then the door opened.\n\n“The Lin boy,” said Old Qi. His accent was thicker than three years ago, every sentence sinking at the end like a hull scraping a reef. “Raining hard. Come in.”\n\nThe shop smelled of fish and lamp oil. Old Qi bent for the key under the counter, and Lin Yanqiu saw a fresh scar on the back of his neck.\n\n“Your mother's room,” Old Qi said, laying the key on the counter instead of handing it over, “is still your mother's room.”\n\nLin Yanqiu picked up the key. Red thread was wound around it: his mother's habit.\n\n“Who wound that?”\n\nOld Qi smacked his lips. “It's always been like that.”\n\nThe seventh stair creaked. On the eighth, Lin Yanqiu stopped and looked back. Old Qi was still behind the counter, his hand flat where the key had been, as if holding down something that might run away.",
+       "thinking": "The author wants unease that can't be pinned down, so the landlord must not look obviously guilty. Three small things out of place: a thicker accent (who has he been talking to?), a fresh scar, the mother's red thread on the key. End on his hand on the counter, unexplained.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "label": "Fisherman's accent",
+       "summary": "Quiet version: accent, scar and red thread feel out of place",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n6",
+       "parent": "n5",
+       "role": "user",
+       "text": "Good. Next he goes upstairs and hears a sound next door, outside his mother's room."
+      },
+      {
+       "id": "n7",
+       "parent": "n6",
+       "role": "assistant",
+       "text": "The first-floor landing was shorter than he remembered.\n\nHis mother's door was shut. Dust lay on the handle except for one bright patch the size of a thumb. Lin Yanqiu put the key in the lock, and before he could turn it there was a faint sound next door, as if someone had pushed a chair back an inch and stopped, waiting.\n\nNext door was empty. Old Qi had said so downstairs: the widow had moved out.\n\nHe didn't move. Through the rain, next door didn't move either. Only a wooden wall stood between the rooms; he could almost tell which foot the other person was leaning on.\n\nAfter a long time he turned the key, went in and shut the door behind him. He didn't turn on the light.",
+       "thinking": "The polished patch on the handle says someone has been here. Keep the sound next door to one, then write both of them keeping still.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n8",
+       "parent": "n7",
+       "role": "user",
+       "text": "Try this in the first person."
+      },
+      {
+       "id": "n9",
+       "parent": "n8",
+       "role": "assistant",
+       "text": "",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "error": "HTTP 529: Overloaded",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n10",
+       "parent": "n8",
+       "role": "assistant",
+       "text": "The landing was shorter than I remembered.\n\nMy mother's door was shut, dust on the handle except one thumb-sized patch that shone. I put the key in the lock, and before I turned it there was a faint sound next door, like a chair pushed back an inch and stopped.\n\nNext door was empty.\n\nI didn't move. I knew the person on the other side hadn't either.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n11",
+       "parent": "n7",
+       "role": "user",
+       "text": "Keep it in the third person, but slower, with one sense besides sound."
+      },
+      {
+       "id": "n12",
+       "parent": "n11",
+       "role": "assistant",
+       "text": "The landing was shorter than he remembered. Near the floor the wallpaper had curled up, showing an older layer beneath, the pale green his mother liked.\n\nHe stood at the door a moment and caught a faint smell of",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "stop": "cancelled",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n13",
+       "parent": "n5",
+       "role": "user",
+       "text": "Skip going upstairs. Jump to the next morning, when he meets Tang Wan at the docks."
+      },
+      {
+       "id": "n14",
+       "parent": "n13",
+       "role": "assistant",
+       "text": "The fog hadn't lifted the next day.\n\nTang Wan sat behind the window of the Guild's upstairs office with three ledgers open. She saw Lin Yanqiu, didn't get up, and pointed her pen at the chair opposite.\n\n“Lighthouse Street?”\n\n“Yes.”\n\n“Old Qi bought a night-sailing permit last month,” she said, still looking at the ledger. “A man who keeps a general store. What does he want with a permit?”",
+       "label": "Straight to the next day",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n15",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter three opens: make it daytime. Lin Yanqiu moves in as a new tenant, and Old Qi doesn't know him."
+      },
+      {
+       "id": "n16",
+       "parent": "n15",
+       "role": "assistant",
+       "text": "By noon the fog had thinned enough to show the rust on top of the lighthouse.\n\n“A room?” Old Qi pushed the abacus aside. “There's one on the top floor. Faces the sea. Damp.”\n\n“I want the east room on the first floor.”\n\nThe beads stopped. Old Qi looked up and, for the first time, properly looked at the stranger.",
+       "label": "Daytime, new tenant",
+       "summary": "Roles swapped: the landlord doesn't know him",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Chapter 2: The Platform (Flashback)",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 8,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter two is a flashback: three years ago, the day Lin Yanqiu left, his mother gave him the letter on the platform. Show how much went unsaid between them, and plant where the red thread comes from. About 400 words."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "There was no fog that day. Fog Harbor gets a few days like that a year: the sea flat, the rust on the lighthouse red in the sun.\n\nHis mother had come an hour early. She sat on a bench with a cloth bundle on her knees and moved over when she saw him.\n\n“Does your hand still hurt?”\n\n“No.”\n\nShe looked at the bandage on his left hand and didn't ask again. In the bundle were two buns, a boiled egg and a letter. The envelope was the cheapest kind from the general store, glued shut and then stitched along the flap with thread.\n\n“Read it on the train.”\n\nHe put it in his pocket. The train wasn't in yet. His mother took out a ring of keys and began winding red thread around the bow of one, turn after turn, slowly.\n\n“In the fog season you can't see them,” she said. “With this, your hand knows which one it is.”\n\nThe train came. She stood, put the keys back in her pocket and did up his top button. He got on, sat down and looked at her through the glass. She didn't wave. She stood there until the train left the platform.\n\nHe didn't open the letter on the train. Or later.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "The farewell, the stitched letter, where the red thread comes from",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "The last line sums things up too much. End it another way, without saying he never opened it."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The train came. She stood, put the keys back in her pocket and did up his top button. He got on, sat down and looked at her through the glass. She didn't wave. She stood there until the train left the platform.\n\nAfter the first tunnel he took the letter out of his pocket, looked at the stitching, and put it back.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "New ending: he looks at the stitching and puts it back",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Chapter 1: The Rainy Night",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 12,
+     "head": "n6",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Chapter one opens: Lin Yanqiu comes back to Fog Harbor on the last train. A scene in the station, about 300 words."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The horn sounded three times, the third shorter than the other two. Everyone in Fog Harbor knew what that meant: a ship had not made it in.\n\nLin Yanqiu sat on a bench in the station until the last train had gone. Only an old man sweeping was left in the waiting room. The broom went around his feet and came back, as if checking he was still there.\n\n“Waiting for someone?” the old man asked.\n\n“No.”\n\nThe old man didn't ask again. Lin Yanqiu put his hands in his coat pockets and touched the letter. Its corners had worn round, but the seal held. For three years he had meant to open it, and every time he had only moved it to the other pocket.\n\nThe clock struck eleven. He stood and picked up his case. It was light: two changes of clothes and a photograph of his mother when she was young.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "Station bench, the sweeper, the unopened letter",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "By the time the train pulled in, the fog had swallowed half the platform.\n\nLin Yanqiu got off last. He waited in the doorway for the fog to draw back a little before he stepped down. No one had come to meet him; he hadn't told anyone.\n\nA board hung on the railing at the exit: FOG SEASON. HARBOUR CLOSED. NO NIGHT SAILING. Freshly painted, the same words as three years ago.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "label": "Platform version",
+       "summary": "Starts from getting off; the closure notice sets up the fog season",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n3",
+       "parent": "n1",
+       "role": "user",
+       "text": "Next he walks out of the station and sees Lighthouse Street for the first time."
+      },
+      {
+       "id": "n4",
+       "parent": "n3",
+       "role": "assistant",
+       "text": "There were no cabs outside. The fog walked in from the sea, slowly: first it ate the docks, then Lighthouse Street, then the lamp over the door of number seventeen.\n\nLin Yanqiu stood at the end of the street. The old lighthouse stood by the sea, rust running from the top all the way down, like a dried tear. His mother used to say the fog seasons began the day the lighthouse went dark. He hadn't believed it then and didn't now.\n\nHe took a step and stopped. The whole street smelled of fish; one place smelled of lamp oil as well.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "user",
+       "text": "End the chapter with a small hook: the lighthouse flashes once. Don't explain it."
+      },
+      {
+       "id": "n6",
+       "parent": "n5",
+       "role": "assistant",
+       "text": "He picked up his case and walked towards seventeen. At the third telegraph pole, the fog behind him lit up.\n\nBriefly, as if someone at the top of the tower had struck a match and pinched it out.\n\nLin Yanqiu turned. The lighthouse was dark; the fog was fog. He stood and counted to twenty. Nothing else happened.\n\nHe put his hand back in his pocket and walked on. The letter against his fingers was a little damp.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "The lighthouse flashes once, unexplained",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Clue Table",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 20,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Put the clues up to chapter four in a table: clue, chapter, what it might point to, and whether it's been paid off."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "| Clue | Chapter | Might point to | Status |\n|---|---|---|---|\n| The unopened letter | 1, 2 | Why the mother went to sea | Opened at the midpoint |\n| Red thread on the key | 2, 3 | The mother's habit; also in the cut rope | Echoed in ch. 4 |\n| The lighthouse flashes | 1 | Someone in the tower | Open |\n| Fresh scar on Old Qi's neck | 3 | He was on the boat that night | Open |\n| The empty room next door | 3 | Chen Mo | Revealed in ch. 4 |\n| Night-sailing permit | 4 | The *Shun'an* | To follow up |\n| Notch on the post | 4 | Someone was tied at the pier | Open |\n| The seventh stair is silent | 4 | Chen Mo knows where to step | Open |\n\nFour are still open. I'd pay off the scar first in chapter six; it's closest to Old Qi's thread.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Outline: Three Acts",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 30,
+     "head": "n3",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "I'm writing a mystery, working title Fog Harbor. Lin Yanqiu, a detective who quit, comes home to Fog Harbor when his mother dies. She drowned on a foggy night in the fog season and the police called it an accident. Give me a three-act outline with the key events in each act; leave the ending open."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "## Act One: The Rainy Night (chapters 1–3)\n\n- Lin Yanqiu takes the last train home with a letter his mother gave him three years ago, still unopened.\n- Flashback: the day he left, his mother gave him the letter on the platform.\n- He moves into her old room at 17 Lighthouse Street. The landlord, Old Qi, is off; someone is in the “empty” room next door.\n\n## Act Two: The Docks (chapters 4–7)\n\n- His classmate Tang Wan, a clerk at the Harbour Guild, finds that Old Qi bought a night-sailing permit the night his mother died.\n- The permit's ship, the *Shun'an*, never came back into port.\n- Port Authority inspector Chen Mo appears: he is the one living next door.\n- The old lighthouse flashes once on a foggy night. Midpoint: Lin Yanqiu finally opens the letter.\n\n## Act Three: The Night Without Lights (chapters 8–10)\n\n- On the strictest night of the closure, Lin Yanqiu boards the *Shun'an*.\n- Why his mother went out to sea that night.\n- Ending to be decided.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "summary": "Three acts: rainy night, docks, night without lights",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Give me two directions for the ending, a paragraph each. Don't pick one yet."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "**One: she went aboard herself.**\n\nHis mother knew what the *Shun'an* carried and boarded to stop it. Old Qi bought the permit for her. The letter says so; she knew she might not come back. What Lin Yanqiu finally faces is not a killer but a choice his mother made for him.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "label": "Ending one: she chose to go",
+       "summary": "The mother went to sea on purpose; the letter explains",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n4",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "**Two: the letter is blank.**\n\nAt the midpoint he opens the letter and finds a blank sheet. She only wanted him to stay. The real clue was the red-threaded key all along. Colder, and readers may feel tricked unless the key is planted well.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "label": "Ending two: the blank letter",
+       "summary": "The letter is blank; the clue is the key",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Character Sheet: Tang Wan",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 40,
+     "head": "n1",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Write up Tang Wan's character sheet in a structured format, so I can move it into the asset library later."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "# Tang Wan\n\n> “Ledgers don't lie. The people who keep them do.”\n\n## Basics\n\n- **Age**: 27\n- **Work**: clerk at the Harbour Guild\n- **To the protagonist**: classmate from school; they *once* admired each other\n\n## Character\n\n1. Cool: does the sums first, talks second.\n2. Sharp: gives powerful people no quarter.\n3. Soft: quietly pays the berth fees of small boat owners who can't.\n\n---\n\n## Her role in the story\n\nShe is Lin Yanqiu's way into the **dock economy**. In chapter four she finds Old Qi's `night-sailing permit`, the first fact tying the landlord to the closure order.\n\n### Open questions\n\n- [ ] Does she know how his mother died?\n- [x] She and Old Qi are not friends",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Wide Tree: Twelve Ways to Open",
+     "systemPrompt": "",
+     "effort": null,
+     "ageHours": 60,
+     "head": "n8",
+     "nodes": [
+      {
+       "id": "n0",
+       "parent": null,
+       "role": "user",
+       "text": "Write an opening line for chapter one. One or two sentences that grab the reader at once."
+      },
+      {
+       "id": "n1",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The horn sounded three times, the third shorter than the other two. A ship had not made it in.",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "label": "The horn",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n2",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "His mother's key had a red thread wound around it. On the train he unwound it, then wound it back.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n3",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The old lighthouse lit up tonight. Just once, like a match struck and pinched out.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n4",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "When Tang Wan closed the ledger she saw the last page had been torn out, neatly, as if along a ruler.",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "label": "Ledger",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n5",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The fog walked in from the sea, slowly: first the docks, then Lighthouse Street, then the lamp over number seventeen.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n6",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The letter had been in his pocket for three years. Its corners had worn round, but the seal held.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n7",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The whole street smelled of fish; only Old Qi's shop smelled of lamp oil too, like a sentence left unfinished.",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "label": "Fish",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n8",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The seventh stair creaks. Only three people in Fog Harbor know that, and one of them is dead.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n9",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "It rained all night, and by morning a fine green had grown between the stones of Lighthouse Street.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n10",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "The telegram had four words: MOTHER ILL COME HOME. By the time he reached Fog Harbor, the funeral was four days over.",
+       "model": "deepseek-flash",
+       "provider": "DeepSeek",
+       "label": "Telegram",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n11",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "Old Qi had big hands, every knuckle scarred. While he counted the money, Lin Yanqiu counted his fingers.",
+       "model": "claude-opus-5-5",
+       "provider": "Anthropic",
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "id": "n12",
+       "parent": "n0",
+       "role": "assistant",
+       "text": "When the tide went out, a fresh notch showed on a post at the pier, at exactly the height of a man's neck.",
+       "model": "gemini-2.5-pro",
+       "provider": "Google Gemini",
+       "starred": true,
+       "tokens": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "manuscript": {
+    "steps": [
+     {
+      "op": "write",
+      "key": "act1",
+      "text": "Act One: The Rainy Night",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "station",
+      "conversation": 4,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "street",
+      "conversation": 4,
+      "node": "n4",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "flash",
+      "conversation": 4,
+      "node": "n6",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "platform",
+      "conversation": 3,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "edit",
+      "key": "platform",
+      "text": "There was no fog that day. Fog Harbor gets a few days like that a year: the sea flat, the rust on the lighthouse red in the sun.\n\nHis mother had come an hour early. She sat on a bench with a cloth bundle on her knees and moved over when she saw him.\n\n“Does your hand still hurt?”\n\n“No.”\n\nShe looked at the bandage on his left hand and didn't ask again. In the bundle were two buns, a boiled egg and a letter. The envelope was the cheapest kind from the general store, glued shut and then stitched along the flap with thread.\n\n“Read it on the train.”\n\nHe put it in his pocket. The train wasn't in yet. His mother took out a ring of keys and began winding red thread around the bow of one, turn after turn, slowly.\n\n“In the fog season you can't see them,” she said. “With this, your hand knows which one it is.”\n\nAfter the first tunnel he took the letter out of his pocket, looked at the stitching, and put it back."
+     },
+     {
+      "op": "write",
+      "key": "bridge",
+      "text": "The moment the train pulled in, this was the platform he remembered. Three years, and the fog in Fog Harbor hadn't changed at all.",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "accent",
+      "conversation": 2,
+      "node": "n5",
+      "structure": false
+     },
+     {
+      "op": "edit",
+      "key": "accent",
+      "text": "The rain had soaked Lighthouse Street soft. Lin Yanqiu dragged his case to number seventeen. The shop light was still on, the glass fogged.\n\nHe knocked twice. First a smack of lips inside, then the door opened.\n\n“The Lin boy,” said Old Qi. His accent was thicker than three years ago. “Raining hard. Come in.”\n\nThe shop smelled of fish and lamp oil. Old Qi bent for the key under the counter, and Lin Yanqiu saw a fresh scar on the back of his neck.\n\nRed thread was wound around the key: his mother's habit.\n\n“Who wound that?”\n\nOld Qi smacked his lips. “It's always been like that.”"
+     },
+     {
+      "op": "collect",
+      "key": "upstairs",
+      "conversation": 2,
+      "node": "n7",
+      "structure": false
+     },
+     {
+      "op": "milestone",
+      "text": "Act one settled"
+     },
+     {
+      "op": "write",
+      "key": "act2",
+      "text": "Act Two: The Docks",
+      "structure": true
+     },
+     {
+      "op": "collect",
+      "key": "ledger",
+      "conversation": 1,
+      "node": "n1",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "dock",
+      "conversation": 1,
+      "node": "n4",
+      "structure": false
+     },
+     {
+      "op": "collect",
+      "key": "chen",
+      "conversation": 1,
+      "node": "n6",
+      "structure": false
+     },
+     {
+      "op": "milestone",
+      "text": "First three scenes of act two"
+     }
+    ],
+    "summary": "Lin Yanqiu, a detective who quit three years ago, takes the last train home to fog-bound Fog Harbor after his mother's death, carrying a letter she gave him on the platform that he has never opened; on Lighthouse Street the old lighthouse flashes once in the fog. In a flashback his mother winds red thread around a key so her hand can find it in the fog. The landlord, Old Qi, unsettles him with a thicker accent, a fresh scar and the red thread on the key, and someone is in the empty room next door. In act two, Guild clerk Tang Wan finds Old Qi bought a night-sailing permit the night his mother drowned, for the Shun'an, which never came back; at Pier Three Lin Yanqiu finds a bleached red thread in a cut rope. On the way home Port Authority inspector Chen Mo follows him, smelling of the same camphor as the room next door."
+   }
+  },
+  {
    "name": "测试：边界情况",
    "tutorial": false,
+   "language": null,
    "readFromTop": false,
    "stylePrompt": "",
    "assets": [
@@ -3220,6 +4879,7 @@
   {
    "name": "测试：盐与星图",
    "tutorial": false,
+   "language": null,
    "readFromTop": false,
    "stylePrompt": "",
    "assets": [
@@ -7258,6 +8918,7 @@
   {
    "name": "测试：空项目",
    "tutorial": false,
+   "language": null,
    "readFromTop": false,
    "stylePrompt": "",
    "assets": [],

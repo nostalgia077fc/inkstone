@@ -325,8 +325,8 @@ EN = {
     "打开主稿": "Open Manuscript",
     "添加使用指南": "Add User Guide",
     "添加使用指南？": "Add the User Guide?",
-    "会在项目列表最上面加入「使用指南」和「示例：雾港」两个项目。现有的项目和对话不受影响。":
-        "Adds two projects, “使用指南” (the user guide) and “示例：雾港” (a sample novel), at the top of the project list. Existing projects and conversations are not affected. Both are currently in Chinese only.",
+    "会在项目列表最上面加入使用指南和一个示例故事（和界面语言一致）。现有的项目和对话不受影响。":
+        "Adds the User Guide and a sample story, in the interface language, at the top of the project list. Existing projects and conversations are not affected.",
     "添加": "Add",
     "继续": "Continue",
     "取消": "Cancel",

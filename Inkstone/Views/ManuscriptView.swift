@@ -7,11 +7,12 @@ import SwiftUI
 struct ManuscriptView: View {
     let project: Project
     @Binding var showOverview: Bool
+    /// Opens the export sheet (owned by the window, so the File menu knows it is open).
+    var export: () -> Void
     /// Opens the conversation a block was collected from, at that reply.
     var openSource: (Conversation, MessageNode?) -> Void
     @Environment(ChatEngine.self) private var engine
     @State private var addingMilestone = false
-    @State private var exporting = false
 
     var body: some View {
         Group {
@@ -29,7 +30,6 @@ struct ManuscriptView: View {
                 .inspectorColumnWidth(min: 240, ideal: 320, max: 640)
         }
         .sheet(isPresented: $addingMilestone) { MilestoneSheet(project: project) }
-        .sheet(isPresented: $exporting) { ExportSheet(project: project) }
         .toolbar {
             ToolbarItem {
                 Button { engine.manuscriptEditing = .new(.end) } label: {
@@ -46,7 +46,7 @@ struct ManuscriptView: View {
                 .help("在历史里存一个里程碑，可以写备注（⌘S）")
             }
             ToolbarItem {
-                Button { exporting = true } label: {
+                Button(action: export) {
                     Label("导出", systemImage: "square.and.arrow.up")
                 }
                 .help("导出主稿（Markdown 或纯文本），或导出整个项目")

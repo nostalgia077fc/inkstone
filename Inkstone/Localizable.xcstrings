@@ -1020,12 +1020,12 @@
         }
       }
     },
-    "会在项目列表最上面加入「使用指南」和「示例：雾港」两个项目。现有的项目和对话不受影响。" : {
+    "会在项目列表最上面加入使用指南和一个示例故事（和界面语言一致）。现有的项目和对话不受影响。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds two projects, “使用指南” (the user guide) and “示例：雾港” (a sample novel), at the top of the project list. Existing projects and conversations are not affected. Both are currently in Chinese only."
+            "value" : "Adds the User Guide and a sample story, in the interface language, at the top of the project list. Existing projects and conversations are not affected."
           }
         }
       }
@@ -2775,28 +2775,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reference an asset or another conversation in this project (or just type @)"
-          }
-        }
-      }
-    },
-    "引用素材" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reference an Asset"
-          }
-        }
-      }
-    },
-    "引用素材库里的一份素材（也可以直接输入 @）" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reference an asset from the library (or just type @)"
           }
         }
       }

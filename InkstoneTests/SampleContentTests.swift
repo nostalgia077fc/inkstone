@@ -13,7 +13,11 @@ import Testing
 
     @Test func everyManuscriptStepPointsAtSomethingReal() throws {
         let file = try SampleContent.load()
-        #expect(file.projects.filter(\.tutorial).map(\.name) == ["使用指南", "示例：雾港"])
+        #expect(file.projects.filter { $0.tutorial && $0.language == "zh" }.map(\.name) == ["使用指南", "示例：雾港"])
+        #expect(file.projects.filter { $0.tutorial && $0.language == "en" }.map(\.name) == ["User Guide", "Sample: Fog Harbor"])
+        #expect(file.projects.filter(\.tutorial).allSatisfy { $0.language != nil })
+        // Asset names are unique, so the two editions never reuse each other's assets.
+        #expect(Set(file.assets.map(\.name)).count == file.assets.count)
         let keys = Set(file.assets.map(\.key))
         for project in file.projects {
             #expect(Set(project.assets).isSubset(of: keys), "\(project.name)")
@@ -44,7 +48,7 @@ import Testing
         h.container.mainContext.insert(reused)
         h.container.mainContext.insert(AssetVersion(number: 1, title: "林砚秋", text: "作者自己的设定", asset: reused))
 
-        let first = try SampleContent.addTutorial(h.container.mainContext, engine: h.engine)
+        let first = try SampleContent.addTutorial(h.container.mainContext, engine: h.engine, language: "zh")
         await h.engine.settle()
 
         let all = try projects(h)
@@ -66,11 +70,11 @@ import Testing
         #expect(h.engine.outline(of: all[1]).map { h.engine.text(of: $0) } == ["第一幕　雨夜", "第二幕　码头"])
         // The guide's conversations open at the top; the sample story and the author's own do not.
         let opensAtTop = { (c: Conversation) in ReadingSettings.opensAtTop(c.id, h.defaults) }
-        #expect(guide.sortedConversations.count == 9 && guide.sortedConversations.allSatisfy(opensAtTop))
+        #expect(guide.sortedConversations.count == 13 && guide.sortedConversations.allSatisfy(opensAtTop))
         #expect(!all[1].sortedConversations.contains(where: opensAtTop))
         #expect(!opensAtTop(h.conversation))
         // The asset chapter's sample message references two library assets.
-        let assetChapter = try #require(guide.sortedConversations.first { $0.title.hasPrefix("9 ·") })
+        let assetChapter = try #require(guide.sortedConversations.first { $0.title.hasPrefix("8 ·") })
         let referencing = try #require(assetChapter.nodes?.first { $0.text.contains(AssetMarkers.open) })
         #expect(h.engine.displayText(referencing) == "@林砚秋回到@雾港旧城的第一个晚上，他会先去哪里？")
         #expect(!(assetChapter.nodes ?? []).contains { $0.text.contains("@{") })
@@ -78,12 +82,13 @@ import Testing
 
     @Test func theTutorialManuscriptShowsEachFeature() async throws {
         let h = Harness()
-        let guide = try #require(try SampleContent.addTutorial(h.container.mainContext, engine: h.engine))
+        let guide = try #require(try SampleContent.addTutorial(h.container.mainContext, engine: h.engine, language: "zh"))
         let engine = h.engine
 
-        #expect(engine.outline(of: guide).map { engine.text(of: $0) } == ["一　开始之前", "二　分支与提示词", "三　主稿", "四　写作、阅读、设置与素材"])
+        #expect(engine.outline(of: guide).map { engine.text(of: $0) }
+                == ["一　开始之前", "二　对话与分支", "三　提示词与长对话", "四　主稿", "五　素材与 @", "六　导出、阅读与设置"])
         let blocks = engine.blocks(of: guide)
-        #expect(blocks.count == 16)
+        #expect(blocks.count == 21)
         // Collected blocks lead back to their reply.
         let collected = blocks.filter { $0.sourceNodeID != nil }
         #expect(!collected.isEmpty)
@@ -101,16 +106,45 @@ import Testing
         #expect(guide.manuscriptSummary?.isEmpty == false)
         #expect(!engine.manuscriptSummaryIsStale(guide))
         // The compression example is a checkpoint.
-        let compression = try #require(guide.sortedConversations.first { $0.title.hasPrefix("4 ·") })
+        let compression = try #require(guide.sortedConversations.first { $0.title.hasPrefix("6 ·") })
         let path = engine.visiblePath(of: compression)
         #expect(path.contains { $0.isCheckpoint })
+    }
+
+    @Test func theEnglishEditionMirrorsTheChineseOne() async throws {
+        let h = Harness()
+        let context = h.container.mainContext
+        let guide = try #require(try SampleContent.addTutorial(context, engine: h.engine, language: "en"))
+        let engine = h.engine
+
+        let all = try projects(h)
+        #expect(all.prefix(2).map(\.name) == ["User Guide", "Sample: Fog Harbor"])
+        #expect(!all.contains { $0.name == "使用指南" || $0.name == "示例：雾港" })
+        // The same thirteen topics, under the same numbers.
+        let titles = guide.sortedConversations.map(\.title)
+        #expect(titles.count == 13)
+        #expect(titles.enumerated().allSatisfy { $1.hasPrefix("\($0 + 1) · ") })
+        #expect(engine.blocks(of: guide).count == 21)
+        #expect(engine.outline(of: guide).count == 6)
+        // It says plainly that the prompts are still Chinese.
+        let start = try #require(guide.sortedConversations.first)
+        #expect(start.nodes?.contains { $0.text.contains("English support is not complete yet") } == true)
+        // Its asset example references the English assets, not the Chinese ones.
+        let assetChapter = try #require(guide.sortedConversations.first { $0.title.hasPrefix("8 ·") })
+        let referencing = try #require(assetChapter.nodes?.first { $0.text.contains(AssetMarkers.open) })
+        #expect(engine.displayText(referencing) == "@Lin Yanqiu goes back to @Fog Harbor Old Town for the first night. Where does he go first?")
+        let assets = try context.fetch(FetchDescriptor<Asset>()).map(\.name)
+        #expect(!assets.contains("林砚秋") && assets.contains("Lin Yanqiu"))
+        // The sample: nine conversations and a manuscript in two acts.
+        #expect(all[1].sortedConversations.count == 9)
+        #expect(engine.outline(of: all[1]).map { engine.text(of: $0) } == ["Act One: The Rainy Night", "Act Two: The Docks"])
     }
 
     @Test func testDataReplacesEverything() async throws {
         let h = Harness()
         await h.send("会被替换掉")
         h.engine.collect(h.node("回复1")!)
-        try SampleContent.replaceContent(h.container.mainContext, engine: h.engine)
+        try SampleContent.replaceContent(h.container.mainContext, engine: h.engine, language: "zh")
 
         let context = h.container.mainContext
         let names = try projects(h).map(\.name)

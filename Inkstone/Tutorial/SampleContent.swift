@@ -4,8 +4,9 @@ import InkstoneKit
 import SwiftData
 
 /// The bundled sample content (Tools/make_seed.py writes SampleContent.json).
-/// - Every build: 帮助 ▸ 添加使用指南 adds the tutorial projects next to the author's own work.
-/// - Debug builds: 开发 ▸ 载入测试数据 replaces all writing content with everything in the file.
+/// - Every build: 帮助 ▸ 添加使用指南 adds the tutorial projects next to the author's own work, in the edition
+///   (Chinese or English) that matches the interface language.
+/// - Debug builds: 开发 ▸ 载入测试数据 replaces all writing content with the test data and that edition.
 /// Providers and their Keychain API keys are never touched.
 enum SampleContent {
     struct File: Decodable {
@@ -23,6 +24,8 @@ enum SampleContent {
     struct SeedProject: Decodable {
         var name: String
         var tutorial: Bool
+        /// Which edition of the tutorial it belongs to: "zh" or "en" (nil for test data).
+        var language: String?
         /// Its conversations open at the first message (the guide is read from the top).
         var readFromTop: Bool?
         var stylePrompt: String
@@ -79,14 +82,20 @@ enum SampleContent {
         return try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
     }
 
-    /// Adds the tutorial projects above the existing ones. Nothing is deleted or changed; library assets
-    /// with the same name are reused. Returns the first project added.
+    /// The tutorial edition for the interface language: Chinese for a Chinese interface, English otherwise.
+    static var interfaceLanguage: String {
+        (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("zh") ? "zh" : "en"
+    }
+
+    /// Adds the tutorial projects of one edition above the existing ones. Nothing is deleted or changed;
+    /// library assets with the same name are reused. Returns the first project added.
     @discardableResult
-    static func addTutorial(_ context: ModelContext, engine: ChatEngine) throws -> Project? {
+    static func addTutorial(_ context: ModelContext, engine: ChatEngine,
+                            language: String = interfaceLanguage) throws -> Project? {
         let file = try load()
         let existing = try context.fetch(FetchDescriptor<Asset>())
         let top = try context.fetch(FetchDescriptor<Project>()).map(\.sortIndex).min() ?? 0
-        let tutorial = file.projects.filter(\.tutorial)
+        let tutorial = file.projects.filter { $0.tutorial && $0.language == language }
         let added = insert(tutorial, assets: file.assets, reusing: existing, firstSortIndex: top - Double(tutorial.count),
                            context: context, defaults: engine.defaults)
         try context.save()
@@ -314,15 +323,17 @@ enum SampleContent {
         engine.invalidateTrees()
     }
 
-    /// Backs the store up, then replaces all writing content with everything in the file.
-    static func replaceContent(_ context: ModelContext, engine: ChatEngine) throws {
+    /// Backs the store up, then replaces all writing content with the test data and one tutorial edition.
+    static func replaceContent(_ context: ModelContext, engine: ChatEngine,
+                               language: String = interfaceLanguage) throws {
         let file = try load()
         try context.save()
         if let url = context.container.configurations.first?.url, url.path != "/dev/null" {
             try StoreBackup.backUp(storeURL: url, label: "before-test-data")
         }
         try clearContent(context, engine: engine)
-        insert(file.projects, assets: file.assets, context: context, defaults: engine.defaults)
+        let projects = file.projects.filter { !$0.tutorial || $0.language == language }
+        insert(projects, assets: file.assets, context: context, defaults: engine.defaults)
         try context.save()
         engine.invalidateTrees()
     }

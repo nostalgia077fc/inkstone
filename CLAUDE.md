@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）、`v0.3.0`（界面双语、素材库）、`v0.4.0`（@ 对话、导出与导入）。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）、`v0.3.0`（界面双语、素材库）、`v0.4.0`（@ 对话、导出与导入）、`v0.4.1`（指南重写、英文版指南和示例）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -31,10 +31,10 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- 现在有 83 个 app 测试和 78 个 InkstoneKit 测试，全部通过，编译没有警告。
+- 现在有 84 个 app 测试和 78 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
-- 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
-- **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南（`Tools/make_seed.py` 里的「使用指南」项目，改完重新生成 JSON）。改了界面文字或行为，也要同步改指南里的说明。
+- 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
+- **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南，中英两版都要写（`Tools/make_seed.py` 里的「使用指南」和 `Tools/seed_en.py` 里的 User Guide，改完用 `python3 -I Tools/make_seed.py` 重新生成 JSON）。指南对话的标题要直接说清讲什么，互相指引写完整标题（用 `ref()`）。改了界面文字或行为，也要同步改指南里的说明。
 - 在 app 里试改动又不想动作者的数据：Debug 构建加启动参数 `-InkstoneTestStore <名字>`，app 会把真实数据库复制一份（只在第一次）再打开副本。先退出正在运行的 app，再用下面的命令启动：
 
   ```bash
