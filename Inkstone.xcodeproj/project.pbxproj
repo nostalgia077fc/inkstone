@@ -29,6 +29,7 @@
 		3D22C8D70DFD6BFE4EBC0F66 /* ProjectExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F5E004BC6641BD38440AF80 /* ProjectExport.swift */; };
 		3D4B4FD4A3BECD5645E346CE /* SchemaV7.swift in Sources */ = {isa = PBXBuildFile; fileRef = D925E1903C1BAE8A4EE30584 /* SchemaV7.swift */; };
 		3D7CEC50EDCDA6D4829CAA3A /* ManuscriptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1996C775A9CC83184BBDE423 /* ManuscriptView.swift */; };
+		45BEE95B9D49B86E3F7D0B50 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5D1B0D0879AD4AEDEAA0BDC0 /* AppIcon.icon */; };
 		47408DCB92A5C3D5241F1517 /* ReplyTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66BB9D1A4DD8AE9E2215C0BA /* ReplyTypography.swift */; };
 		4CDDA493177153A99521290A /* SchemaV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 746DB076FE600AF4022D07F6 /* SchemaV1.swift */; };
 		4EBCCA3F2213299BA75B045A /* NodePreviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDED5C413FC79A100208EF87 /* NodePreviewPanel.swift */; };
@@ -109,6 +110,7 @@
 		58F2A1A15D37A012E7521096 /* SampleContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleContent.swift; sourceTree = "<group>"; };
 		5C67A4FB98FE31E82279ADD0 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		5CD1049F518A828D76E48250 /* PromptViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptViews.swift; sourceTree = "<group>"; };
+		5D1B0D0879AD4AEDEAA0BDC0 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		66BB9D1A4DD8AE9E2215C0BA /* ReplyTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyTypography.swift; sourceTree = "<group>"; };
 		6F1BCC80D6EE1E30C255F50D /* InkstoneKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = InkstoneKit; path = Packages/InkstoneKit; sourceTree = SOURCE_ROOT; };
 		70009262A06C11B63B23A30B /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
@@ -300,6 +302,7 @@
 		C84FDE569658B910B55F783C /* Inkstone */ = {
 			isa = PBXGroup;
 			children = (
+				5D1B0D0879AD4AEDEAA0BDC0 /* AppIcon.icon */,
 				95DEFFE1CBD1C184D6C117D9 /* Inkstone.entitlements */,
 				A0B30F1363DDCFBBD09281EB /* InkstoneApp.swift */,
 				8CCD509DB3DD72DC95B4B60B /* Localizable.xcstrings */,
@@ -427,6 +430,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				45BEE95B9D49B86E3F7D0B50 /* AppIcon.icon in Resources */,
 				5DACFA2E670C69BE5B9A13FE /* Localizable.xcstrings in Resources */,
 				EED518AF8B55410AEC083D6E /* SampleContent.json in Resources */,
 			);
