@@ -182,9 +182,15 @@ struct RootView: View {
 
     private func seedIfNeeded() {
         engine.migrateLegacyAssets()
-        if allProjects.isEmpty {
+        let empty = ((try? context.fetchCount(FetchDescriptor<Project>())) ?? 1) == 0
+        // The very first launch on this Mac starts with the guide and the sample story open.
+        let firstLaunch = empty && !UserDefaults.standard.bool(forKey: FirstLaunch.tutorialAddedKey)
+        UserDefaults.standard.set(true, forKey: FirstLaunch.tutorialAddedKey)
+        if empty {
             context.insert(Project(name: String(localized: "我的项目")))
-
+        }
+        if firstLaunch, let guide = try? SampleContent.addTutorial(context, engine: engine) {
+            selection = guide.sortedConversations.first?.id ?? guide.id
         }
     }
 }

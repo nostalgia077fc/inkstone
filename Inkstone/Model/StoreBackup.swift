@@ -40,12 +40,14 @@ enum StoreBackup {
 
     #if DEBUG
     /// Debug builds: `TestStores/<name>/default.store` next to the real store, copied from it the first time.
+    /// Names starting with `fresh` start empty instead, as on a first launch.
     static func testCopy(of storeURL: URL, named name: String) -> URL {
         let fileManager = FileManager.default
         let folder = storeURL.deletingLastPathComponent().appending(path: "TestStores").appending(path: name)
         let copy = folder.appending(path: storeURL.lastPathComponent)
         guard !fileManager.fileExists(atPath: copy.path) else { return copy }
         try? fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        if name.hasPrefix("fresh") { return copy }
         for suffix in ["", "-wal", "-shm"] {
             let source = URL(filePath: storeURL.path + suffix)
             if fileManager.fileExists(atPath: source.path) {

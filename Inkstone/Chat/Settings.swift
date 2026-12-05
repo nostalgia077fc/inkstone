@@ -128,3 +128,8 @@ struct CompressionSettings {
         return value > 0 ? value : Self.defaultBudget
     }
 }
+
+enum FirstLaunch {
+    /// Set once the first launch has added the guide (or found existing projects), so it never happens again.
+    static let tutorialAddedKey = "firstLaunchTutorialAdded"
+}

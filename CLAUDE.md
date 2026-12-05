@@ -31,7 +31,7 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- v0.3.0 时有 68 个 app 测试和 74 个 InkstoneKit 测试，全部通过，编译没有警告。
+- 现在有 69 个 app 测试和 74 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
 - 示例内容由 `Tools/make_seed.py` 生成 `Inkstone/Tutorial/SampleContent.json`，加载代码在 `SampleContent.swift`。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南（`Tools/make_seed.py` 里的「使用指南」项目，改完重新生成 JSON）。改了界面文字或行为，也要同步改指南里的说明。
@@ -40,6 +40,9 @@ cd Packages/InkstoneKit && swift test
   ```bash
   open -n build/Build/Products/Debug/Inkstone.app --args -InkstoneTestStore manuscript-2
   ```
+
+  - 名字以 `fresh` 开头的测试库是空的，不复制真实数据，用来看第一次打开的样子；再加 `-firstLaunchTutorialAdded NO` 才会自动加入使用指南（这个标记和真实 app 共用）。
+  - `-InkstoneSimulateStoreFailure YES`：假装数据库打不开，看兜底页面（`StoreFailureView`）。
 
 ## 界面双语
 

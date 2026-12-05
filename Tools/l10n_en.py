@@ -19,6 +19,34 @@ def p(one, other):
 
 
 EN = {
+    "Inkstone 这次没能打开保存作品的数据库，所以没有加载任何内容。你的数据没有被删除，也没有被改动：数据库文件还在原处，每次升级数据结构前做的备份也在旁边的 Backups 文件夹里。":
+        "Inkstone couldn't open the database that holds your writing this time, so nothing was loaded. Your data hasn't been deleted or changed: the database file is where it was, and the backups made before each schema upgrade are next to it in the Backups folder.",
+    "到 GitHub 报告问题":
+        "Report on GitHub",
+    "在访达中显示":
+        "Show in Finder",
+    "复制到这里":
+        "Copy Here",
+    "复制失败：%@":
+        "Couldn't copy: %@",
+    "复制数据到…":
+        "Copy Data To…",
+    "已复制到「%@」":
+        "Copied to “%@”",
+    "建议先把数据复制一份到安全的地方。如果刚刚换过 Inkstone 的版本（特别是换回了旧版本），装回之前用的那一版，通常就能正常打开。":
+        "Copy your data somewhere safe first. If you just switched Inkstone versions (especially back to an older one), reinstalling the version you used before will usually open it.",
+    "打不开数据库":
+        "Can't Open the Database",
+    "拷贝错误信息":
+        "Copy Error Details",
+    "显示":
+        "Show",
+    "退出 Inkstone":
+        "Quit Inkstone",
+    "选一个文件夹，Inkstone 会在里面新建一个文件夹，放数据库和全部备份。":
+        "Choose a folder. Inkstone will create a new folder in it with the database and all its backups.",
+    "错误信息":
+        "Error Details",
     "读不到钥匙串里已保存的密钥（错误 %@），原来的密钥没有动。重新填写并保存会替换它。":
         "Couldn't read the saved key from the Keychain (error %@). The saved key was left as it is; entering and saving a key here replaces it.",
     "读不到钥匙串里的 API 密钥（错误 %@），请求没有发出。如果系统弹出钥匙串授权，请点「始终允许」；也可以在 设置 ▸ 服务商 里重新填写密钥。":

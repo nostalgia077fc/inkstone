@@ -5,6 +5,9 @@ import SwiftUI
 struct InkstoneApp: App {
     let container: ModelContainer
     @State private var engine: ChatEngine
+    /// Set when the store couldn't be opened: the app then shows how to get the data out instead of
+    /// crashing, and works on an empty in-memory store so the real one is never touched.
+    let storeFailure: StoreFailure?
 
     init() {
         let schema = Schema(versionedSchema: SchemaLatest.self)
@@ -27,17 +30,34 @@ struct InkstoneApp: App {
             PriceBook.shared.refreshIfStale()
         }
         do {
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "InkstoneSimulateStoreFailure") {
+                throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: configuration.url.path])
+            }
+            #endif
             container = try ModelContainer(for: schema, migrationPlan: InkstoneMigrationPlan.self,
                                            configurations: configuration)
+            storeFailure = nil
         } catch {
-            fatalError("无法打开数据库：\(error)")
+            NSLog("Inkstone: could not open the store: \(error)")
+            let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            do {
+                container = try ModelContainer(for: schema, configurations: memory)
+            } catch {
+                fatalError("无法创建内存数据库：\(error)")
+            }
+            storeFailure = StoreFailure(storeURL: configuration.url, message: String(describing: error))
         }
         _engine = State(initialValue: ChatEngine(context: container.mainContext))
     }
 
     var body: some Scene {
         WindowGroup("Inkstone", id: "main") {
-            RootView()
+            if let storeFailure {
+                StoreFailureView(failure: storeFailure)
+            } else {
+                RootView()
+            }
         }
         .modelContainer(container)
         .environment(engine)
@@ -52,7 +72,7 @@ struct InkstoneApp: App {
         .defaultSize(width: 1000, height: 760)
 
         Settings {
-            SettingsView()
+            if storeFailure == nil { SettingsView() }
         }
         .modelContainer(container)
         .environment(engine)
