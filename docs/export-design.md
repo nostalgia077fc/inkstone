@@ -84,6 +84,26 @@
 - 导入前检查格式标记和版本号。比当前 app 新的格式不导入，提示先升级 app。
 - 导入完成后选中新项目，并说明结果：导入了几个对话、几份素材（复用了几份、新建了几份、改了名的是哪些）、新加了哪些服务商、要补哪些密钥。
 
+### 实现
+
+2026-12-05 第一版。
+
+- **主稿渲染**：InkstoneKit 的 `ManuscriptText`，纯函数，输入已经可以给人读的块（引用显示成 `@名称`）。纯文本用 `InlineMarkup` 解析后只留文字。
+- **导出**：`Inkstone/Chat/ProjectExport.swift`（`ChatEngine` 的扩展）。
+  - `projectArchive(of:)` 生成 `ProjectArchive`（`Inkstone/Model/ProjectArchive.swift`），就是 project.json 的结构，逐字段对应数据库。
+  - 时间写成自 2001-01-01 起的秒数（Foundation 的参考日期），导回来分毫不差；分支和版本的顺序靠它。
+  - 素材是闭包：消息和主稿块引用到的素材，加上这些素材的各版本又引用到的素材（对话快照引用它的素材）。
+  - 文件夹和文件名去掉 `/`、`:`，重名加「 2」。
+- **导入**：`Inkstone/Chat/ProjectImport.swift`。
+  - 先读 `format`、`version` 两个字段，不认识或更新的格式直接拒绝，不往下解析。
+  - 开始前先保存一次（作者没保存的改动不算导入的一部分），出错就 `rollback()`；写作提示词在保存成功后才改。
+  - 项目里的 ID 统一用一张表换新：同一个旧 ID 处处换成同一个新 ID；归档里没有定义的 ID（例如操作记录指向已移除的块）也换新，不会指回原项目。
+  - 素材逐字节比对用 UTF-8（Swift 的 `String ==` 按 Unicode 等价比较，不够严）。
+  - 版本只有在文字逐字节不变时才保留原 UUID。所以一份素材换了 UUID，引用它的素材（比如快照）也要跟着换 UUID 另存一份，反复检查直到不再变化。
+  - 导入的最后逐个检查归档里每个素材版本：本机找得到、版本号相同、标题和正文（引用换号之后）逐字节相同，否则整体放弃。
+  - 快照素材作为新素材导入时，来源对话和来源消息指向导入的副本。
+- **界面**：`Inkstone/Views/ExportViews.swift`。导出是一个面板，上面切换导出主稿 / 导出项目；导出主稿用存储面板，导出项目先选位置。导入后显示结果面板。
+
 ### 已确定不做
 
 - 导出、导入单条对话或单条分支：粒度太小，离开项目就失去上下文。
@@ -177,6 +197,26 @@ The export is **a folder**, readable as is and importable again:
 - **All or nothing.** If anything fails midway, the import is abandoned and existing content is untouched.
 - Import checks the format marker and version first. A format newer than this app is refused, with a prompt to update the app.
 - Afterwards the new project is selected, along with a summary: how many conversations and assets were imported, how many assets were reused or created, which ones were renamed, which providers were added, and which keys are still needed.
+
+### Implementation
+
+First version, 2026-12-05.
+
+- **Rendering the manuscript**: `ManuscriptText` in InkstoneKit, a pure function over blocks that are already readable (references shown as `@name`). Plain text keeps only the words that `InlineMarkup` parses out.
+- **Export**: `Inkstone/Chat/ProjectExport.swift` (an extension of `ChatEngine`).
+  - `projectArchive(of:)` builds a `ProjectArchive` (`Inkstone/Model/ProjectArchive.swift`): the structure of project.json, field for field with the store.
+  - Dates are written as seconds since 2001-01-01 (Foundation's reference date) so they come back exactly; branch and version order depend on them.
+  - Assets form a closure: the assets referenced by messages and manuscript blocks, plus those that their versions reference in turn (a conversation snapshot references its assets).
+  - Folder and file names lose `/` and `:`; clashes get " 2".
+- **Import**: `Inkstone/Chat/ProjectImport.swift`.
+  - The `format` and `version` fields are read first; an unknown or newer format is refused before anything else is parsed.
+  - The store is saved before starting (the author's unsaved changes are not part of the import), and any failure calls `rollback()`. Writing prompt settings change only once the save succeeds.
+  - The project's IDs are replaced through one table, so an old ID becomes the same new ID everywhere. IDs that the archive doesn't define (an event pointing at a removed block, say) are replaced too, so nothing points back at the original project.
+  - Assets are compared byte for byte on their UTF-8 (Swift's `String ==` compares by Unicode equivalence, which isn't strict enough).
+  - A version keeps its UUID only if its text is byte-for-byte unchanged. So when an asset gets new UUIDs, every asset that references it (a snapshot, say) is stored again under new UUIDs too, repeated until nothing changes.
+  - Finally every asset version in the archive is checked: it exists here with the same number, and its title and text (after renumbering references) are byte-identical. Otherwise the whole import is abandoned.
+  - A snapshot asset imported as a new asset points its source conversation and message at the imported copy.
+- **Interface**: `Inkstone/Views/ExportViews.swift`. Export is one sheet that switches between Export Manuscript and Export Project; the manuscript uses a save panel, the project asks for a location first. Import ends with a result sheet.
 
 ### Decided against
 

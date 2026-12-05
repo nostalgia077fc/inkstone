@@ -15,6 +15,9 @@ struct RootView: View {
     @State private var selection: UUID?
     @State private var reviewMode = false
     @State private var importingAssets = false
+    @State private var exporting: Project?
+    @State private var imported: ImportedProject?
+    @State private var importError: String?
     @AppStorage("showBranchMap") private var showBranchMap = true
     @AppStorage(TextSettings.uiSizeKey) private var uiFontSize = TextSizes.defaultUI
     @AppStorage(NewConversationSettings.providerKey) private var defaultProviderID = ""
@@ -75,6 +78,13 @@ struct RootView: View {
             engine.manuscriptEditing = nil
         }
         .onAppear(perform: seedIfNeeded)
+        .sheet(item: $exporting) { ExportSheet(project: $0) }
+        .sheet(item: $imported) { ImportResultSheet(result: $0.result) }
+        .alert("没能导入项目", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(verbatim: importError ?? "")
+        }
         .fileImporter(isPresented: $importingAssets, allowedContentTypes: Self.importTypes,
                       allowsMultipleSelection: true) { result in
             guard case let .success(urls) = result else { return }
@@ -96,6 +106,8 @@ struct RootView: View {
             stop: conversation.flatMap { c in engine.isGenerating(in: c) ? { engine.stop(c) } : nil },
             toggleReviewMode: conversation.map { _ in { toggleReviewMode() } }
         )
+        actions.export = selectedProject.map { project in { exporting = project } }
+        actions.importProject = importProject
         actions.addTutorial = {
             SampleContent.confirmAndRun(
                 title: "添加使用指南？",
@@ -173,6 +185,18 @@ struct RootView: View {
         selection = asset.id
     }
 
+    private func importProject() {
+        switch chooseAndImportProject(engine) {
+        case let .success(result)?:
+            selection = result.project.id
+            imported = ImportedProject(result: result)
+        case let .failure(error)?:
+            importError = error.localizedDescription
+        case nil:
+            break
+        }
+    }
+
     private func newProject() {
         let project = Project(name: String(localized: "新项目"))
         project.sortIndex = (projects.map(\.sortIndex).max() ?? 0) + 1
@@ -193,6 +217,11 @@ struct RootView: View {
             selection = guide.sortedConversations.first?.id ?? guide.id
         }
     }
+}
+
+private struct ImportedProject: Identifiable {
+    let id = UUID()
+    let result: ProjectImportResult
 }
 
 struct EmptyStateView: View {

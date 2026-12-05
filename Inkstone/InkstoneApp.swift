@@ -86,6 +86,9 @@ struct WindowActions {
     var newProject: () -> Void
     var newAsset: () -> Void = {}
     var importAssets: () -> Void = {}
+    /// Export the selected project (nil when none is selected).
+    var export: (() -> Void)?
+    var importProject: () -> Void = {}
     var toggleBranchMap: () -> Void
     var openBranchMapWindow: (() -> Void)?
     var regenerate: (() -> Void)?
@@ -118,6 +121,11 @@ struct InkstoneCommands: Commands {
             Button("新建素材") { actions?.newAsset() }
                 .disabled(actions == nil)
             Button("导入素材…") { actions?.importAssets() }
+                .disabled(actions == nil)
+            Divider()
+            Button("导出…") { actions?.export?() }
+                .disabled(actions?.export == nil)
+            Button("导入项目…") { actions?.importProject() }
                 .disabled(actions == nil)
         }
         CommandMenu("对话") {
