@@ -34,19 +34,20 @@ struct ConversationView: View {
         .onExitCommand { if reviewMode { toggleReviewMode() } }
         .toolbar {
             ToolbarItem {
+                Button(action: toggleReviewMode) {
+                    Label(reviewMode ? "退出审阅模式" : "审阅模式",
+                          systemImage: reviewMode ? "doc.plaintext.fill" : "doc.plaintext")
+                }
+                .help(reviewMode ? "退出审阅模式（⇧⌘R / Esc）" : "审阅模式：中间只留下正文，连贯通读（⇧⌘R）")
+            }
+            // Last, so it sits at the far right as on the manuscript and asset pages.
+            ToolbarItem {
                 Button {
                     showBranchMap.toggle()
                 } label: {
                     Label("概览", systemImage: "point.3.connected.trianglepath.dotted")
                 }
                 .help("显示/隐藏概览：结构、分支和汇总（⌥⌘M）")
-            }
-            ToolbarItem {
-                Button(action: toggleReviewMode) {
-                    Label(reviewMode ? "退出审阅模式" : "审阅模式",
-                          systemImage: reviewMode ? "doc.plaintext.fill" : "doc.plaintext")
-                }
-                .help(reviewMode ? "退出审阅模式（⇧⌘R / Esc）" : "审阅模式：中间只留下正文，连贯通读（⇧⌘R）")
             }
         }
     }

@@ -52,6 +52,26 @@ struct SidebarView: View {
             }
 
             Section {
+                // Right under the header, as rows like the assets themselves
+                // (buttons in the header itself are easy to hit by accident).
+                Button(action: newAsset) {
+                    Label("新建素材", systemImage: "plus")
+                        .uiFont(.body)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("新建一份素材")
+                .selectionDisabled()
+                Button(action: importAssets) {
+                    Label("导入…", systemImage: "square.and.arrow.down")
+                        .uiFont(.body)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("导入 .md、.txt 文件，每个文件成为一份素材")
+                .selectionDisabled()
                 if assets.isEmpty {
                     Text("还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
                         .uiFont(.callout)
@@ -59,7 +79,13 @@ struct SidebarView: View {
                         .selectionDisabled()
                 }
                 ForEach(assets) { asset in
-                    Label(asset.name, systemImage: asset.sourceConversationID == nil ? "doc.text" : "bubble.left.and.text.bubble.right")
+                    // No visible icon; snapshots are told apart by their「前情：」title. The hidden icon keeps the
+                    // names lined up with the「新建素材」「导入…」rows above.
+                    Label {
+                        Text(asset.name)
+                    } icon: {
+                        Image(systemName: "doc.text").hidden()
+                    }
                         .uiFont(.body)
                         .lineLimit(1)
                         .tag(asset.id)
@@ -70,17 +96,6 @@ struct SidebarView: View {
                             }
                         }
                 }
-                // Below the list rather than in the section header (header buttons are easy to hit by accident).
-                HStack(spacing: 12) {
-                    Button(action: newAsset) { Label("新建素材", systemImage: "plus") }
-                        .help("新建一份素材")
-                    Button(action: importAssets) { Label("导入…", systemImage: "square.and.arrow.down") }
-                        .help("导入 .md、.txt 文件，每个文件成为一份素材")
-                }
-                .buttonStyle(.borderless)
-                .uiFont(.callout)
-                .foregroundStyle(.secondary)
-                .selectionDisabled()
             } header: {
                 Text("素材库").uiFont(.subheadline, weight: .semibold)
             }
