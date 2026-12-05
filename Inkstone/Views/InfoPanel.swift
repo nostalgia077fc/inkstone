@@ -281,24 +281,30 @@ private struct AssetsSection: View {
             InfoSection("素材 · \(assets.count)") {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(assets, id: \.versionID) { item in
-                        row(item)
+                        row(item, in: assets)
                     }
                 }
             }
         }
     }
 
-    private func row(_ item: AssetExpansion.Introduced) -> some View {
-        let marker = AssetMarkers.marker(item.versionID)
+    private func row(_ item: AssetExpansion.Introduced, in all: [AssetExpansion.Introduced]) -> some View {
+        // A version nested in a conversation snapshot came in with the outermost snapshot's message.
+        var top = item
+        while let parentID = top.parentID, let parent = all.first(where: { $0.versionID == parentID }) { top = parent }
+        let marker = AssetMarkers.marker(top.versionID)
         let node = path.first { $0.text.contains(marker) }
         let quote = node.map { String(engine.displayText($0).replacingOccurrences(of: "\n", with: " ").prefix(24)) } ?? ""
+        let parentTitle = item.parentID.flatMap { id in all.first { $0.versionID == id }?.snapshot.title }
+        let tokens = TokenEstimate.tokens(item.parentID == nil ? item.expanded : item.snapshot.text)
         return VStack(alignment: .leading, spacing: 2) {
-            Text(String(localized: "@\(item.snapshot.title) · 第 \(item.snapshot.version) 版 · 约 \(TokenEstimate.tokens(item.snapshot.text).formatted()) tokens"))
+            Text(String(localized: "@\(item.snapshot.title) · 第 \(item.snapshot.version) 版 · 约 \(tokens.formatted()) tokens"))
                 .uiFont(.callout)
                 .foregroundStyle(Color.accentColor)
-            Text(item.beforeCheckpoint
-                 ? String(localized: "引入于「\(quote)」· 已提到前情提要前面")
-                 : String(localized: "引入于「\(quote)」"))
+            Text(parentTitle.map { String(localized: "在「\($0)」里") }
+                 ?? (item.beforeCheckpoint
+                     ? String(localized: "引入于「\(quote)」· 已提到前情提要前面")
+                     : String(localized: "引入于「\(quote)」")))
                 .uiFont(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

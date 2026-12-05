@@ -28,7 +28,7 @@ struct AssetView: View {
                     if !saved { engine.discardIfNeverSaved(asset) }
                 }
             } else {
-                AssetReader(asset: asset, version: shown, viewingID: $viewingID)
+                AssetReader(asset: asset, version: shown, viewingID: $viewingID, openSource: openSource)
             }
         }
         .navigationTitle(asset.name)
@@ -38,12 +38,14 @@ struct AssetView: View {
                 .inspectorColumnWidth(min: 240, ideal: 320, max: 640)
         }
         .toolbar {
-            ToolbarItem {
-                Button { editing = true } label: {
-                    Label("编辑", systemImage: "pencil")
+            if asset.sourceConversationID == nil {
+                ToolbarItem {
+                    Button { editing = true } label: {
+                        Label("编辑", systemImage: "pencil")
+                    }
+                    .help("编辑这份素材，保存后成为新的一版；已经引用的旧版不受影响")
+                    .disabled(editing)
                 }
-                .help("编辑这份素材，保存后成为新的一版；已经引用的旧版不受影响")
-                .disabled(editing)
             }
             ToolbarItem {
                 Button { showOverview.toggle() } label: {
@@ -53,16 +55,26 @@ struct AssetView: View {
             }
         }
         .onAppear {
-            if engine.assetEditRequest == asset.id {
+            if engine.assetEditRequest == asset.id, asset.sourceConversationID == nil {
                 engine.assetEditRequest = nil
                 editing = true
             }
         }
     }
 
+    /// Opens the conversation a snapshot was made from, at the message it was compressed up to.
+    private var openSource: (() -> Void)? {
+        guard let source = engine.sourceConversation(of: asset), source.deletedAt == nil else { return nil }
+        return {
+            let node = shown?.sourceNodeID.flatMap { id in (source.nodes ?? []).first { $0.id == id } }
+                ?? engine.visiblePath(of: source).last
+            if let node { openReference(source, node) }
+        }
+    }
+
     private var subtitle: String {
         let count = asset.versions?.count ?? 0
-        let characters = asset.currentVersion?.text.count ?? 0
+        let characters = engine.displayText(asset.currentVersion?.text ?? "").count
         return String(localized: "素材 · \(count) 版 · \(characters.formatted()) 字")
     }
 }
@@ -73,6 +85,8 @@ private struct AssetReader: View {
     let asset: Asset
     let version: AssetVersion?
     @Binding var viewingID: UUID?
+    var openSource: (() -> Void)?
+    @Environment(ChatEngine.self) private var engine
     @AppStorage(TextSettings.serifRepliesKey) private var serifReplies = true
     @AppStorage(TextSettings.replySizeKey) private var replyFontSize = TextSizes.defaultReply
 
@@ -81,11 +95,14 @@ private struct AssetReader: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let version {
                     header(version)
+                    if asset.sourceConversationID != nil {
+                        snapshotNote
+                    }
                     if version.text.isEmpty {
                         Text("这一版是空的。点工具栏的「编辑」写点内容。")
                             .foregroundStyle(.secondary)
                     } else {
-                        ReplyMarkdownView(text: version.text,
+                        ReplyMarkdownView(text: engine.displayText(version.text),
                                           typography: ReplyTypography(size: CGFloat(replyFontSize), bookFonts: serifReplies),
                                           lineSpacing: replyFontSize * 0.45)
                     }
@@ -96,6 +113,24 @@ private struct AssetReader: View {
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    /// Snapshots are made by the app: they say where they came from instead of offering 编辑.
+    private var snapshotNote: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "bubble.left.and.text.bubble.right")
+            Text("这是一个对话压缩后的快照，只读。对话写了新内容后，在别的对话里再 @ 它，会存成新的一版。")
+            Spacer()
+            if let openSource {
+                Button("打开对话", action: openSource)
+                    .controlSize(.small)
+            }
+        }
+        .uiFont(.callout)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
     }
 
     private func header(_ version: AssetVersion) -> some View {
@@ -199,7 +234,7 @@ private struct AssetPanel: View {
                         Text(String(localized: "第 \(version.number) 版 · \(version.title)"))
                             .uiFont(.body, weight: isShown ? .semibold : .regular)
                             .lineLimit(1)
-                        Text(String(localized: "\(version.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(version.text.count.formatted()) 字"))
+                        Text(String(localized: "\(version.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(engine.displayText(version.text).count.formatted()) 字"))
                             .uiFont(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -147,6 +147,8 @@ extension ChatEngine {
     @discardableResult
     func saveAssetVersion(_ asset: Asset, title: String, text: String) -> Bool {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Conversation snapshots are read-only: a new @ of the conversation updates them.
+        guard asset.sourceConversationID == nil else { return false }
         guard !title.isEmpty, !assetTitleTaken(title, except: asset) else { return false }
         let current = asset.currentVersion
         guard current?.title != title || current?.text != text else { return false }

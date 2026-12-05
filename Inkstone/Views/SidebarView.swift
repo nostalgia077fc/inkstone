@@ -59,7 +59,7 @@ struct SidebarView: View {
                         .selectionDisabled()
                 }
                 ForEach(assets) { asset in
-                    Label(asset.name, systemImage: "doc.text")
+                    Label(asset.name, systemImage: asset.sourceConversationID == nil ? "doc.text" : "bubble.left.and.text.bubble.right")
                         .uiFont(.body)
                         .lineLimit(1)
                         .tag(asset.id)

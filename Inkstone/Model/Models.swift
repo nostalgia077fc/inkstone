@@ -167,6 +167,9 @@ final class Asset {
 
     @Relationship(deleteRule: .cascade, inverse: \AssetVersion.asset)
     var versions: [AssetVersion]? = []
+    /// For a conversation snapshot (「前情：…」, V9): the conversation it was made from. Such an asset
+    /// is read-only; a new @ of the conversation adds its versions.
+    var sourceConversationID: UUID?
 
     init(name: String) {
         self.name = name
@@ -192,6 +195,8 @@ final class AssetVersion {
     var text: String = ""
     var createdAt: Date = Date()
     var asset: Asset?
+    /// For a conversation snapshot (V9): the message the snapshot was compressed up to.
+    var sourceNodeID: UUID?
 
     init(number: Int, title: String, text: String, asset: Asset) {
         self.number = number
@@ -416,18 +421,18 @@ struct UnavailableProvider: LLMProvider {
 /// 2. bump `SchemaLatest` to a new version listing the top-level classes,
 /// 3. add a migration stage to `InkstoneMigrationPlan`.
 /// The store is backed up automatically before a new version first opens it (see `StoreBackup`).
-enum SchemaV8: VersionedSchema {
-    static let versionIdentifier = Schema.Version(8, 0, 0)
+enum SchemaV9: VersionedSchema {
+    static let versionIdentifier = Schema.Version(9, 0, 0)
     static var models: [any PersistentModel.Type] {
         [Project.self, Chapter.self, Asset.self, Conversation.self, MessageNode.self, ProviderConfig.self,
          ManuscriptBlock.self, BlockVersion.self, ManuscriptEvent.self, AssetVersion.self]
     }
 }
 
-typealias SchemaLatest = SchemaV8
+typealias SchemaLatest = SchemaV9
 
 enum InkstoneMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self, SchemaV9.self] }
     static var stages: [MigrationStage] {
         [
             // V2: per-reply generation stats (effort, duration, first-token time).
@@ -444,6 +449,8 @@ enum InkstoneMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: SchemaV6.self, toVersion: SchemaV7.self),
             // V8: asset versions and asset trash (text before V8 moves into a first version on launch).
             .lightweight(fromVersion: SchemaV7.self, toVersion: SchemaV8.self),
+            // V9: conversation snapshots (an asset's source conversation, a version's source message).
+            .lightweight(fromVersion: SchemaV8.self, toVersion: SchemaV9.self),
         ]
     }
 }

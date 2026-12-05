@@ -83,6 +83,48 @@ import Testing
         #expect(result.introduced.isEmpty)
     }
 
+    @Test func snapshotsExpandTheirAssetsInsideOnce() {
+        let snapshot = UUID()
+        let outer = UUID()
+        var all = snapshots
+        all[snapshot] = AssetSnapshot(title: "前情：第一章", version: 1,
+                                      text: Prompts.conversationSnapshot(references: [chen1, port], summary: "陈默到了雾港。"))
+        all[outer] = AssetSnapshot(title: "前情：第二章", version: 2,
+                                   text: Prompts.conversationSnapshot(references: [snapshot, sister], summary: "妹妹来信。"))
+        let after = [
+            ChatMessage(role: .user, text: AssetMarkers.marker(port) + "的夜"),
+            ChatMessage(role: .user, text: "接着" + AssetMarkers.marker(outer)),
+            ChatMessage(role: .user, text: AssetMarkers.marker(chen1) + "回来了"),
+        ]
+        let result = AssetExpansion.expand(before: [], after: after) { all[$0] }
+        let text = result.messages[1].text
+        #expect(text.hasPrefix("接着@前情：第二章\n\n【素材：前情：第二章 · 第 2 版】\n【素材：前情：第一章 · 第 1 版】\n【素材：陈默 · 第 1 版】"))
+        // 雾港 was expanded in the first message: only noted inside the nested snapshot.
+        #expect(text.contains("（素材「雾港」第 3 版，见前文）\n\n前情提要：\n陈默到了雾港。\n【素材结束】"))
+        #expect(text.contains("【素材：陈默的妹妹 · 第 1 版】"))
+        #expect(text.hasSuffix("前情提要：\n妹妹来信。\n【素材结束】"))
+        #expect(!text.contains(AssetMarkers.open))
+        // 陈默 entered inside the snapshot: later references point back to it.
+        #expect(result.messages[2].text == "@陈默回来了\n\n（素材「陈默」第 1 版，见前文）")
+        #expect(result.introduced.map(\.versionID) == [port, outer, snapshot, chen1, sister])
+        #expect(result.introduced.map(\.parentID) == [nil, nil, outer, snapshot, outer])
+        #expect(result.introduced[1].expanded.hasSuffix("妹妹来信。\n【素材结束】"))
+        #expect(result.introduced[2].expanded.isEmpty)
+    }
+
+    @Test func aSnapshotBeforeTheCheckpointMovesAheadWhole() {
+        let snapshot = UUID()
+        var all = snapshots
+        all[snapshot] = AssetSnapshot(title: "前情：第一章", version: 1,
+                                      text: Prompts.conversationSnapshot(references: [chen1], summary: "陈默到了。"))
+        let before = [ChatMessage(role: .user, text: "接着" + AssetMarkers.marker(snapshot))]
+        let after = [ChatMessage(role: .user, text: AssetMarkers.marker(chen1) + "说话")]
+        let result = AssetExpansion.expand(before: before, after: after) { all[$0] }
+        let preamble = try! #require(result.preamble)
+        #expect(preamble.contains("【素材：前情：第一章 · 第 1 版】\n【素材：陈默 · 第 1 版】\n码头搬运工，不爱说话。\n【素材结束】\n\n前情提要：\n陈默到了。"))
+        #expect(result.messages[0].text.hasSuffix("（素材「陈默」第 1 版，见前文）"))
+    }
+
     @Test func compressionMentionsAssetsOnlyWhenPresent() {
         #expect(!Prompts.compression(keepFrom: nil).contains("【素材："))
         #expect(Prompts.compression(keepFrom: nil, hasAssets: true).contains("【素材："))
