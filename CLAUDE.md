@@ -14,7 +14,7 @@ Inkstone 是一个 macOS 写作客户端，让作者和大模型一起写小说�
 
 ## Git 与 GitHub
 
-- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）、`v0.3.0`（界面双语、素材库）。
+- 仓库是公开的：https://github.com/nostalgia077fc/inkstone ，默认分支 `main`，版本标签 `v0.1.0`、`v0.2.0`（主稿和使用指南）、`v0.2.1`（「主稿」改名、指南补全、雾港扩写）、`v0.3.0`（界面双语、素材库）、`v0.4.0`（@ 对话、导出与导入）。
 - **只提交，不推送。** 作者没有明确要求时，不要 `git push`，也不要推标签、发 Release。
 - 提交信息用英文，最后一行写 `Co-Authored-By: Claude <noreply@anthropic.com>`（模型名按当时实际的写）。
 - 大功能在 `feature/...` 分支上做，`main` 要始终能编译。
@@ -58,8 +58,8 @@ cd Packages/InkstoneKit && swift test
 ## 代码结构要点
 
 - `Inkstone/Model/Models.swift`：当前的数据结构是 SchemaV9（对话快照的来源：`Asset.sourceConversationID`、`AssetVersion.sourceNodeID`），迁移计划是 `InkstoneMigrationPlan`。
-  - 改模型就新增一个 SchemaV9，加进迁移计划，旧版本冻结在 `SchemaVn.swift` 里。
-  - V7 已随 v0.2.0 发布，冻结在 `SchemaV7.swift`。V8 已随 v0.3.0 发布，冻结在 `SchemaV8.swift`。V9 还没发布：发布之前要改 V9 可以直接改，发布后就冻结。
+  - 改模型就新增一个 SchemaV10，加进迁移计划，旧版本冻结在 `SchemaVn.swift` 里。
+  - V7 已随 v0.2.0 发布，冻结在 `SchemaV7.swift`。V8 已随 v0.3.0 发布，冻结在 `SchemaV8.swift`。V9 已随 v0.4.0 发布：下次改模型时先把它冻结到 `SchemaV9.swift`，再新增 SchemaV10。
   - 不要随手改模型属性的默认值，那会改变数据结构。
   - 每次升级前 app 会自动备份数据库（StoreBackup）。
 - `Inkstone/Chat/ChatEngine.swift`：发送、分支、重新生成、压缩、删除消息都在这里。路径工具用 `path(to:in:)` 和 `isHead(_:)`。
@@ -84,8 +84,8 @@ cd Packages/InkstoneKit && swift test
   - 引擎在 `Inkstone/Chat/AssetLibrary.swift`（`ChatEngine` 的扩展）；标记的解析和上下文展开在 InkstoneKit 的 `AssetMarkers`、`AssetExpansion`。
   - 消息正文里的引用存成 `⟦@版本 ID⟧`，界面上显示成 `@名称`。凡是把消息正文给人看或给辅助模型的地方，都要用 `engine.displayText(_:)`，不要直接用 `node.text`。
   - 素材库全局一份，`Asset.projects`、`kindRaw`、`body` 不再使用（`body` 在启动时搬进第一版）。
-  - @ 对话（已合并进 `main`，还没发布）：引擎在 `Inkstone/Chat/ConversationReferences.swift`。发送时给被 @ 的对话做快照（素材「前情：…」，只读），源对话没有新内容就沿用上一版；快照正文里的引用由 `AssetExpansion` 嵌套展开。注意 `ChatEngine.snapshot(of:)` 是树的快照，对话快照叫 `conversationSnapshot(of:)`。
-- **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，第一版已合并进 `main`（还没发布）。
+  - @ 对话（v0.4.0）：引擎在 `Inkstone/Chat/ConversationReferences.swift`。发送时给被 @ 的对话做快照（素材「前情：…」，只读），源对话没有新内容就沿用上一版；快照正文里的引用由 `AssetExpansion` 嵌套展开。注意 `ChatEngine.snapshot(of:)` 是树的快照，对话快照叫 `conversationSnapshot(of:)`。
+- **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，第一版已随 v0.4.0 发布。
   - 导出在 `Inkstone/Chat/ProjectExport.swift`，导入在 `ProjectImport.swift`，project.json 的结构是 `Inkstone/Model/ProjectArchive.swift`；主稿渲染是 InkstoneKit 的 `ManuscriptText`。
   - **改了数据模型（加字段）要同步改 `ProjectArchive`**，否则导出会丢这个字段。格式不兼容地变了，就把 `ProjectArchive.currentVersion` 加一。
 - `Chapter` 已不再使用，保留只是为了旧数据库能打开。
