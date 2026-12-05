@@ -85,7 +85,7 @@ cd Packages/InkstoneKit && swift test
   - 消息正文里的引用存成 `⟦@版本 ID⟧`，界面上显示成 `@名称`。凡是把消息正文给人看或给辅助模型的地方，都要用 `engine.displayText(_:)`，不要直接用 `node.text`。
   - 素材库全局一份，`Asset.projects`、`kindRaw`、`body` 不再使用（`body` 在启动时搬进第一版）。
   - @ 对话（已合并进 `main`，还没发布）：引擎在 `Inkstone/Chat/ConversationReferences.swift`。发送时给被 @ 的对话做快照（素材「前情：…」，只读），源对话没有新内容就沿用上一版；快照正文里的引用由 `AssetExpansion` 嵌套展开。注意 `ChatEngine.snapshot(of:)` 是树的快照，对话快照叫 `conversationSnapshot(of:)`。
-- **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，第一版在 `feature/export-import` 分支上。
+- **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，第一版已合并进 `main`（还没发布）。
   - 导出在 `Inkstone/Chat/ProjectExport.swift`，导入在 `ProjectImport.swift`，project.json 的结构是 `Inkstone/Model/ProjectArchive.swift`；主稿渲染是 InkstoneKit 的 `ManuscriptText`。
   - **改了数据模型（加字段）要同步改 `ProjectArchive`**，否则导出会丢这个字段。格式不兼容地变了，就把 `ProjectArchive.currentVersion` 加一。
 - `Chapter` 已不再使用，保留只是为了旧数据库能打开。
