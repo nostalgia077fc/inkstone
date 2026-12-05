@@ -85,4 +85,5 @@ cd Packages/InkstoneKit && swift test
   - 消息正文里的引用存成 `⟦@版本 ID⟧`，界面上显示成 `@名称`。凡是把消息正文给人看或给辅助模型的地方，都要用 `engine.displayText(_:)`，不要直接用 `node.text`。
   - 素材库全局一份，`Asset.projects`、`kindRaw`、`body` 不再使用（`body` 在启动时搬进第一版）。
   - 下一轮：@ 对话（引用对话压缩后的样子，自动存进素材库，可以嵌套）。
+- **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，还没开始实现。
 - `Chapter` 已不再使用，保留只是为了旧数据库能打开。
