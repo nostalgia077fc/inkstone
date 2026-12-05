@@ -423,6 +423,32 @@
         }
       }
     },
+    "@%@ · 发送时压缩" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%@ · compressed when sent"
+          }
+        }
+      }
+    },
+    "@%@ · 沿用「%@」第 %lld 版" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "@%@ · reuses “%@” version %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "@%1$@ · 沿用「%2$@」第 %3$lld 版"
+          }
+        }
+      }
+    },
     "@%@ · 第 %lld 版 · 约 %@ tokens" : {
       "localizations" : {
         "en" : {
@@ -1501,6 +1527,16 @@
         }
       }
     },
+    "前情：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story so far: %@"
+          }
+        }
+      }
+    },
     "加入主稿" : {
       "localizations" : {
         "en" : {
@@ -1871,6 +1907,16 @@
         }
       }
     },
+    "在「%@」里" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inside “%@”"
+          }
+        }
+      }
+    },
     "在下面写一段" : {
       "localizations" : {
         "en" : {
@@ -2204,6 +2250,36 @@
         }
       }
     },
+    "对话「%@」正在压缩，等它完成再发送。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is being compressed. Send once it's done."
+          }
+        }
+      }
+    },
+    "对话「%@」还是空的，没有可以引用的内容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is empty, so there's nothing to reference."
+          }
+        }
+      }
+    },
+    "对话「%@」还没有配置服务商，没法压缩它。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has no provider set up, so it can't be compressed."
+          }
+        }
+      }
+    },
     "对话已不存在" : {
       "localizations" : {
         "en" : {
@@ -2417,7 +2493,18 @@
         }
       }
     },
+    "引用一份素材，或这个项目里的另一个对话（也可以直接输入 @）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference an asset or another conversation in this project (or just type @)"
+          }
+        }
+      }
+    },
     "引用素材" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2428,11 +2515,42 @@
       }
     },
     "引用素材库里的一份素材（也可以直接输入 @）" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reference an asset from the library (or just type @)"
+          }
+        }
+      }
+    },
+    "引用素材或对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference an Asset or Conversation"
+          }
+        }
+      }
+    },
+    "引用这个对话压缩后的样子，发送时压缩" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference this conversation as compressed; it's compressed when you send"
+          }
+        }
+      }
+    },
+    "引用这个对话压缩后的样子，发送时压缩（Tab）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference this conversation as compressed; it's compressed when you send (Tab)"
           }
         }
       }
@@ -2690,6 +2808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Manuscript"
+          }
+        }
+      }
+    },
+    "打开对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Conversation"
           }
         }
       }
@@ -3337,6 +3465,16 @@
         }
       }
     },
+    "正在压缩「%@」，压完就发送…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressing “%@”; the message is sent when it's done…"
+          }
+        }
+      }
+    },
     "正在想下一步…" : {
       "localizations" : {
         "en" : {
@@ -3423,6 +3561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No system prompt was used."
+          }
+        }
+      }
+    },
+    "没有其他对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other conversations"
           }
         }
       }
@@ -4623,6 +4771,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This version is empty. Click Edit in the toolbar to write something."
+          }
+        }
+      }
+    },
+    "这个项目里的对话" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversations in This Project"
+          }
+        }
+      }
+    },
+    "这是一个对话压缩后的快照，只读。对话写了新内容后，在别的对话里再 @ 它，会存成新的一版。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A read-only snapshot of a conversation, as compressed. Once the conversation has something new, @ it again from another conversation to save a new version."
           }
         }
       }

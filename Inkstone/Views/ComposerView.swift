@@ -9,6 +9,9 @@ struct ComposerView: View {
     @Environment(\.uiScale) private var uiScale
     @State private var draft = ""
     @State private var selection: TextSelection?
+    /// Sending is waiting for snapshots of the conversations the draft mentions.
+    @State private var preparing: [String]?
+    @State private var prepareError: String?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -131,48 +134,73 @@ struct ComposerView: View {
         AssetMarkers.partialName(in: draft, cursor: cursor)
     }
 
-    /// Assets the `@…` being typed could mean, unless it already names one exactly.
-    private var completions: [Asset] {
+    /// Assets and conversations the `@…` being typed could mean, unless it already names one exactly.
+    private var completions: [ChatEngine.Mention] {
         guard let partial else { return [] }
-        let matches = engine.assetCompletions(for: partial.typed)
+        let matches = engine.mentionCompletions(for: partial.typed, in: conversation)
         if matches.count == 1, matches[0].name == partial.typed { return [] }
         return Array(matches.prefix(8))
     }
 
-    /// While typing `@…`: the matching assets. Otherwise: what the message will reference.
+    /// While typing `@…`: the matching assets and conversations. Otherwise: what the message will reference.
     @ViewBuilder
     private var assetBar: some View {
         let options = completions
-        let referenced = options.isEmpty && draft.contains("@")
-            ? Array(Set(AssetMarkers.references(in: engine.resolveReferences(draft)))) : []
-        if !options.isEmpty || !referenced.isEmpty {
+        let referenced = options.isEmpty ? engine.pendingReferences(in: draft, from: conversation) : []
+        if let preparing {
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("正在压缩「\(preparing.joined(separator: "」「"))」，压完就发送…")
+            }
+            .uiFont(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+        } else if let prepareError {
+            HStack(spacing: 6) {
+                Image(systemName: "xmark.octagon.fill").foregroundStyle(.red)
+                Text(verbatim: prepareError).textSelection(.enabled).lineLimit(3)
+                Spacer()
+                Button { self.prepareError = nil } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.borderless)
+            }
+            .uiFont(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+        } else if !options.isEmpty || !referenced.isEmpty {
             HStack(spacing: 6) {
                 Image(systemName: "doc.text")
                     .foregroundStyle(.tertiary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         if !options.isEmpty {
-                            ForEach(options) { asset in
-                                Button { complete(with: asset) } label: {
-                                    Text(verbatim: "@" + asset.name)
-                                        .lineLimit(1)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 4)
-                                        .background(.quaternary.opacity(0.6), in: .capsule)
-                                        .contentShape(.capsule)
+                            ForEach(options) { option in
+                                Button { complete(with: option) } label: {
+                                    HStack(spacing: 4) {
+                                        if case .conversation = option {
+                                            Image(systemName: "bubble.left.and.text.bubble.right")
+                                        }
+                                        Text(verbatim: "@" + option.name)
+                                    }
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background(.quaternary.opacity(0.6), in: .capsule)
+                                    .contentShape(.capsule)
                                 }
                                 .buttonStyle(.plain)
-                                .help(options.first?.id == asset.id ? "引用这份素材（Tab）" : "引用这份素材")
+                                .help(help(for: option, first: options.first?.id == option.id))
                             }
                         } else {
                             Text("将引用")
-                            ForEach(referenced.compactMap { id in engine.assetSnapshot(id).map { (id, $0) } }, id: \.0) { _, snapshot in
-                                Text(String(localized: "@\(snapshot.title) · 第 \(snapshot.version) 版 · 约 \(TokenEstimate.tokens(snapshot.text).formatted()) tokens"))
-                                    .lineLimit(1)
-                                    .foregroundStyle(Color.accentColor)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 4)
-                                    .background(Color.accentColor.opacity(0.1), in: .capsule)
+                            ForEach(referenced) { reference in
+                                if let label = label(for: reference) {
+                                    Text(verbatim: label)
+                                        .lineLimit(1)
+                                        .foregroundStyle(Color.accentColor)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(Color.accentColor.opacity(0.1), in: .capsule)
+                                }
                             }
                         }
                     }
@@ -184,15 +212,46 @@ struct ComposerView: View {
         }
     }
 
-    /// Inserts an asset reference at the cursor.
+    private func help(for option: ChatEngine.Mention, first: Bool) -> String {
+        switch option {
+        case .asset: first ? String(localized: "引用这份素材（Tab）") : String(localized: "引用这份素材")
+        case .conversation: first ? String(localized: "引用这个对话压缩后的样子，发送时压缩（Tab）")
+                                  : String(localized: "引用这个对话压缩后的样子，发送时压缩")
+        }
+    }
+
+    private func label(for reference: ChatEngine.PendingReference) -> String? {
+        switch reference {
+        case let .version(id):
+            guard let snapshot = engine.assetSnapshot(id) else { return nil }
+            return String(localized: "@\(snapshot.title) · 第 \(snapshot.version) 版 · 约 \(TokenEstimate.tokens(snapshot.text).formatted()) tokens")
+        case let .conversation(source, current?):
+            return String(localized: "@\(source.displayTitle) · 沿用「\(current.title)」第 \(current.number) 版")
+        case let .conversation(source, nil):
+            return String(localized: "@\(source.displayTitle) · 发送时压缩")
+        }
+    }
+
+    /// Inserts a reference to an asset or another conversation of the project at the cursor.
     private var assetMenu: some View {
         Menu {
             let assets = engine.referenceableAssets()
-            if assets.isEmpty {
-                Text("素材库还是空的")
+            let conversations = engine.referenceableConversations(from: conversation)
+            Section("素材") {
+                if assets.isEmpty {
+                    Text("素材库还是空的")
+                }
+                ForEach(assets) { asset in
+                    Button(asset.name) { insert("@" + asset.name) }
+                }
             }
-            ForEach(assets) { asset in
-                Button(asset.name) { insert("@" + asset.name) }
+            Section("这个项目里的对话") {
+                if conversations.isEmpty {
+                    Text("没有其他对话")
+                }
+                ForEach(conversations) { other in
+                    Button(other.displayTitle) { insert("@" + other.displayTitle) }
+                }
             }
         } label: {
             Image(systemName: "at")
@@ -200,16 +259,16 @@ struct ComposerView: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("引用素材库里的一份素材（也可以直接输入 @）")
-        .accessibilityLabel("引用素材")
+        .help("引用一份素材，或这个项目里的另一个对话（也可以直接输入 @）")
+        .accessibilityLabel("引用素材或对话")
     }
 
     /// Replaces the `@…` being typed with the full reference.
-    private func complete(with asset: Asset) {
-        guard let partial else { return insert("@" + asset.name) }
+    private func complete(with option: ChatEngine.Mention) {
+        guard let partial else { return insert("@" + option.name) }
         let start = draft.index(draft.startIndex, offsetBy: partial.start)
         let end = draft.index(draft.startIndex, offsetBy: cursor)
-        replace(start..<end, with: "@" + asset.name)
+        replace(start..<end, with: "@" + option.name)
     }
 
     private func insert(_ text: String) {
@@ -243,7 +302,7 @@ struct ComposerView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.circle)
             .keyboardShortcut(.return, modifiers: .command)
-            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || preparing != nil)
             .help("发送（⌘↩）")
         }
     }
@@ -285,9 +344,26 @@ struct ComposerView: View {
 
     private func send() {
         let text = draft
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        draft = ""
-        engine.send(text, in: conversation)
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, preparing == nil else { return }
+        prepareError = nil
+        let sources = engine.mentionedConversations(in: text, from: conversation)
+        guard !sources.isEmpty else {
+            draft = ""
+            engine.send(text, in: conversation)
+            return
+        }
+        // Conversations are compressed when the message is sent; the draft stays until that worked.
+        let pending = sources.filter { engine.currentSnapshot(of: $0) == nil }.map(\.displayTitle)
+        preparing = pending.isEmpty ? nil : pending
+        Task {
+            defer { preparing = nil }
+            do {
+                try await engine.sendWithConversationReferences(text, in: conversation)
+                if draft == text { draft = "" }
+            } catch {
+                prepareError = KitStrings.describe(error)
+            }
+        }
     }
 }
 

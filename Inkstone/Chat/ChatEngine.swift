@@ -236,7 +236,7 @@ final class ChatEngine {
         let tree = tree(of: conversation)
         let parent = headID(of: conversation, in: tree)
         if conversation.title == Conversation.untitled, (conversation.nodes ?? []).isEmpty {
-            conversation.title = Prompts.localTitle(from: trimmed)
+            conversation.title = Prompts.localTitle(from: displayText(trimmed))
         }
         // `@名称` becomes a reference pinned to the asset's current version.
         let user = MessageNode(role: .user, text: resolveReferences(trimmed), parentID: parent, conversation: conversation)
@@ -492,7 +492,7 @@ final class ChatEngine {
     }
 
     /// Text and usage of a non-streamed (background) request.
-    private func collect(_ stream: AsyncThrowingStream<StreamEvent, Error>) async throws -> (text: String, usage: TokenUsage) {
+    func collect(_ stream: AsyncThrowingStream<StreamEvent, Error>) async throws -> (text: String, usage: TokenUsage) {
         var text = ""
         var usage = TokenUsage()
         for try await event in stream {
@@ -646,7 +646,7 @@ final class ChatEngine {
     }
 
     /// Conversations with a compression request in flight, and the last failure per conversation.
-    private(set) var compressing: Set<UUID> = []
+    var compressing: Set<UUID> = []
     private(set) var compressionErrors: [UUID: String] = [:]
 
     /// The token limit compression aims to stay under: the budget, or the model's window if smaller.
@@ -672,14 +672,7 @@ final class ChatEngine {
         if let current = path.lastIndex(where: \.isCheckpoint), current > index { return }
 
         let model = conversation.resolvedModel(config)
-        let context = requestContext(path, includeLast: true)
-        let delivered = WritingPrompt.apply(assembledPrompt(for: conversation, kind: config.kind, model: model),
-                                            to: context.messages)
-        let keepFrom = index + 1 < path.count ? displayText(path[index + 1]) : nil
-        let request = ChatRequest(
-            model: model, system: delivered.system,
-            messages: delivered.messages + [ChatMessage(role: .user, text: Prompts.compression(keepFrom: keepFrom, hasAssets: !context.assets.isEmpty))],
-            maxTokens: 8_000, effort: config.kind.supportsEffort ? .low : nil)
+        let request = compressionRequest(conversation, path: path, through: index, config: config)
         let llm = makeProvider(config)
         compressing.insert(conversation.id)
         compressionErrors[conversation.id] = nil
@@ -701,6 +694,21 @@ final class ChatEngine {
             }
             try? self.context.save()
         }
+    }
+
+    /// The request that summarises `path[...index]`: the conversation as it is sent (so the prefix comes
+    /// from the prompt cache), then the compression instruction, for the conversation's own model.
+    func compressionRequest(_ conversation: Conversation, path: [MessageNode], through index: Int,
+                            config: ProviderConfig) -> ChatRequest {
+        let model = conversation.resolvedModel(config)
+        let context = requestContext(path, includeLast: true)
+        let delivered = WritingPrompt.apply(assembledPrompt(for: conversation, kind: config.kind, model: model),
+                                            to: context.messages)
+        let keepFrom = index + 1 < path.count ? displayText(path[index + 1]) : nil
+        return ChatRequest(
+            model: model, system: delivered.system,
+            messages: delivered.messages + [ChatMessage(role: .user, text: Prompts.compression(keepFrom: keepFrom, hasAssets: !context.assets.isEmpty))],
+            maxTokens: 8_000, effort: config.kind.supportsEffort ? .low : nil)
     }
 
     /// Removes a checkpoint: later requests send the original messages again.
@@ -764,7 +772,8 @@ final class ChatEngine {
         let checkpointIndex = context.checkpoint.flatMap { cp in path.firstIndex { $0.id == cp.id } } ?? -1
         usage.raw = path[(checkpointIndex + 1)...].reduce(0) { $0 + estimatedTokens($1) }
         // Assets expanded in the messages after the checkpoint (`estimatedTokens` only counts what was typed).
-        usage.raw += context.assets.filter { !$0.beforeCheckpoint }.reduce(0) { $0 + TokenEstimate.tokens($1.snapshot.text) }
+        usage.raw += context.assets.filter { !$0.beforeCheckpoint && $0.parentID == nil }
+            .reduce(0) { $0 + TokenEstimate.tokens($1.expanded) }
         usage.rawCount = context.rawCount
         if let head = path.last, head.role == .assistant, head.contextRawCount >= 0,
            head.contextCheckpointID == context.checkpoint?.id {

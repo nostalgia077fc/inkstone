@@ -71,6 +71,26 @@
 - 界面上：对话里的 `@名称` 用强调色显示；输入框里仍是普通文字，上方会提示匹配的素材，写好后显示「将引用」哪些素材、第几版。没有做成输入框里的小标签，因为那要把输入框换成自己写的编辑器，第一版先不做。
 - 代码：解析和展开在 InkstoneKit 的 `AssetMarkers`、`AssetExpansion`；引擎在 `Inkstone/Chat/AssetLibrary.swift`；界面是 `AssetView.swift`、侧栏、输入框和概览。
 
+### 实现（@ 对话，2026-12-05）
+
+2026-12-05 和作者定下的细节：
+
+- **发送时才压缩。** 输入框里写 `@对话标题`；点发送时，先给被 @ 的对话做快照，成功后才发出消息。压缩失败就不发送，草稿留着。
+- **只能 @ 同一个项目里的对话**（当前对话除外，空对话不列）。别的项目的对话，只要做过快照，快照在全局素材库里照样能 @。
+- **用源对话自己的模型压缩**，花费记在源对话的压缩花费里。
+- **快照只读**，不能手动编辑；要更新就再 @ 一次那个对话。
+
+实现：
+
+- 数据：SchemaV9。`Asset.sourceConversationID` 记快照来自哪个对话；`AssetVersion.sourceNodeID` 记这一版压缩到哪一条消息。V8 冻结在 `SchemaV8.swift`。
+- 快照取源对话的**当前分支**，压缩到最新一条。源对话本身不变（不在它里面加压缩点）。如果最新一条本来就是压缩点，直接用它的前情提要，不再请求模型。
+- 再 @ 同一个对话时，最新一条还是上次快照的那一条，就沿用上一版，不压缩；否则存成新的一版。快照的标题是「前情：对话标题」，对话改名后，新的一版跟着改名。
+- 快照正文：先是源对话当前分支上引用过的素材（只存引用标记，不复制原文），空一行，再是「前情提要：」和提要。
+- 展开：素材正文里的引用标记在素材里原位展开，同一版在一条路径上仍然只展开一次（嵌套在快照里的也算）。压缩时，快照连同它里面展开的素材作为一整块提到前情提要前面。
+- `@名称` 和对话标题撞名时，按素材算；直接 @「前情：…」就是普通的素材引用，用它现在的那一版。
+- 编辑一条已发送的消息时，只认素材（快照显示为 `@前情：…`），不会触发新的压缩。
+- 代码：`Inkstone/Chat/ConversationReferences.swift`（`ChatEngine` 的扩展）；嵌套展开在 InkstoneKit 的 `AssetExpansion`。
+
 ### 待定
 
 - 素材多了以后，除了在概览里看见，还要不要做：新对话沿用某个对话的素材、素材组、输入框上方提示「要 @ 某某吗」。
@@ -144,6 +164,26 @@ Settled with the author on 2026-12-03: how assets enter the writing flow; the in
 - The author types `@name`; on send it becomes a marker for the newest version at that moment. The longest name wins, so no space is needed after it. When a message is edited, the editor shows `@name`, and saving keeps the version the same asset had before.
 - Interface: `@name` is shown in the accent colour in conversations. In the message field it stays plain text; matching assets are suggested above it, and once written it shows which assets and versions the message "will reference". It is not an inline tag inside the field, which would need a custom editor in place of the current one; that is left out of the first version.
 - Code: parsing and expansion are `AssetMarkers` and `AssetExpansion` in InkstoneKit; the engine is `Inkstone/Chat/AssetLibrary.swift`; the interface is `AssetView.swift`, the sidebar, the message field and the Overview.
+
+### Implementation (@ a conversation, 2026-12-05)
+
+Details settled with the author on 2026-12-05:
+
+- **Compressed when the message is sent.** The author types `@conversation title`; on send, the referenced conversation is snapshotted first, and the message goes out only once that worked. If compression fails, nothing is sent and the draft stays.
+- **Only conversations in the same project** can be @'d (not the current one, and not empty ones). A conversation from another project can still be @'d through its snapshot, once it has one, since the asset library is global.
+- **The source conversation's own model compresses it**, and the cost is added to that conversation's compression spend.
+- **Snapshots are read-only**: they can't be edited by hand; @ the conversation again to update.
+
+Implementation:
+
+- Data: SchemaV9. `Asset.sourceConversationID` records the conversation a snapshot came from; `AssetVersion.sourceNodeID` records the message a version was compressed up to. V8 is frozen in `SchemaV8.swift`.
+- A snapshot takes the source conversation's **current branch**, compressed up to its newest message. The source conversation is not changed (no checkpoint is added to it). If the newest message already is a checkpoint, its story so far is used and no model is asked.
+- When the same conversation is @'d again and its newest message is still the one of the last snapshot, the last version is reused without compressing; otherwise a new version is saved. A snapshot is titled "前情：conversation title" (Story so far: …); if the conversation was renamed, the new version takes the new name.
+- Snapshot text: the assets referenced on the source's current branch (as reference markers, not copies), a blank line, then "前情提要：" and the summary.
+- Expansion: reference markers inside an asset's text are expanded in place, and each version is still expanded only once per path (inside snapshots too). On compression, a snapshot moves ahead of the story so far as one piece, together with the assets expanded inside it.
+- When `@name` matches both an asset and a conversation title, the asset is meant. @'ing "前情：…" directly is an ordinary asset reference to its current version.
+- Editing a sent message only recognises assets (a snapshot shows as `@前情：…`) and never starts a new compression.
+- Code: `Inkstone/Chat/ConversationReferences.swift` (a `ChatEngine` extension); nested expansion is in `AssetExpansion` in InkstoneKit.
 
 ### Open questions
 

@@ -19,6 +19,38 @@ def p(one, other):
 
 
 EN = {
+    "@%@ · 发送时压缩":
+        "@%@ · compressed when sent",
+    "@%@ · 沿用「%@」第 %lld 版":
+        "@%@ · reuses “%@” version %lld",
+    "前情：%@":
+        "Story so far: %@",
+    "在「%@」里":
+        "Inside “%@”",
+    "对话「%@」正在压缩，等它完成再发送。":
+        "“%@” is being compressed. Send once it's done.",
+    "对话「%@」还是空的，没有可以引用的内容。":
+        "“%@” is empty, so there's nothing to reference.",
+    "对话「%@」还没有配置服务商，没法压缩它。":
+        "“%@” has no provider set up, so it can't be compressed.",
+    "引用一份素材，或这个项目里的另一个对话（也可以直接输入 @）":
+        "Reference an asset or another conversation in this project (or just type @)",
+    "引用素材或对话":
+        "Reference an Asset or Conversation",
+    "引用这个对话压缩后的样子，发送时压缩":
+        "Reference this conversation as compressed; it's compressed when you send",
+    "引用这个对话压缩后的样子，发送时压缩（Tab）":
+        "Reference this conversation as compressed; it's compressed when you send (Tab)",
+    "打开对话":
+        "Open Conversation",
+    "正在压缩「%@」，压完就发送…":
+        "Compressing “%@”; the message is sent when it's done…",
+    "没有其他对话":
+        "No other conversations",
+    "这个项目里的对话":
+        "Conversations in This Project",
+    "这是一个对话压缩后的快照，只读。对话写了新内容后，在别的对话里再 @ 它，会存成新的一版。":
+        "A read-only snapshot of a conversation, as compressed. Once the conversation has something new, @ it again from another conversation to save a new version.",
     "Inkstone 这次没能打开保存作品的数据库，所以没有加载任何内容。你的数据没有被删除，也没有被改动：数据库文件还在原处，每次升级数据结构前做的备份也在旁边的 Backups 文件夹里。":
         "Inkstone couldn't open the database that holds your writing this time, so nothing was loaded. Your data hasn't been deleted or changed: the database file is where it was, and the backups made before each schema upgrade are next to it in the Backups folder.",
     "到 GitHub 报告问题":

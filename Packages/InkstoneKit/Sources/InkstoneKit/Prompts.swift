@@ -154,6 +154,13 @@ public enum Prompts {
         "【素材：\(title) · 第 \(version) 版】\n\(text)\n【素材结束】"
     }
 
+    /// The text of a conversation snapshot (「前情：…」): the assets the conversation referenced, as
+    /// references (expanded where the snapshot is), then its story so far.
+    public static func conversationSnapshot(references: [UUID], summary: String) -> String {
+        let assets = references.map(AssetMarkers.marker).joined(separator: "\n")
+        return (assets.isEmpty ? "" : assets + "\n\n") + "前情提要：\n" + summary
+    }
+
     /// A later reference to a version already expanded earlier on the path.
     public static func assetSeeAbove(title: String, version: Int) -> String {
         "（素材「\(title)」第 \(version) 版，见前文）"
