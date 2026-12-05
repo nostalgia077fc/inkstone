@@ -134,7 +134,8 @@ private struct EventRow: View {
         switch event.kind {
         case .collect: return String(localized: "定稿") + preview
         case .write: return String(localized: "撰写") + preview
-        case .edit: return String(localized: "编辑") + preview
+        // Its own key: the bare 编辑 is the asset page's Edit button, which English words differently.
+        case .edit: return String(localized: "主稿历史·编辑", defaultValue: "编辑") + preview
         case .delete: return String(localized: "删除") + preview
         case .mark: return String(localized: "设为标题") + preview
         case .unmark: return String(localized: "取消标题") + preview

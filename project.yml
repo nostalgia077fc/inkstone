@@ -36,13 +36,17 @@ targets:
         INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Inkstone
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
-        MARKETING_VERSION: 0.4.1
+        MARKETING_VERSION: 0.4.2
         CURRENT_PROJECT_VERSION: 1
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Inkstone/Inkstone.entitlements
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+      configs:
+        Release:
+          # The test data is for 开发 ▸ 载入测试数据 (Debug only); releases ship the tutorial alone.
+          EXCLUDED_SOURCE_FILE_NAMES: SampleTestData.json
 
   InkstoneTests:
     type: bundle.unit-test

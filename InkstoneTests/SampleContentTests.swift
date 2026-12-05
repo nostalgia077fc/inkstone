@@ -4,7 +4,7 @@ import SwiftData
 import Testing
 @testable import Inkstone
 
-/// The bundled tutorial and test data (Tools/make_seed.py → SampleContent.json).
+/// The bundled tutorial and test data (Tools/make_seed.py → SampleContent.json, SampleTestData.json).
 @MainActor
 @Suite(.serialized) struct SampleContentTests {
     private func projects(_ h: Harness) throws -> [Project] {

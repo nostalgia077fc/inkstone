@@ -50,6 +50,7 @@
 		A277E22AF750E4965F43BEBB /* BranchListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6AD01D340D779021642BB4 /* BranchListView.swift */; };
 		A2D080FC5C2985374BA506EA /* Spend.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A17E338659D5C113CD9F16 /* Spend.swift */; };
 		A6A0623568E1DC0015FB928F /* Manuscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E0150A626A9413B8284696 /* Manuscript.swift */; };
+		A81E8F5DCB1E6A2DADB29758 /* SampleTestData.json in Resources */ = {isa = PBXBuildFile; fileRef = EB6545AA226223F35259A2D8 /* SampleTestData.json */; };
 		AA6C2AB4F35C2D237CAD19F3 /* CompressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032556AEEC77F25E4E36CC3F /* CompressionTests.swift */; };
 		AB7DEC6E797CE5BF7E579EBF /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70009262A06C11B63B23A30B /* Settings.swift */; };
 		ADE9738107BC2852860D9C8F /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8587019ECEBD1EE4787CA70A /* InspectorView.swift */; };
@@ -153,6 +154,7 @@
 		DEFF87B6678999FEED4F17D6 /* ReplyMarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyMarkdownView.swift; sourceTree = "<group>"; };
 		E1CA27BA5B1E8C3599D590ED /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E92C2EF40139C074E6B3C15F /* TrashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrashView.swift; sourceTree = "<group>"; };
+		EB6545AA226223F35259A2D8 /* SampleTestData.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SampleTestData.json; sourceTree = "<group>"; };
 		ED8EB8D598992D381597435D /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		EDED5C413FC79A100208EF87 /* NodePreviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodePreviewPanel.swift; sourceTree = "<group>"; };
 		EE90F131E92A8CD46B701A3E /* AssetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetView.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 			children = (
 				7339038AE332A6280C43C04F /* SampleContent.json */,
 				58F2A1A15D37A012E7521096 /* SampleContent.swift */,
+				EB6545AA226223F35259A2D8 /* SampleTestData.json */,
 			);
 			path = Tutorial;
 			sourceTree = "<group>";
@@ -433,6 +436,7 @@
 				45BEE95B9D49B86E3F7D0B50 /* AppIcon.icon in Resources */,
 				5DACFA2E670C69BE5B9A13FE /* Localizable.xcstrings in Resources */,
 				EED518AF8B55410AEC083D6E /* SampleContent.json in Resources */,
+				A81E8F5DCB1E6A2DADB29758 /* SampleTestData.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -698,6 +702,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = SampleTestData.json;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Inkstone;
@@ -707,7 +712,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.inkstone.mac;
 				PRODUCT_NAME = Inkstone;
 				SDKROOT = macosx;
@@ -736,7 +741,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.inkstone.mac;
 				PRODUCT_NAME = Inkstone;
 				SDKROOT = macosx;

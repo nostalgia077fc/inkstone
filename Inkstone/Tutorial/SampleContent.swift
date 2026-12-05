@@ -3,7 +3,7 @@ import Foundation
 import InkstoneKit
 import SwiftData
 
-/// The bundled sample content (Tools/make_seed.py writes SampleContent.json).
+/// The bundled sample content (Tools/make_seed.py writes SampleContent.json and SampleTestData.json).
 /// - Every build: 帮助 ▸ 添加使用指南 adds the tutorial projects next to the author's own work, in the edition
 ///   (Chinese or English) that matches the interface language.
 /// - Debug builds: 开发 ▸ 载入测试数据 replaces all writing content with the test data and that edition.
@@ -75,8 +75,21 @@ enum SampleContent {
         }
     }
 
+    /// The tutorial (SampleContent.json); Debug builds add the test data (SampleTestData.json, which
+    /// project.yml leaves out of Release builds).
     static func load() throws -> File {
-        guard let url = Bundle.main.url(forResource: "SampleContent", withExtension: "json") else {
+        var file = try load("SampleContent")
+        #if DEBUG
+        let tests = try load("SampleTestData")
+        let keys = Set(file.assets.map(\.key))
+        file.assets += tests.assets.filter { !keys.contains($0.key) }
+        file.projects += tests.projects
+        #endif
+        return file
+    }
+
+    private static func load(_ name: String) throws -> File {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
         return try JSONDecoder().decode(File.self, from: Data(contentsOf: url))

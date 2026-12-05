@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generates Inkstone/Tutorial/SampleContent.json: the tutorial and the test data.
+"""Generates the bundled sample content:
+- Inkstone/Tutorial/SampleContent.json: the tutorial projects (every build).
+- Inkstone/Tutorial/SampleTestData.json: the test data (Debug builds only; Release excludes the file in project.yml).
 
 - Projects marked "tutorial" (使用指南, 示例：雾港, and the English "User Guide", "Sample: Fog Harbor" from
   seed_en.py) ship to everyone: 帮助 ▸ 添加使用指南 adds the edition matching the interface language next to
@@ -15,7 +17,9 @@ import json
 import pathlib
 import random
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "Inkstone" / "Tutorial" / "SampleContent.json"
+OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "Inkstone" / "Tutorial"
+OUT = OUT_DIR / "SampleContent.json"
+OUT_TEST = OUT_DIR / "SampleTestData.json"
 DS = "deepseek-flash"
 OPUS = "claude-opus-5-5"
 GEM = "gemini-2.5-pro"
@@ -506,7 +510,7 @@ def guide_branches():
         "- **回到这里**：在更早的某条消息上选「回到这里」，从那里接着写，之后的内容保留为分支。"
         "这时输入框上方会提示你：发送的内容会开出一条新分支。\n\n"
         "## 找回分支\n\n"
-        "- 在消息的菜单里「命名分支…」，或者点星标，之后更容易找到。\n"
+        "- 在概览的分支列表里右键「命名分支…」，或者点消息下面的星标，之后更容易找到。\n"
         "- 整棵树、全部分支的列表都在右侧的「概览」里，见" + ref("overview") + "。\n\n"
         "所有分支都会保留，不用担心试坏了。真想删掉某一条，见" + ref("input") + "里的「删除」。")
     u2 = c.u(None, "给第一章写一个开头句，安静一点，不要悬念。")
@@ -530,10 +534,10 @@ def guide_overview():
         "- **缩放**：拖动可以平移，触控板双指捏合可以缩放，上方也有放大、缩小按钮。"
         "取景框按钮会缩放到从开头到当前位置的整条分支。\n"
         "- **折叠**：没有分叉的一长串消息会收成一条虚线，上面的数字是收起了几条。点一下展开，「重新折叠」再收回去。\n"
-        "- **右键**：跳到这里、回到这里、压缩到这里、删除这条消息。\n"
+        "- **右键**：跳到这里、回到这里、星标、生成摘要、压缩到这里、删除这条消息。\n"
         "- **大窗口**：⌥⇧⌘M 在新窗口中打开结构，分支很多的时候更好看。\n\n"
         "## 分支\n\n"
-        "列出每一条分支，可以按名字、星标和摘要查找。\n\n"
+        "列出每一条分支的起点，点一下跳过去。每一行显示分支的名字（没有名字时显示摘要或开头几句），标了星的带一颗星。\n\n- 右键可以「命名分支…」、加星标、生成摘要、压缩到这里。\n"
         "- 设置了辅助模型时，每条分支会自动得到一句话摘要。还没有摘要的，可以右键「生成摘要」，"
         "或者点「全部摘要」一次补齐；右键「用其他模型生成摘要」可以换一个模型来写。辅助模型见" + ref("settings") + "。\n"
         "- 你改写过的消息会标上「作者改写」。\n\n"
@@ -571,7 +575,7 @@ def guide_input():
         "- **编辑**：打开编辑器，保存后成为新分支，原消息不变。编辑器支持 ⌘B 粗体、⌘I 斜体、⌘U 下划线，"
         "⌘↩ 保存，Esc 取消，底部显示字数。\n"
         "- **回到这里**：从这条消息接着写，之后的内容保留为分支。\n"
-        "- **星标**：标记重要的位置，概览的「分支」栏可以按星标查找。\n"
+        "- **星标**：标记重要的位置。标了星的消息在结构图上是黄色圆点，分支列表里也带一颗星。\n"
         "- **删除**：永久删除这一条，之后的内容接到上一条后面，其他分支不受影响。这一步不能撤销，会先问你。\n\n"
         "回复被中途停下时会标上「已停止」。旁边的「发送「接着写」」让模型从断开的地方继续；"
         "也可以自己写一句更具体的要求。")
@@ -624,7 +628,7 @@ def guide_compression():
     a = c.guide(q,
         "那是一个**压缩点**。对话越长，每次请求要发送的内容就越多，又慢又贵。"
         "压缩会把前面的内容换成一段「前情提要」：\n\n"
-        "- 在结构图上右键某条消息，或者在消息的菜单里，选「压缩到这里」。"
+        "- 在结构图上右键某条消息（分支列表里的分支也可以右键），选「压缩到这里」。"
         "模型会把从开头到这条的内容写成提要，之后的请求只发提要，加上它后面的原文。\n"
         "- 原文不会删除，对话里照常显示，只是变淡一些，下面多了一行标记。\n"
         "- 「查看提要」可以看提要的内容。模型记错的地方可以直接改；「取消压缩」恢复发送原文。\n"
@@ -1204,21 +1208,29 @@ def english_edition():
 
 def main():
     en_assets, en_projects = english_edition()
-    data = {"assets": ASSETS + en_assets,
-            "projects": [guide_project(), harbor_project(), *en_projects, *test_projects()]}
-    names = [a["name"] for a in data["assets"]]
+    assets = ASSETS + en_assets
+    names = [a["name"] for a in assets]
     assert len(names) == len(set(names)), "asset names must be unique across editions"
-    used = {key for p in data["projects"] for key in p["assets"]}
-    assert used <= {a["key"] for a in data["assets"]}, used
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tutorial = [guide_project(), harbor_project(), *en_projects]
+    tests = test_projects()
+    assert all(p["tutorial"] for p in tutorial) and not any(p["tutorial"] for p in tests)
 
-    for p in data["projects"]:
+    def subset(projects):
+        used = {key for p in projects for key in p["assets"]}
+        assert used <= {a["key"] for a in assets}, used
+        return {"assets": [a for a in assets if a["key"] in used], "projects": projects}
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for path, data in ((OUT, subset(tutorial)), (OUT_TEST, subset(tests))):
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    for p in tutorial + tests:
         steps = len((p["manuscript"] or {}).get("steps", []))
         print(f"{p['name']}{'（教程）' if p['tutorial'] else ''}  主稿步骤 {steps}")
         for c in p["conversations"]:
             print(f"  {len(c['nodes']):4d}  {c['title']}")
-    print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
+    for path in (OUT, OUT_TEST):
+        print(f"wrote {path} ({path.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

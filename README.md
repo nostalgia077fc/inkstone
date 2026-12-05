@@ -4,7 +4,7 @@ English | [中文](README.zh-CN.md)
 
 A macOS writing client for working on fiction with large language models. Conversations branch instead of being overwritten. Every regeneration, edit and rollback is kept as a branch you can return to.
 
-Status: early (0.4.1), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade. If the store ever fails to open, the app does not crash: it explains what happened and lets you copy the store and its backups out.
+Status: early (0.4.2), personal use. The data format may still change between versions. The app backs up its store automatically before each schema upgrade. If the store ever fails to open, the app does not crash: it explains what happened and lets you copy the store and its backups out.
 
 ## Features
 
@@ -26,6 +26,25 @@ Status: early (0.4.1), personal use. The data format may still change between ve
 - **Cost estimates** from [LiteLLM's public price table](https://github.com/BerriAI/litellm), refreshed weekly, with manual overrides.
 
 Planned work and decisions are listed in [TODO.md](TODO.md), which is in Chinese. Design notes in [docs/](docs/) are in both Chinese and English.
+
+## Download
+
+Preview builds are on the [Releases](https://github.com/nostalgia077fc/inkstone/releases) page. They need macOS 26 or later.
+
+1. Download `Inkstone-<version>.zip`, unzip it and drag Inkstone into your Applications folder.
+2. The first time you open it, macOS blocks it and says it cannot verify the app. Click Done, not Move to Trash.
+3. Open System Settings ▸ Privacy & Security and scroll down to Security. It mentions that Inkstone was just blocked; click Open Anyway next to it and enter your login password.
+4. Open Inkstone again and click Open Anyway in the confirmation that appears. From then on it opens like any other app.
+
+**Why it is blocked.** macOS only opens apps straight away when Apple has notarized them. Notarization needs a Developer ID certificate, which comes with a paid Apple Developer Program membership, and the author doesn't have one. So the released app is signed ad hoc: the contents are intact and unmodified, but macOS cannot tell who the developer is, so you have to approve it yourself the first time. You will need to repeat these steps for each new version you download.
+
+If you are comfortable with Terminal, you can remove the download flag instead and skip steps 2 to 4:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Inkstone.app
+```
+
+**After an update.** An ad hoc signature differs from one version to the next, so the Keychain doesn't recognise the new version as the same app. The first time the new version uses an API key (sending a message, or opening the provider in Settings), macOS may ask whether Inkstone may read its API keys from the Keychain: enter your login password and click Always Allow. Your data is not affected.
 
 ## Requirements
 
@@ -90,3 +109,7 @@ This runs the tests for the platform-independent core: providers, tree layout, M
 | `docs/` | Design notes and test reports, in Chinese and English |
 
 Data lives in the app sandbox. iCloud sync is not enabled yet.
+
+## License
+
+This project does not use an open-source license yet; the author reserves all rights. You are welcome to read the source and to download and use the released app, but you may not copy, modify or redistribute the code without permission.

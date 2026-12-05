@@ -786,6 +786,23 @@
         }
       }
     },
+    "主稿历史·编辑" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "编辑"
+          }
+        }
+      }
+    },
     "主稿只放已经想定的内容。在对话里把一段写到满意，再点回复下面的「添加到主稿末尾」；也可以点工具栏的「写一段」自己写。" : {
       "localizations" : {
         "en" : {
@@ -4594,7 +4611,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edited"
+            "value" : "Edit"
           }
         }
       }
