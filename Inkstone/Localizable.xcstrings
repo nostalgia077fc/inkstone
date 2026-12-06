@@ -1588,6 +1588,16 @@
         }
       }
     },
+    "前情快照：由一个对话压缩而来，只读" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story so far: a read-only snapshot compressed from a conversation"
+          }
+        }
+      }
+    },
     "前情提要" : {
       "localizations" : {
         "en" : {
@@ -2464,6 +2474,7 @@
       }
     },
     "导入 .md、.txt 文件，每个文件成为一份素材" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2474,6 +2485,7 @@
       }
     },
     "导入…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3416,11 +3428,22 @@
       }
     },
     "新建一份素材" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create a new asset"
+          }
+        }
+      }
+    },
+    "新建或导入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New or Import"
           }
         }
       }
@@ -3455,7 +3478,18 @@
         }
       }
     },
+    "新项目、新建素材、导入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New project, new asset, import"
+          }
+        }
+      }
+    },
     "新项目（⇧⌘N）" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5107,11 +5141,22 @@
       }
     },
     "还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No assets yet. Create one, or import .md and .txt files. Type @ in a conversation to reference one."
+          }
+        }
+      }
+    },
+    "还没有素材。点左下角的 ＋ 新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assets yet. Use + at the bottom left to create one or import .md and .txt files. Type @ in a conversation to reference one."
           }
         }
       }

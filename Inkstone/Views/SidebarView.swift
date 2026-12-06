@@ -12,8 +12,8 @@ struct SidebarView: View {
     var newProject: () -> Void
     var newAsset: () -> Void
     var importAssets: () -> Void
-    /// The sidebar's toolbar items move into the window toolbar when it is collapsed; only keep 新对话 then.
-    var sidebarCollapsed = false
+    /// Nil while an export or import sheet is up.
+    var importProject: (() -> Void)?
 
     /// Projects not in the trash.
     private var projects: [Project] { allProjects.filter { $0.deletedAt == nil } }
@@ -22,6 +22,10 @@ struct SidebarView: View {
     @State private var renaming: RenameTarget?
     @State private var renameText = ""
     @State private var showTrash = false
+    @Environment(\.uiScale) private var uiScale
+
+    /// Lines the asset names up with the conversation titles, which sit one disclosure level in.
+    private static let childIndent: CGFloat = 12
 
     private var assets: [Asset] {
         libraryAssets.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -52,42 +56,16 @@ struct SidebarView: View {
             }
 
             Section {
-                // Right under the header, as rows like the assets themselves
-                // (buttons in the header itself are easy to hit by accident).
-                Button(action: newAsset) {
-                    Label("新建素材", systemImage: "plus")
-                        .uiFont(.body)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("新建一份素材")
-                .selectionDisabled()
-                Button(action: importAssets) {
-                    Label("导入…", systemImage: "square.and.arrow.down")
-                        .uiFont(.body)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("导入 .md、.txt 文件，每个文件成为一份素材")
-                .selectionDisabled()
                 if assets.isEmpty {
-                    Text("还没有素材。新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
+                    Text("还没有素材。点左下角的 ＋ 新建一份，或导入 .md、.txt 文件。在对话里输入 @ 就能引用。")
                         .uiFont(.callout)
                         .foregroundStyle(.tertiary)
+                        .padding(.leading, Self.childIndent)
                         .selectionDisabled()
                 }
                 ForEach(assets) { asset in
-                    // No visible icon; snapshots are told apart by their「前情：」title. The hidden icon keeps the
-                    // names lined up with the「新建素材」「导入…」rows above.
-                    Label {
-                        Text(asset.name)
-                    } icon: {
-                        Image(systemName: "doc.text").hidden()
-                    }
-                        .uiFont(.body)
-                        .lineLimit(1)
+                    AssetRow(asset: asset)
+                        .padding(.leading, Self.childIndent)
                         .tag(asset.id)
                         .contextMenu {
                             Button("移到回收站", role: .destructive) {
@@ -103,24 +81,40 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) {
             HStack {
+                // Occasional actions live here; the toolbar keeps only 新对话, which is used all the time.
+                Menu {
+                    Button("新项目", action: newProject)
+                    Button("新建素材", action: newAsset)
+                    Divider()
+                    Button("导入素材…", action: importAssets)
+                    Button("导入项目…") { importProject?() }
+                        .disabled(importProject == nil)
+                } label: {
+                    // Same size and weight as the trash button on the other side.
+                    // AppKit draws a menu button's image at the image's own size, so the size goes into the
+                    // image itself: the same point size as the trash button's callout glyph.
+                    Image(nsImage: Self.plusImage(pointSize: NSFont.preferredFont(forTextStyle: .callout).pointSize * uiScale))
+                }
+                .menuStyle(.button)
+                .buttonStyle(.borderless)
+                .menuIndicator(.hidden)
+                .foregroundStyle(.secondary)
+                .fixedSize()
+                .help("新项目、新建素材、导入")
+                .accessibilityLabel("新建或导入")
                 Spacer()
                 TrashButton(isPresented: $showTrash)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
+            .background(.bar)
         }
         .toolbar {
-            ToolbarItemGroup {
+            ToolbarItem {
                 Button { newConversation(currentProject) } label: {
                     Label("新对话", systemImage: "square.and.pencil")
                 }
                 .help("新对话（⌘N）")
-                if !sidebarCollapsed {
-                    Button(action: newProject) {
-                        Label("新项目", systemImage: "folder.badge.plus")
-                    }
-                    .help("新项目（⇧⌘N）")
-                }
             }
         }
         .onAppear { expanded.formUnion(projects.map(\.id)) }
@@ -137,6 +131,13 @@ struct SidebarView: View {
             Button("取消", role: .cancel) {}
             Button("确定") { applyRename() }
         }
+    }
+
+    private static func plusImage(pointSize: CGFloat) -> NSImage {
+        let image = NSImage(systemSymbolName: "plus", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: pointSize, weight: .medium)) ?? NSImage()
+        image.isTemplate = true
+        return image
     }
 
     /// The selected project, or the project of the selected conversation, else the first one.
@@ -240,5 +241,25 @@ private struct ConversationRow: View {
         let nodes = conversation.nodes ?? []
         let parents = Set(nodes.compactMap(\.parentID))
         return nodes.filter { !parents.contains($0.id) }.count
+    }
+}
+
+private struct AssetRow: View {
+    let asset: Asset
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(asset.name)
+                .uiFont(.body)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            // Styled like a conversation's branch count: small, secondary, at the trailing edge.
+            if asset.sourceConversationID != nil {
+                Image(systemName: "bubble.left.and.bubble.right")
+                    .uiFont(.caption2)
+                    .foregroundStyle(.secondary)
+                    .help("前情快照：由一个对话压缩而来，只读")
+            }
+        }
     }
 }
