@@ -46,7 +46,7 @@ struct RootView: View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: $selection, newConversation: newConversation(in:), newProject: newProject,
                         newAsset: newAsset, importAssets: { importingAssets = true },
-                        sidebarCollapsed: columnVisibility == .detailOnly)
+                        importProject: exporting == nil && imported == nil ? { importProject() } : nil)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
         } detail: {
             if let conversation = selectedConversation {

@@ -81,8 +81,9 @@ extension ChatEngine {
     }
 
     /// Writes the project into a new folder inside `parent` (named after the project, with " 2"…
-    /// if taken). Returns the folder.
-    func exportProject(_ project: Project, into parent: URL) throws -> URL {
+    /// if taken). Returns the folder. `includeThinking` only changes the branch Markdown:
+    /// project.json always has the thinking.
+    func exportProject(_ project: Project, into parent: URL, includeThinking: Bool = false) throws -> URL {
         let files = FileManager.default
         let folder = ExportFiles.unique(ExportFiles.name(project.name, fallback: String(localized: "项目")), in: parent)
         try files.createDirectory(at: folder, withIntermediateDirectories: false)
@@ -99,7 +100,7 @@ extension ChatEngine {
                 let name = ExportFiles.name(conversation.displayTitle, fallback: String(localized: "新对话"))
                 let directory = ExportFiles.unique(name, in: conversationsFolder)
                 try files.createDirectory(at: directory, withIntermediateDirectories: false)
-                for (index, text) in branchDocuments(of: conversation).enumerated() {
+                for (index, text) in branchDocuments(of: conversation, includeThinking: includeThinking).enumerated() {
                     try ExportFiles.write(text, to: directory.appending(path: String(localized: "分支 \(index + 1)") + ".md"))
                 }
             }
@@ -120,7 +121,8 @@ extension ChatEngine {
     }
 
     /// One Markdown document per branch (root to each end), numbered by when the end was written.
-    func branchDocuments(of conversation: Conversation) -> [String] {
+    /// With `includeThinking`, a reply's thinking comes before it as a quote.
+    func branchDocuments(of conversation: Conversation, includeThinking: Bool = false) -> [String] {
         let tree = tree(of: conversation)
         let lookup = nodes(of: conversation)
         let head = headID(of: conversation, in: tree)
@@ -140,6 +142,12 @@ extension ChatEngine {
                 }
                 lines.append("---")
                 lines.append("### \(who) · \(date)")
+                let thinking = node.thinking.trimmingCharacters(in: .whitespacesAndNewlines)
+                if includeThinking, !thinking.isEmpty {
+                    let quoted = displayText(thinking).components(separatedBy: "\n")
+                        .map { $0.isEmpty ? ">" : "> \($0)" }.joined(separator: "\n")
+                    lines.append("> **" + String(localized: "思考过程") + "**\n>\n" + quoted)
+                }
                 var text = displayText(node).trimmingCharacters(in: .whitespacesAndNewlines)
                 if text.isEmpty, let error = node.errorMessage { text = String(localized: "（出错：\(error)）") }
                 lines.append(text)

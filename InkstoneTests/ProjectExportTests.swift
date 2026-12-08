@@ -77,6 +77,23 @@ import Testing
         #expect(archive.conversations[0].nodes.first { $0.id == node.id }?.createdAt == node.createdAt)
     }
 
+    @Test func thinkingGoesIntoBranchMarkdownOnlyWhenAsked() async throws {
+        let h = Harness()
+        await h.send("开头")
+        let reply = try #require(h.head)
+        reply.thinking = "先想天气。\n\n再想@人物"
+        let without = try h.engine.exportProject(h.project, into: try temporaryFolder())
+        let with = try h.engine.exportProject(h.project, into: try temporaryFolder(), includeThinking: true)
+        let name = "对话/\(h.conversation.displayTitle)/分支 1.md"
+        let plain = try String(contentsOf: without.appending(path: name), encoding: .utf8)
+        let full = try String(contentsOf: with.appending(path: name), encoding: .utf8)
+        #expect(!plain.contains("思考过程") && !plain.contains("先想天气"))
+        #expect(full.contains("> **思考过程**\n>\n> 先想天气。\n>\n> 再想@人物\n\n\(reply.text)"))
+        // project.json has the thinking either way.
+        let archive = try ChatEngine.readArchive(at: without)
+        #expect(archive.conversations[0].nodes.contains { $0.thinking == reply.thinking })
+    }
+
     @Test func importingOnTheSameMacMakesACopyAndReusesAssets() async throws {
         let h = Harness()
         let (chen, _) = try await sample(h)
