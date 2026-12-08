@@ -61,7 +61,7 @@
   - 带格式标记和版本号（`"format": "inkstone-project"`、`"version": 1`），还记下导出时的数据结构版本和 app 版本。
   - 包含项目和其中所有对话的全部字段：消息树（每条消息的全部记录：思考过程、模型、用量、生成时用的提示词、摘要、标签、星标、压缩检查点……）、主稿的块和全部版本、主稿操作记录、项目文风。
   - 所有 UUID 原样保留，文本原样保留（UTF-8 字符串，不做任何转换）。
-- **对话的 Markdown**：每条分支一个文件，从对话开头到每一个末端各写一份，所以共用的开头会重复。分支按创建时间编号，当前分支在文件开头注明。
+- **对话的 Markdown**：每条分支一个文件，从对话开头到每一个末端各写一份，所以共用的开头会重复。分支按创建时间编号，当前分支在文件开头注明。导出面板上可以勾选附上思考过程（默认不附），每条回复前面以引用的样式写出；project.json 里始终有完整的思考过程。
 - **素材**：项目里的消息引用过的素材，**连同它们的全部版本**一起导出。没被引用的素材不带。
 - **服务商配置**：项目里对话用到的服务商，导出名称、类型、接口地址和模型列表。**API 密钥在任何情况下都不导出。**
 - **写作提示词设置**：基础写作规范（开关和自定义内容）、按模型系列的调整开关。
@@ -110,10 +110,6 @@
 - 导入时替换现有内容：只追加。要换一台 Mac，就在新 Mac 上一个个导入项目。
 - 导出回收站里的内容。
 - 主稿导出 Word（.docx）、PDF、EPUB：维持 Markdown 和纯文本两种，需要别的格式可以从 Markdown 转。（2026-12-08）
-
-### 已定、待做
-
-- 导出项目时加一个选项：对话 Markdown 里附上思考过程，默认不附。project.json 里一直都有完整的思考过程，不受这个选项影响。（2026-12-08）
 
 ### 待定
 
@@ -178,7 +174,7 @@ The export is **a folder**, readable as is and importable again:
   - It carries a format marker and version (`"format": "inkstone-project"`, `"version": 1`), and records the schema version and app version at export.
   - It holds every field of the project and its conversations: the message tree (every record of each message: thinking, model, usage, the prompts used, summaries, labels, stars, compression checkpoints…), the manuscript's blocks with all their versions, the manuscript's operation log, and the project style.
   - Every UUID and every text is kept exactly (UTF-8 strings, with no conversion).
-- **Conversation Markdown**: one file per branch, from the start of the conversation to each end, so a shared beginning repeats. Branches are numbered by creation time, and the current branch says so at the top of its file.
+- **Conversation Markdown**: one file per branch, from the start of the conversation to each end, so a shared beginning repeats. Branches are numbered by creation time, and the current branch says so at the top of its file. The export sheet can include thinking (off by default), written as a quote before each reply; project.json always has the full thinking.
 - **Assets**: every asset that the project's messages reference, **with all its versions**. Assets that aren't referenced are left out.
 - **Provider settings**: for the providers its conversations use, the name, type, endpoint and model list. **API keys are never exported.**
 - **Writing prompt settings**: the base writing guidelines (on/off and custom text) and the per-model-family adjustments switch.
@@ -227,10 +223,6 @@ First version, 2026-12-05.
 - Replacing existing content on import: import only adds. To move to a new Mac, import the projects there one by one.
 - Exporting what's in the trash.
 - Exporting the manuscript to Word (.docx), PDF or EPUB: it stays Markdown and plain text; other formats can be converted from the Markdown. (2026-12-08)
-
-### Decided, not yet built
-
-- An option when exporting a project: include thinking in the conversation Markdown, off by default. project.json always carries the full thinking, whatever the option says. (2026-12-08)
 
 ### Open questions
 

@@ -67,6 +67,8 @@ EN = {
     "选择位置…": "Choose Location…",
     "附上主稿摘要（放在正文前面）": "Include the manuscript summary (before the text)",
     "附上每块的来源（对话、模型、时间）": "Include each block's source (conversation, model, time)",
+    "对话的 Markdown 里附上思考过程": "Include thinking in the conversation Markdown",
+    "project.json 里始终有完整的思考过程，导回来不会少；这一项只决定 Markdown 里看不看得到。": "project.json always has the full thinking, so nothing is lost on import; this only decides whether the Markdown shows it.",
     "项目名作一级标题，标星的块作二级标题；粗体、斜体、下划线保留。已移除的块不导出。": "The project name is the top heading and starred blocks are second-level headings; bold, italic and underline are kept. Removed blocks are left out.",
     "@%@ · 发送时压缩":
         "@%@ · compressed when sent",

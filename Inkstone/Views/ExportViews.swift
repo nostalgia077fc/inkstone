@@ -15,6 +15,7 @@ struct ExportSheet: View {
     @AppStorage("exportFormat") private var formatRaw = ManuscriptText.Format.markdown.rawValue
     @AppStorage("exportSummary") private var includeSummary = false
     @AppStorage("exportSources") private var includeSources = false
+    @AppStorage("exportThinking") private var includeThinking = false
     @State private var exported: URL?
     @State private var failure: String?
 
@@ -95,6 +96,10 @@ struct ExportSheet: View {
             .foregroundStyle(.secondary)
             Text("回收站里的对话和已移除的主稿块不导出。")
                 .foregroundStyle(.secondary)
+            Toggle("对话的 Markdown 里附上思考过程", isOn: $includeThinking)
+                .padding(.top, 4)
+            Text("project.json 里始终有完整的思考过程，导回来不会少；这一项只决定 Markdown 里看不看得到。")
+                .foregroundStyle(.secondary)
         }
         .uiFont(.callout)
         .fixedSize(horizontal: false, vertical: true)
@@ -134,7 +139,7 @@ struct ExportSheet: View {
         guard panel.runModal() == .OK, let parent = panel.url else { return nil }
         let access = parent.startAccessingSecurityScopedResource()
         defer { if access { parent.stopAccessingSecurityScopedResource() } }
-        return try engine.exportProject(project, into: parent)
+        return try engine.exportProject(project, into: parent, includeThinking: includeThinking)
     }
 }
 
