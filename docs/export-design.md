@@ -109,12 +109,15 @@
 - 导出、导入单条对话或单条分支：粒度太小，离开项目就失去上下文。
 - 导入时替换现有内容：只追加。要换一台 Mac，就在新 Mac 上一个个导入项目。
 - 导出回收站里的内容。
+- 主稿导出 Word（.docx）、PDF、EPUB：维持 Markdown 和纯文本两种，需要别的格式可以从 Markdown 转。（2026-12-08）
+
+### 已定、待做
+
+- 导出项目时加一个选项：对话 Markdown 里附上思考过程，默认不附。project.json 里一直都有完整的思考过程，不受这个选项影响。（2026-12-08）
 
 ### 待定
 
 - 「导出全部数据」什么时候做，要不要同时带上其他偏好（字体、字号、默认模型、辅助模型、价格覆盖）。
-- 主稿以后要不要支持 Word（.docx）、PDF、EPUB。
-- 对话 Markdown 里要不要带思考过程（现在只在 project.json 里）。
 
 ---
 
@@ -223,9 +226,12 @@ First version, 2026-12-05.
 - Exporting or importing a single conversation or branch: too small a unit, as it loses its context outside the project.
 - Replacing existing content on import: import only adds. To move to a new Mac, import the projects there one by one.
 - Exporting what's in the trash.
+- Exporting the manuscript to Word (.docx), PDF or EPUB: it stays Markdown and plain text; other formats can be converted from the Markdown. (2026-12-08)
+
+### Decided, not yet built
+
+- An option when exporting a project: include thinking in the conversation Markdown, off by default. project.json always carries the full thinking, whatever the option says. (2026-12-08)
 
 ### Open questions
 
 - When to add "export all data", and whether it should also carry the other preferences (fonts, sizes, default model, auxiliary model, price overrides).
-- Whether the manuscript should later export to Word (.docx), PDF or EPUB.
-- Whether the conversation Markdown should include thinking (for now only project.json has it).
