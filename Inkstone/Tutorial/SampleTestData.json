@@ -1766,7 +1766,8 @@
      }
     ],
     "summary": null
-   }
+   },
+   "snapshots": []
   },
   {
    "name": "测试：盐与星图",
@@ -5805,7 +5806,8 @@
      ]
     }
    ],
-   "manuscript": null
+   "manuscript": null,
+   "snapshots": []
   },
   {
    "name": "测试：空项目",
@@ -5815,7 +5817,8 @@
    "stylePrompt": "",
    "assets": [],
    "conversations": [],
-   "manuscript": null
+   "manuscript": null,
+   "snapshots": []
   }
  ]
 }

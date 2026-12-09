@@ -79,6 +79,11 @@ extension ChatEngine {
         return version
     }
 
+    /// The names an `@` in a draft of this conversation can reference (for showing references as such).
+    func mentionNames(in conversation: Conversation) -> [String] {
+        mentionCandidates(in: conversation).map(\.name)
+    }
+
     /// Asset names and conversation titles, for matching `@…` (a conversation is keyed by its own id
     /// until its snapshot exists). An asset wins over a conversation with the same title.
     private func mentionCandidates(in conversation: Conversation) -> [AssetMarkers.Candidate] {

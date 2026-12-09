@@ -102,18 +102,28 @@ struct MessageRow: View {
     }
 
     private var userBubble: some View {
-        let text = InlineMarkup.highlightingReferences(
-            InlineMarkup.attributed(engine.displayText(node), baseFont: .systemFont(ofSize: 13 * uiScale)),
-            titles: engine.referencedTitles(in: node.text))
+        let (text, chips) = InlineMarkup.referenceChips(
+            InlineMarkup.attributed(engine.displayTextMarkingReferences(node.text),
+                                    baseFont: .systemFont(ofSize: 13 * uiScale)))
         let isLong = promptFullHeight > collapsedHeight
         return VStack(alignment: .trailing, spacing: 6) {
-            Text(text)
+            text
                 .textSelection(.enabled)
                 .lineSpacing(3)
                 .lineLimit(isLong && !promptExpanded ? Self.collapsedLines : nil)
+                .background {
+                    // The chips behind the references, laid out exactly like the text above.
+                    if let chips {
+                        chips
+                            .lineSpacing(3)
+                            .lineLimit(isLong && !promptExpanded ? Self.collapsedLines : nil)
+                            .textRenderer(ReferenceChipBackground())
+                            .accessibilityHidden(true)
+                    }
+                }
                 .background(alignment: .top) {
                     // Invisible full-length copy, measured to decide whether to collapse.
-                    Text(text)
+                    text
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                         .hidden()

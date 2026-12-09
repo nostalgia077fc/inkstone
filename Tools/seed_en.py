@@ -409,6 +409,9 @@ def build(Conv, Manuscript, project):
             "In the input box, type **@** and the asset's name, like @Lin Yanqiu. Matching assets appear above the box; "
             "click one or press Tab. The @ button below the box works too. Above the box, Will reference lists which "
             "assets and versions the message will carry.\n\n"
+            "A recognised reference shows as **accent-coloured text on a light tint**, both in the input box and in sent "
+            "messages. An @ without the tint didn't match any name and is sent as plain text. A reference is still "
+            "ordinary text you can edit; once it no longer matches a name, the tint goes away.\n\n"
             "Each @ is pinned to **the version current when you send**. Edit the asset later and messages already sent "
             "keep the old version; only new @s use the new one. That way earlier text always matches the setting it "
             "was written against.\n\n"
@@ -419,7 +422,19 @@ def build(Conv, Manuscript, project):
             "- Compression never summarises assets: they are kept word for word ahead of the story so far.\n"
             "- Assets follow the branch that referenced them; a branch that never @-ed one doesn't carry it.\n\n"
             "A good habit: @ the world and the setting at the start, and characters and details when they come up. The "
-            "model gets less to read, and reads it better.")
+            "model gets less to read, and reads it better.\n\n"
+            "## Continuing earlier text: make it an asset\n\n"
+            "Inkstone has no separate “continue” mode. To pick up from text you already have, reference it:\n\n"
+            "- **Continuing a finished passage**, such as an earlier chapter, a draft written elsewhere, or a chapter "
+            "exported from the manuscript: create an asset (or import a .md or .txt file), put the text in it and give "
+            "it a title such as “Chapter 3 Text”. Then, in a new conversation, write “Continue from @Chapter 3 Text; "
+            "the next scene is…”. The model gets the text itself, not a summary of it.\n"
+            "- **Continuing another conversation in the same project**: @ that conversation and it's compressed into a "
+            "story so far when you send; see " + ref("mention") + ".\n"
+            "- If the earlier text changes, save a new version of the asset. New @s use it; messages already sent keep "
+            "the version they were sent with.\n\n"
+            "A long passage takes up a fair amount of context. When the model only needs the plot, @ the conversation "
+            "(a summary) is cheaper; when it should follow the voice and the details closely, use the text as an asset.")
         q = c.u(a, "@{en-lin} goes back to @{en-harbor} for the first night. Where does he go first?")
         b = c.guide(q,
             "The message above references two assets, @Lin Yanqiu and @Fog Harbor Old Town. They belong to “Sample: "
@@ -463,8 +478,31 @@ def build(Conv, Manuscript, project):
             "referenced comes along.\n\n"
             "Because compression instructions are still Chinese, a snapshot of an English conversation may be partly "
             "in Chinese, and names may be translated. Snapshots can't be edited; if that happens, compress the "
-            "conversation yourself and correct the summary, or describe the earlier chapter in your own words.")
-        c.head = a
+            "conversation yourself and correct the summary, or describe the earlier chapter in your own words.\n\n"
+            "Here is a real example.")
+        q = c.u(a, "Continue from the opening line settled in @{snap-branches}: three or four more sentences, still chapter one.")
+        r = c.guide(q,
+            "The seventh stair creaks. Only three people in Fog Harbor know that, and one of them is dead.\n\n"
+            "Lin Yanqiu was one of the other two. On his first night back he stood at the foot of the stairs at "
+            "number seventeen, Lighthouse Street, without turning on the light, and counted his way up. Sixth. "
+            "Seventh. The seventh stair made no sound.\n\n"
+            "He stood in the dark a long time. Someone had fixed it, or someone knew where to step.")
+        q2 = c.u(r, "What happened when that message was sent?")
+        b = c.guide(q2,
+            "That message @-ed another conversation in this project: " + ref("branches") + ". On send, Inkstone did "
+            "three things:\n\n"
+            "1. It compressed that conversation's current branch into a story so far and saved it in the asset "
+            "library as “Story so far: " + TITLES["branches"] + "”. You'll find it in the sidebar's library, with a "
+            "small speech-bubble icon on its right. Open it: it says the author asked for an opening line, and of "
+            "three candidates settled on the seventh-stair one.\n"
+            "2. It sent the whole snapshot after the message, so the model knew which line was “the one settled on” "
+            "and carried on from the seventh stair.\n"
+            "3. The conversation itself wasn't touched.\n\n"
+            "Type @2 in the input box again and pick that conversation: Will reference above the box says it "
+            "**reuses** the snapshot, because the conversation has nothing new. No compression, no cost.\n\n"
+            "“Sample: Fog Harbor” does the same: “Clue Table” @s the first four chapters, and “Chapter 5: The "
+            "Lighthouse (Still Trying)” @s chapter four and the clue table, so chapter four's snapshot is shared by both.")
+        c.head = b
         c.ids = {"mention": a}
         return c
 
@@ -650,7 +688,14 @@ def build(Conv, Manuscript, project):
                        language="en",
                        style="(An example of the project style layer.) Written for authors new to Inkstone: be "
                              "concrete and say where each button is.",
-                       manuscript=m)
+                       manuscript=m,
+                       snapshots=[("snap-branches", c_branches,
+                                   "The author asked for an opening line for chapter one, one or two sentences that grab "
+                                   "the reader at once. Three candidates: the harbour horn sounding three times, the third "
+                                   "shorter, meaning a ship didn't make it in; “The seventh stair creaks. Only three people "
+                                   "in Fog Harbor know that, and one of them is dead.”; and the mother's key with red thread "
+                                   "that Lin Yanqiu unwinds and winds back on the train. The author settled on the second, "
+                                   "the seventh stair, and starred it.", ())])
 
     # --- Sample: Fog Harbor ----------------------------------------------------
     def outline():
@@ -918,8 +963,8 @@ def build(Conv, Manuscript, project):
 
     def chapter_five():
         c = Conv("Chapter 5: The Lighthouse (Still Trying)", effort="high", age_hours=1)
-        u = c.u(None, "Chapter five is about the lighthouse. Don't write yet: give me three reasons it might flash on "
-                      "a foggy night, one sentence each, that fit the clues so far.")
+        u = c.u(None, "@{snap-four} @{snap-clues} Chapter five is about the lighthouse. Don't write yet: give me three "
+                      "reasons it might flash on a foggy night, one sentence each, that fit the clues so far.")
         a = c.a(u, "1. **A signal**: someone is using the lighthouse to signal the *Shun'an*; one flash means “come in”.\n"
                    "2. **A search**: Chen Mo is looking for something the mother hid in the tower, striking a match to "
                    "see, and Lin Yanqiu saw it.\n"
@@ -948,8 +993,8 @@ def build(Conv, Manuscript, project):
         return c
 
     def clue_table():
-        c = Conv("Clue Table", age_hours=20)
-        u = c.u(None, "Put the clues up to chapter four in a table: clue, chapter, what it might point to, and whether it's been paid off.")
+        c = Conv("Clue Table", age_hours=2.5)
+        u = c.u(None, "@{snap-one} @{snap-two} @{snap-three} @{snap-four} Put the clues up to chapter four in a table: clue, chapter, what it might point to, and whether it's been paid off.")
         c.a(u, "| Clue | Chapter | Might point to | Status |\n"
                "|---|---|---|---|\n"
                "| The unopened letter | 1, 2 | Why the mother went to sea | Opened at the midpoint |\n"
@@ -1017,7 +1062,8 @@ def build(Conv, Manuscript, project):
 
     def sample_project():
         five, four, three, two, one = chapter_five(), chapter_four(), chapter_three(), chapter_two(), chapter_one()
-        convs = [c.sample() for c in (five, four, three, two, one, clue_table(), outline(), bio(), wide())]
+        clues = clue_table()
+        convs = [c.sample() for c in (five, four, three, two, one, clues, outline(), bio(), wide())]
         m = Manuscript(convs)
         m.write("act1", "Act One: The Rainy Night", heading=True)
         m.collect("station", one, one.ids["station"])
@@ -1061,6 +1107,40 @@ def build(Conv, Manuscript, project):
                                "en-style"],
                        style="Third person limited, past tense. Cold and spare: few adjectives, no interior monologue, "
                              "no dialogue tags.",
-                       manuscript=m)
+                       manuscript=m, snapshots=[
+                           ("snap-one", one,
+                            "Lin Yanqiu sits in Fog Harbor station until the last train has gone; only an old sweeper is "
+                            "left. In his pocket is a letter he hasn't opened in three years; his case holds two changes of "
+                            "clothes and a photo of his mother young. Outside he reaches the end of Lighthouse Street: the "
+                            "derelict lighthouse streaked with rust, and among the smell of fish, a smell of lamp oil. On the "
+                            "way to number seventeen the lighthouse flashes once in the fog behind him, briefly, and not again.", ()),
+                           ("snap-two", two,
+                            "Flashback. Three years ago, on a rare day without fog, his mother sees Lin Yanqiu off at the "
+                            "station. She glances at the bandage on his left hand and asks nothing more, and gives him a "
+                            "cloth bundle with a letter, pasted shut and then stitched, to read on the train. Waiting, she "
+                            "winds red thread round a key so her hand can find it in the fog. She doesn't wave as the train "
+                            "leaves. After the first tunnel he takes out the letter, looks at the stitching, and puts it back.", ()),
+                           ("snap-three", three,
+                            "A rainy night: Lin Yanqiu returns to number seventeen, Lighthouse Street. The landlord, Old Qi, "
+                            "has a thicker accent than three years ago and a fresh scar on his neck; the key he hands over "
+                            "has red thread wound round it, the mother's habit, and he says it's always been like that. The "
+                            "seventh stair creaks on the way up. The handle of the mother's door has one rubbed-clean spot; "
+                            "as Lin Yanqiu puts the key in, a chair shifts in the supposedly empty room next door, and then "
+                            "neither side moves. The author is trying this passage in the first person.", ()),
+                           ("snap-four", four,
+                            "Next day Lin Yanqiu finds his school friend Tang Wan at the Guild office. The ledger shows that "
+                            "the night his mother drowned, Old Qi bought a night-sailing permit for the Shun'an, which never "
+                            "came back to port. At Pier Three he finds a bleached red thread in a cut rope and doesn't tell "
+                            "Tang Wan; the ebb uncovers a fresh notch on a post. On the way back, Port Authority inspector "
+                            "Chen Mo follows him, says it's routine registration, and smells of the same camphor as the room "
+                            "next door. On Chen Mo's way upstairs the seventh stair makes no sound.", ()),
+                           ("snap-clues", clues,
+                            "The author had the clues up to chapter four put in a table. Still open: the lighthouse flash "
+                            "(ch. 1), the fresh scar on Old Qi's neck (ch. 3), the notch on the post (ch. 4), the silent "
+                            "seventh stair (ch. 4). Echoed or revealed: the red thread from the key turns up in the cut rope, "
+                            "and the empty room next door is Chen Mo's. The letter is to be opened at the midpoint; the permit "
+                            "and the Shun'an are to be followed up. The suggestion is to pay off Old Qi's scar first in "
+                            "chapter six.", ()),
+                       ])
 
     return ASSETS_EN, [guide_project(), sample_project()]

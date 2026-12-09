@@ -94,6 +94,26 @@ public enum AssetMarkers {
         }.joined()
     }
 
+    /// Where each `@name` in plain text is (the `@` included), matched as `resolve` does: the longest
+    /// name wins. For showing references in a draft before they are resolved.
+    public static func mentionRanges(in text: String, names: [String]) -> [Range<String.Index>] {
+        let named = names.filter { !$0.isEmpty }.sorted { $0.count > $1.count }
+        guard !named.isEmpty else { return [] }
+        var ranges: [Range<String.Index>] = []
+        var rest = text[...]
+        while let at = rest.firstIndex(of: "@") {
+            let after = rest[rest.index(after: at)...]
+            if let name = named.first(where: { after.hasPrefix($0) }) {
+                let end = text.index(after.startIndex, offsetBy: name.count)
+                ranges.append(at..<end)
+                rest = text[end...]
+            } else {
+                rest = after
+            }
+        }
+        return ranges
+    }
+
     /// The `@partial` being typed right before `cursor` (offset in characters), if any: the text after
     /// the last `@` on the line, when it has no whitespace. Used to offer completions.
     public static func partialName(in text: String, cursor: Int) -> (start: Int, typed: String)? {

@@ -31,9 +31,9 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- 现在有 85 个 app 测试和 78 个 InkstoneKit 测试，全部通过，编译没有警告。
+- 现在有 85 个 app 测试和 79 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
-- 示例内容由 `Tools/make_seed.py` 生成：教程在 `Inkstone/Tutorial/SampleContent.json`，测试数据在 `SampleTestData.json`（只进 Debug 构建，Release 由 `project.yml` 的 `EXCLUDED_SOURCE_FILE_NAMES` 排除），加载代码在 `SampleContent.swift`。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
+- 示例内容由 `Tools/make_seed.py` 生成：教程在 `Inkstone/Tutorial/SampleContent.json`，测试数据在 `SampleTestData.json`（只进 Debug 构建，Release 由 `project.yml` 的 `EXCLUDED_SOURCE_FILE_NAMES` 排除），加载代码在 `SampleContent.swift`。种子消息里的 `@{key}` 引用素材；项目的 `snapshots` 是对话快照（「前情：…」），`@{key}` 也能引用它，用来演示 @ 对话。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南，中英两版都要写（`Tools/make_seed.py` 里的「使用指南」和 `Tools/seed_en.py` 里的 User Guide，改完用 `python3 -I Tools/make_seed.py` 重新生成 JSON）。指南对话的标题要直接说清讲什么，互相指引写完整标题（用 `ref()`）。改了界面文字或行为，也要同步改指南里的说明。
 - 在 app 里试改动又不想动作者的数据：Debug 构建加启动参数 `-InkstoneTestStore <名字>`，app 会把真实数据库复制一份（只在第一次）再打开副本。先退出正在运行的 app，再用下面的命令启动：
 
@@ -47,7 +47,7 @@ cd Packages/InkstoneKit && swift test
 ## 界面双语
 
 - 界面文字的源语言是简体中文：代码里直接写中文，中文就是 key；英文译文在 `Inkstone/Localizable.xcstrings`。
-- 新增或改了界面文字后：先 `xcodebuild -exportLocalizations -project Inkstone.xcodeproj -scheme Inkstone -localizationPath <临时目录> -exportLanguage en -derivedDataPath build` 同步 key，再在 `Tools/l10n_en.py` 里补译文，跑 `python3 Tools/l10n_en.py`；`--check` 列出缺译和多余的 key。`#if DEBUG` 里的文字导出时提取不到，写在脚本的 `DEBUG_ONLY` 里。
+- 新增或改了界面文字后：先 `xcodebuild -exportLocalizations -project Inkstone.xcodeproj -scheme Inkstone -localizationPath <临时目录> -exportLanguage en -derivedDataPath build` 同步 key，再在 `Tools/l10n_en.py` 里补译文，跑 `python3 Tools/l10n_en.py`；`--check` 列出缺译和多余的 key。`#if DEBUG` 里的文字导出时提取不到，写在脚本的 `DEBUG_ONLY` 里。导出本身也会构建，产出的 `build/Build/Products/Debug/Inkstone.app` 没签名、没有图标，打不开，导出后要再正常 `xcodebuild … build` 一次。
 - 自定义视图的文字参数用 `LocalizedStringKey`，计算出来的字符串用 `String(localized:)`，不需要翻译的用 `Text(verbatim:)`。
 - InkstoneKit 不带资源，里面面向用户的中文由 app 里的 `KitStrings` 翻译。
 - 数据库里存的「新对话」「手动编辑」保持中文，只在显示时翻译（`displayTitle`、`displaySource`），不要改存储的值。
@@ -83,6 +83,7 @@ cd Packages/InkstoneKit && swift test
 - **素材库**：设计在 `docs/asset-design.md`。第一版（素材、版本、@ 素材）已随 v0.3.0 合并进 `main`：
   - 引擎在 `Inkstone/Chat/AssetLibrary.swift`（`ChatEngine` 的扩展）；标记的解析和上下文展开在 InkstoneKit 的 `AssetMarkers`、`AssetExpansion`。
   - 消息正文里的引用存成 `⟦@版本 ID⟧`，界面上显示成 `@名称`。凡是把消息正文给人看或给辅助模型的地方，都要用 `engine.displayText(_:)`，不要直接用 `node.text`。
+  - 引用显示成圆角底色的标签（`ReferenceChip`）：输入框是 `Inkstone/Editor/ComposerTextView.swift` 里的 `NSTextView`，历史对话用 `InlineMarkup.referenceChips` 配 `ReferenceChipBackground`（底色画在后面一份副本上，前景要保持一整段 `Text(AttributedString)`，拼接出来的 `Text` 不能选中）。
   - 素材库全局一份，`Asset.projects`、`kindRaw`、`body` 不再使用（`body` 在启动时搬进第一版）。
   - @ 对话（v0.4.0）：引擎在 `Inkstone/Chat/ConversationReferences.swift`。发送时给被 @ 的对话做快照（素材「前情：…」，只读），源对话没有新内容就沿用上一版；快照正文里的引用由 `AssetExpansion` 嵌套展开。注意 `ChatEngine.snapshot(of:)` 是树的快照，对话快照叫 `conversationSnapshot(of:)`。
 - **导出与导入**：设计在 `docs/export-design.md`，以项目为单位，第一版已随 v0.4.0 发布。

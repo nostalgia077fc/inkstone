@@ -42,9 +42,13 @@ extension ChatEngine {
 
     func displayText(_ node: MessageNode) -> String { displayText(node.text) }
 
-    /// The titles referenced in a message (for highlighting `@名称` in the transcript).
-    func referencedTitles(in text: String) -> [String] {
-        AssetMarkers.references(in: text).compactMap { assetSnapshot($0)?.title }
+    /// Like `displayText`, with each reference wrapped in `InlineMarkup.referenceOpen` /
+    /// `referenceClose`, so the transcript can draw it as a chip.
+    func displayTextMarkingReferences(_ text: String) -> String {
+        AssetMarkers.replacing(text) { id in
+            let title = assetSnapshot(id)?.title ?? String(localized: "（已删除的素材）")
+            return String(InlineMarkup.referenceOpen) + "@" + title + String(InlineMarkup.referenceClose)
+        }
     }
 
     /// Turns `@名称` into references to the current versions. `keeping`: versions a message referenced
