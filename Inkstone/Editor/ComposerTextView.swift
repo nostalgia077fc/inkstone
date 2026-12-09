@@ -74,6 +74,8 @@ struct ComposerTextView: NSViewRepresentable {
     @Binding var cursor: Int
     @Binding var isFocused: Bool
     let names: [String]
+    /// Shown in the first line while the text is empty.
+    let placeholder: String
     let fontSize: CGFloat
     let minHeight: CGFloat
     let maxHeight: CGFloat
@@ -112,6 +114,8 @@ struct ComposerTextView: NSViewRepresentable {
         scrollView.drawsBackground = false
 
         controller.textView = textView
+        textView.placeholder = placeholder
+        textView.placeholderFont = .systemFont(ofSize: fontSize)
         context.coordinator.apply(text: text, to: textView)
         return scrollView
     }
@@ -120,6 +124,8 @@ struct ComposerTextView: NSViewRepresentable {
         context.coordinator.parent = self
         guard let textView = scrollView.documentView as? ComposerNSTextView else { return }
         controller.textView = textView
+        textView.placeholder = placeholder
+        textView.placeholderFont = .systemFont(ofSize: fontSize)
         if textView.string != text, !textView.hasMarkedText() {
             context.coordinator.apply(text: text, to: textView)
         } else {
@@ -216,6 +222,25 @@ struct ComposerTextView: NSViewRepresentable {
 
 final class ComposerNSTextView: NSTextView {
     var onFocusChange: (Bool) -> Void = { _ in }
+    var placeholder = "" { didSet { if placeholder != oldValue { needsDisplay = true } } }
+    var placeholderFont = NSFont.systemFont(ofSize: NSFont.systemFontSize) {
+        didSet { if placeholderFont != oldValue { needsDisplay = true } } }
+
+    /// The placeholder is drawn where the first line of text goes, so it lines up with the caret.
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard string.isEmpty, !hasMarkedText(), !placeholder.isEmpty else { return }
+        let padding = textContainer?.lineFragmentPadding ?? 0
+        let origin = NSPoint(x: textContainerOrigin.x + padding, y: textContainerOrigin.y)
+        (placeholder as NSString).draw(at: origin, withAttributes: [
+            .font: placeholderFont, .foregroundColor: NSColor.placeholderTextColor,
+        ])
+    }
+
+    override func didChangeText() {
+        super.didChangeText()
+        needsDisplay = true
+    }
 
     override func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()

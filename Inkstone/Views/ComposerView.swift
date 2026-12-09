@@ -24,17 +24,10 @@ struct ComposerView: View {
             assetBar
             VStack(spacing: 0) {
                 ZStack(alignment: .topLeading) {
-                    if draft.isEmpty {
-                        Text("继续写…  （⌘↩ 发送）")
-                            .uiFont(.body)
-                            .foregroundStyle(.tertiary)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 8)
-                            .allowsHitTesting(false)
-                    }
                     // Three lines tall by default; grows with the text.
                     ComposerTextView(text: $draft, cursor: $cursor, isFocused: $focused,
                                      names: engine.mentionNames(in: conversation),
+                                     placeholder: String(localized: "继续写…  （⌘↩ 发送）"),
                                      fontSize: UIText.body.baseSize * uiScale,
                                      minHeight: 61 * uiScale, maxHeight: 240 * uiScale,
                                      controller: textController) {
