@@ -46,6 +46,9 @@ final class ChatEngine {
     /// Unsent text in each conversation's input box. Kept here rather than in the view, so it survives
     /// whatever hides the box (editing a message, review mode, another conversation). Not saved.
     var drafts: [UUID: String] = [:]
+    /// Why the last summary of a message failed, by message. Not saved: the message is left without a
+    /// summary, so it can simply be tried again.
+    var summaryErrors: [UUID: String] = [:]
     /// Sends waiting for snapshots of the conversations they mention, by conversation: the titles still
     /// to compress (empty while only reusing snapshots).
     var preparingSends: [UUID: [String]] = [:]
@@ -542,6 +545,7 @@ final class ChatEngine {
         let path = self.path(to: node.id, in: conversation)
         let request = node.role == .assistant && path.count > 1 ? displayText(path[path.count - 2]) : nil
         summarizing.insert(node.id)
+        summaryErrors[node.id] = nil
 
         track { [weak self] in
             guard let self else { return }
@@ -550,7 +554,9 @@ final class ChatEngine {
                 let nodeLine = try await self.runAux(
                     Prompts.nodeSummary(request: request, message: ChatMessage(role: node.role, text: self.displayText(node))), with: aux,
                     for: conversation)
-                node.summary = String(Prompts.cleanLine(nodeLine).prefix(60))
+                let line = String(Prompts.cleanLine(nodeLine).prefix(60))
+                guard !line.isEmpty else { throw ProviderError.api(Self.emptyReplyMessage) }
+                node.summary = line
 
                 // Incremental path summary: nearest ancestor that has one, plus the steps after it.
                 let ancestors = path.dropLast()
@@ -558,14 +564,16 @@ final class ChatEngine {
                 let stepsFrom = base.flatMap { b in path.firstIndex { $0.id == b.id } }.map { $0 + 1 } ?? 0
                 let steps = path[stepsFrom...].map { step -> String in
                     let who = step.role == .user ? "作者：" : "AI："
-                    if let summary = step.summary, !summary.isEmpty, step.role == .assistant { return who + summary }
+                    if let summary = step.validSummary, step.role == .assistant { return who + summary }
                     return who + String(self.displayText(step).prefix(step.role == .user ? 120 : 200))
                 }
                 let pathText = try await self.runAux(Prompts.pathSummary(previous: base?.pathSummary, steps: steps), with: aux,
                                                      for: conversation)
-                node.pathSummary = Prompts.cleanParagraph(pathText)
+                let paragraph = Prompts.cleanParagraph(pathText)
+                guard !paragraph.isEmpty else { throw ProviderError.api(Self.emptyReplyMessage) }
+                node.pathSummary = paragraph
             } catch {
-                if node.summary == nil { node.summary = String(localized: "（摘要失败：\(KitStrings.describe(error))）") }
+                self.summaryErrors[node.id] = KitStrings.describe(error)
             }
             try? self.context.save()
         }

@@ -339,6 +339,14 @@ extension MessageNode {
     /// Cut off by the output length limit (each provider names it differently).
     var isTruncated: Bool { ["max_tokens", "length", "MAX_TOKENS"].contains(stopReason ?? "") }
 
+    /// The one-line summary, if there is a real one. Before 0.4.4 a failed summary was stored in its
+    /// place (「（摘要失败：…）」, or "(summary failed: …)" in English); that counts as none.
+    var validSummary: String? {
+        guard let summary, !summary.isEmpty,
+              !summary.hasPrefix("（摘要失败："), !summary.hasPrefix("(summary failed: ") else { return nil }
+        return summary
+    }
+
     /// Stopped by the provider's content filters: OpenAI's `content_filter`, Gemini's finish reasons
     /// (`SAFETY`, `PROHIBITED_CONTENT`…) and blocked prompts (`blocked: …`).
     var isFiltered: Bool {

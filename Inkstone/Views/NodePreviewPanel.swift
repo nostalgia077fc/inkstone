@@ -83,7 +83,7 @@ private struct NodePreviewContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6 * scale) {
-            if let title = node.label ?? node.summary, !title.isEmpty {
+            if let title = node.label ?? node.validSummary, !title.isEmpty {
                 Text(title)
                     .font(.system(size: 13 * scale, weight: .semibold))
             }

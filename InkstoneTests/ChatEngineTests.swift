@@ -378,11 +378,45 @@ import Testing
         await h.engine.settle()
     }
 
-    @Test func failedSummaryIsRecordedNotThrown() async {
+    @Test func aFailedSummaryIsReportedNotSavedAndCanBeRetried() async throws {
         let h = Harness(aux: true, llm: FakeLLM { kind, request, count in
-            kind == .nodeSummary ? .init(error: .api("限流")) : FakeLLM.standard(kind, request, count)
+            kind == .nodeSummary && count == 0 ? .init(error: .api("限流")) : FakeLLM.standard(kind, request, count)
         })
         await h.send("一")
-        #expect(h.head?.summary?.contains("限流") == true)
+        let reply = try #require(h.head)
+        #expect(reply.summary == nil && reply.validSummary == nil)
+        #expect(h.engine.summaryErrors[reply.id]?.contains("限流") == true)
+
+        h.engine.summarize(reply)
+        #expect(h.engine.summaryErrors[reply.id] == nil)
+        await h.engine.settle()
+        #expect(reply.validSummary == "节点摘要2")
+        #expect(h.engine.summaryErrors[reply.id] == nil)
+    }
+
+    @Test func anEmptySummaryIsAFailure() async throws {
+        let h = Harness(aux: true, llm: FakeLLM { kind, request, count in
+            kind == .nodeSummary ? FakeLLM.text("  ") : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        let reply = try #require(h.head)
+        #expect(reply.summary == nil)
+        #expect(h.engine.summaryErrors[reply.id] == ChatEngine.emptyReplyMessage)
+    }
+
+    @Test func aFailureStoredAsASummaryBeforeCountsAsNone() async throws {
+        let h = Harness(aux: true)
+        await h.send("一")
+        let first = try #require(h.head)
+        first.summary = "（摘要失败：HTTP 429：限流）"
+        #expect(first.validSummary == nil)
+        first.summary = "(summary failed: HTTP 429: rate limited)"
+        first.pathSummary = nil           // so the next path summary starts from the beginning
+        #expect(first.validSummary == nil)
+        await h.send("二")
+        // The next path summary is built from the message itself, not from the stored failure.
+        let steps = h.llm.requests(.pathSummary).last?.messages.map(\.text).joined() ?? ""
+        #expect(!steps.contains("summary failed") && steps.contains("回复1"))
+        #expect(first.summary == "(summary failed: HTTP 429: rate limited)")    // stored data is left alone
     }
 }
