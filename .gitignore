@@ -12,3 +12,7 @@ Config/Local.xcconfig
 
 # Local research data (test runs, raw model outputs)
 local-research/
+
+# Python bytecode (Tools/make_seed.py imports seed_en.py)
+__pycache__/
+*.pyc
