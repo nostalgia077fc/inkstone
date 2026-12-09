@@ -47,7 +47,7 @@ cd Packages/InkstoneKit && swift test
 ## 界面双语
 
 - 界面文字的源语言是简体中文：代码里直接写中文，中文就是 key；英文译文在 `Inkstone/Localizable.xcstrings`。
-- 新增或改了界面文字后：先 `xcodebuild -exportLocalizations -project Inkstone.xcodeproj -scheme Inkstone -localizationPath <临时目录> -exportLanguage en -derivedDataPath build` 同步 key，再在 `Tools/l10n_en.py` 里补译文，跑 `python3 Tools/l10n_en.py`；`--check` 列出缺译和多余的 key。`#if DEBUG` 里的文字导出时提取不到，写在脚本的 `DEBUG_ONLY` 里。
+- 新增或改了界面文字后：先 `xcodebuild -exportLocalizations -project Inkstone.xcodeproj -scheme Inkstone -localizationPath <临时目录> -exportLanguage en -derivedDataPath build` 同步 key，再在 `Tools/l10n_en.py` 里补译文，跑 `python3 Tools/l10n_en.py`；`--check` 列出缺译和多余的 key。`#if DEBUG` 里的文字导出时提取不到，写在脚本的 `DEBUG_ONLY` 里。导出本身也会构建，产出的 `build/Build/Products/Debug/Inkstone.app` 没签名、没有图标，打不开，导出后要再正常 `xcodebuild … build` 一次。
 - 自定义视图的文字参数用 `LocalizedStringKey`，计算出来的字符串用 `String(localized:)`，不需要翻译的用 `Text(verbatim:)`。
 - InkstoneKit 不带资源，里面面向用户的中文由 app 里的 `KitStrings` 翻译。
 - 数据库里存的「新对话」「手动编辑」保持中文，只在显示时翻译（`displayTitle`、`displaySource`），不要改存储的值。
