@@ -125,4 +125,51 @@ import Testing
         #expect(h.engine.snapshotAsset(of: source) == nil)
         #expect(!h.engine.compressing.contains(source.id))
     }
+
+    @Test func aDraftStaysWithItsConversationUntilItIsSent() async {
+        let h = Harness()
+        let other = Conversation(project: h.project, providerID: h.provider.id, model: "")
+        h.container.mainContext.insert(other)
+        h.engine.drafts[h.conversation.id] = "第一句"
+        h.engine.drafts[other.id] = "别处的草稿"
+
+        h.engine.sendDraft(in: h.conversation)
+        await h.engine.settle()
+        #expect(h.path.first?.text == "第一句")
+        #expect(h.engine.drafts[h.conversation.id] == nil)
+        #expect(h.engine.drafts[other.id] == "别处的草稿")
+
+        // Nothing to send: nothing happens.
+        h.engine.drafts[h.conversation.id] = "  \n"
+        h.engine.sendDraft(in: h.conversation)
+        await h.engine.settle()
+        #expect(h.llm.requests(.main).count == 1)
+    }
+
+    @Test func aDraftMentioningAConversationStaysWhenItsSnapshotFails() async {
+        let llm = FakeLLM { kind, request, count in
+            kind == .compression ? FakeLLM.Reply(error: .http(status: 401, message: "no key")) : FakeLLM.standard(kind, request, count)
+        }
+        let h = Harness(llm: llm)
+        _ = await chapter(h)
+        h.engine.drafts[h.conversation.id] = "接着@第一章写"
+        h.engine.sendDraft(in: h.conversation)
+        #expect(h.engine.preparingSends[h.conversation.id] == ["第一章"])
+        await h.engine.settle()
+        #expect(h.engine.preparingSends[h.conversation.id] == nil)
+        #expect(h.engine.drafts[h.conversation.id] == "接着@第一章写")
+        #expect(h.engine.sendErrors[h.conversation.id]?.contains("no key") == true)
+        #expect(h.path.isEmpty)
+
+        // Once it works, the draft is sent and the error goes.
+        let ok = Harness()
+        _ = await chapter(ok)
+        ok.engine.drafts[ok.conversation.id] = "接着@第一章写"
+        ok.engine.sendErrors[ok.conversation.id] = "旧的错误"
+        ok.engine.sendDraft(in: ok.conversation)
+        await ok.engine.settle()
+        #expect(ok.engine.drafts[ok.conversation.id] == nil)
+        #expect(ok.engine.sendErrors[ok.conversation.id] == nil)
+        #expect(ok.engine.displayText(ok.path.first!) == "接着@前情：第一章写")
+    }
 }

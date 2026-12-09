@@ -119,6 +119,34 @@ extension ChatEngine {
 
     // MARK: Sending
 
+    /// Sends the conversation's draft (`drafts`). A draft that mentions conversations first waits for
+    /// their snapshots (`preparingSends`) and stays in the box until it is sent; a failure is kept in
+    /// `sendErrors` and sends nothing.
+    func sendDraft(in conversation: Conversation) {
+        let id = conversation.id
+        let text = drafts[id] ?? ""
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, preparingSends[id] == nil else { return }
+        sendErrors[id] = nil
+        let sources = mentionedConversations(in: text, from: conversation)
+        guard !sources.isEmpty else {
+            drafts[id] = nil
+            send(text, in: conversation)
+            return
+        }
+        preparingSends[id] = sources.filter { currentSnapshot(of: $0) == nil }.map(\.displayTitle)
+        track { [weak self] in
+            guard let self else { return }
+            defer { self.preparingSends[id] = nil }
+            do {
+                try await self.sendWithConversationReferences(text, in: conversation)
+                // Unless the author already started on something else.
+                if self.drafts[id] == text { self.drafts[id] = nil }
+            } catch {
+                self.sendErrors[id] = KitStrings.describe(error)
+            }
+        }
+    }
+
     /// Sends a draft that mentions conversations: makes (or reuses) each one's snapshot first, then
     /// sends with every mention pinned. Nothing is sent if a snapshot fails.
     func sendWithConversationReferences(_ text: String, in conversation: Conversation) async throws {

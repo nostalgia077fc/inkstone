@@ -43,6 +43,15 @@ final class ChatEngine {
     /// Quiet time after a manuscript change before the automatic summary runs (zero in tests).
     @ObservationIgnored var manuscriptSummaryDelay: Duration = .seconds(4)
 
+    /// Unsent text in each conversation's input box. Kept here rather than in the view, so it survives
+    /// whatever hides the box (editing a message, review mode, another conversation). Not saved.
+    var drafts: [UUID: String] = [:]
+    /// Sends waiting for snapshots of the conversations they mention, by conversation: the titles still
+    /// to compress (empty while only reusing snapshots).
+    var preparingSends: [UUID: [String]] = [:]
+    /// Why the last such send failed, by conversation (the draft stays in the box).
+    var sendErrors: [UUID: String] = [:]
+
     private(set) var generating: [UUID: Task<Void, Never>] = [:]
     private(set) var summarizing: Set<UUID> = []
 

@@ -224,6 +224,8 @@ def build(Conv, Manuscript, project):
         a = c.guide(u,
             "## The input box\n\n"
             "- **⌘↩ sends.** While a reply is being written, ⌘. or the stop button interrupts it.\n"
+            "- Each conversation keeps what you haven't sent yet: edit a message, switch to review mode or open another "
+            "conversation, and it's still there when you come back (until you quit the app).\n"
             "- **Model name** (below the input box): the provider and model for this conversation; each conversation "
             "remembers its own. Manage Providers… in that menu opens Settings.\n"
             "- **System Prompt**: requirements for this conversation and this project; see " + ref("prompts") + ".\n"
