@@ -249,8 +249,10 @@ def build(Conv, Manuscript, project):
             "- **Star**: marks an important place. Starred messages are yellow dots on the map and carry a star in the branch list.\n"
             "- **Delete**: removes this message for good; what followed attaches to the message before it, and other "
             "branches are untouched. It can't be undone, so Inkstone asks first.\n\n"
-            "A reply cut off partway is marked Stopped. Send “Keep Going” next to it lets the model continue from "
-            "where it broke off; or write a more specific request yourself.")
+            "When a reply fails, it says why in red: a network or provider error, the provider's content filter, the "
+            "length limit, or no text at all from the model. Regenerate to try again, or switch models. A reply cut "
+            "off by the length limit has Send “Keep Going” next to it, which lets the model continue from where it "
+            "broke off; or write a more specific request yourself. A reply you stopped yourself is marked Stopped.")
         c.head = a
         c.ids = {"writing": a}
         return c
@@ -591,7 +593,8 @@ def build(Conv, Manuscript, project):
             "instructions are still Chinese, so for an English story its output may be in Chinese.\n\n"
             "## Providers\n\n"
             "**Settings ▸ Providers**: add one with + at the bottom left and choose a preset. Fetch Models from Provider "
-            "lists what you can use, or add models by hand; Test Connection checks the API key and endpoint; each "
+            "lists what you can use, or add models by hand; Test Connection sends one line to the default model to check the API key and endpoint (no text back counts as a "
+            "failure); each "
             "provider has its own default model. **Settings ▸ General ▸ New Conversations Use** decides which model a "
             "conversation started with ⌘N uses.\n\n"
             "## Language\n\n"

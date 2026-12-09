@@ -149,6 +149,35 @@ import Testing
         #expect(h.head?.errorMessage?.contains("长度上限") == true)
     }
 
+    @Test func anEmptyReplyIsReported() async {
+        // A stream that ends without any text, e.g. a server that ignored `stream: true`.
+        let h = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.Reply(events: []) : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        #expect(h.head?.text == "")
+        #expect(h.head?.errorMessage == ChatEngine.emptyReplyMessage)
+
+        // Thinking without any text is still an empty reply.
+        let thinking = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.Reply(events: [.thinkingDelta("想了想"), .stopReason("end_turn")])
+                : FakeLLM.standard(kind, request, count)
+        })
+        await thinking.send("一")
+        #expect(thinking.head?.errorMessage == ChatEngine.emptyReplyMessage)
+    }
+
+    @Test(arguments: ["content_filter", "SAFETY", "PROHIBITED_CONTENT", "RECITATION", "blocked: OTHER"])
+    func contentFiltersAreReported(_ reason: String) async {
+        let h = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.text("半句", stop: reason) : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        #expect(h.head?.errorMessage?.contains("安全过滤") == true)
+        #expect(h.head?.errorMessage?.contains(reason) == true)
+        #expect(h.head?.text == "半句")
+    }
+
     @Test func refusalIsReported() async {
         let h = Harness(llm: FakeLLM { _, _, _ in FakeLLM.text("", stop: "refusal") })
         await h.send("一")

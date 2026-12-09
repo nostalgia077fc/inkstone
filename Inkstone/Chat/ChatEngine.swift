@@ -427,10 +427,15 @@ final class ChatEngine {
             switch reply.stopReason {
             case "refusal":
                 reply.errorMessage = String(localized: "模型拒绝了这次请求。可以改写提示后重试，或换一个模型。")
-            case let reason? where reason.hasPrefix("blocked") || reason == "SAFETY":
+            case let reason? where reply.isFiltered:
                 reply.errorMessage = String(localized: "请求被服务商的安全过滤拦截（\(reason)）。")
             default:
-                if reply.isTruncated { reply.errorMessage = String(localized: "回复达到长度上限，被截断了。") }
+                if reply.isTruncated {
+                    reply.errorMessage = String(localized: "回复达到长度上限，被截断了。")
+                } else if text.isEmpty {
+                    // The stream ended normally with nothing in it: say so rather than show a blank reply.
+                    reply.errorMessage = Self.emptyReplyMessage
+                }
             }
         } catch is CancellationError {
             flush()
@@ -443,6 +448,11 @@ final class ChatEngine {
             reply.errorMessage = KitStrings.describe(error)
         }
         reply.conversation.map(touch)
+    }
+
+    /// A request that ended normally without any text.
+    static var emptyReplyMessage: String {
+        String(localized: "模型没有返回任何正文。如果每次都这样，可能是这个服务不支持流式输出，或者接口地址不对。")
     }
 
     // MARK: - System prompt

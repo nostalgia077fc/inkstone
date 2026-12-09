@@ -264,7 +264,9 @@ private struct ProviderDetail: View {
             for try await event in provider.makeProvider().stream(request) {
                 if case let .textDelta(delta) = event { reply += delta }
             }
-            status = .success(String(localized: "连接正常：\(String(reply.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))"))
+            let text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            status = text.isEmpty ? .failure(ChatEngine.emptyReplyMessage)
+                : .success(String(localized: "连接正常：\(String(text.prefix(40)))"))
         } catch {
             status = .failure(KitStrings.describe(error))
         }

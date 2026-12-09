@@ -339,6 +339,15 @@ extension MessageNode {
     /// Cut off by the output length limit (each provider names it differently).
     var isTruncated: Bool { ["max_tokens", "length", "MAX_TOKENS"].contains(stopReason ?? "") }
 
+    /// Stopped by the provider's content filters: OpenAI's `content_filter`, Gemini's finish reasons
+    /// (`SAFETY`, `PROHIBITED_CONTENT`…) and blocked prompts (`blocked: …`).
+    var isFiltered: Bool {
+        guard let reason = stopReason else { return false }
+        return reason.hasPrefix("blocked")
+            || ["content_filter", "SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY"]
+                .contains(reason)
+    }
+
     var usage: TokenUsage {
         TokenUsage(input: inputTokens, output: outputTokens, cacheRead: cacheReadTokens, cacheWrite: cacheWriteTokens)
     }
