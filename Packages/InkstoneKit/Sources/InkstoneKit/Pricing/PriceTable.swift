@@ -78,9 +78,12 @@ public struct PriceTable: Codable, Sendable, Equatable {
                 cacheWrite: number(entry["cache_creation_input_token_cost"]).flatMap { $0 > 0 ? $0 : nil },
                 contextWindow: (entry["max_input_tokens"] as? NSNumber)?.intValue)
             // Long-context tier: "input_cost_per_token_above_200k_tokens" (no batch / priority suffix).
+            // Only one tier is kept: with several, the lowest threshold (where the price first changes),
+            // whatever order the keys come in.
             for field in entry.keys where field.hasPrefix("input_cost_per_token_above_") && field.hasSuffix("k_tokens") {
                 let middle = field.dropFirst("input_cost_per_token_above_".count).dropLast("k_tokens".count)
                 guard let thousands = Int(middle), let tierInput = number(entry[field]) else { continue }
+                if let kept = price.tier, kept.threshold <= thousands * 1_000 { continue }
                 let suffix = "above_\(middle)k_tokens"
                 price.tier = ModelPrice.Tier(
                     threshold: thousands * 1_000, input: tierInput,

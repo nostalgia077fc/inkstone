@@ -39,6 +39,20 @@ import Testing
         #expect(tier.output == 1.8e-05)
     }
 
+    @Test func withSeveralTiersTheLowestThresholdIsKept() throws {
+        let json = """
+        {"m": {"mode": "chat", "input_cost_per_token": 1e-06, "output_cost_per_token": 2e-06,
+               "input_cost_per_token_above_256k_tokens": 4e-06, "output_cost_per_token_above_256k_tokens": 8e-06,
+               "input_cost_per_token_above_128k_tokens": 3e-06, "output_cost_per_token_above_128k_tokens": 6e-06,
+               "input_cost_per_token_above_512k_tokens": 5e-06}}
+        """
+        // Dictionary order varies from run to run; the answer mustn't.
+        for _ in 0..<20 {
+            let tier = try #require(try PriceTable.parseLiteLLM(Data(json.utf8)).models["m"]?.tier)
+            #expect(tier.threshold == 128_000 && tier.input == 3e-06 && tier.output == 6e-06)
+        }
+    }
+
     @Test func lookupPrefersExactThenFirstParty() throws {
         let table = try table()
         #expect(table.price(for: "claude-opus-5-5")?.key == "claude-opus-5-5")

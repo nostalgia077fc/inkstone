@@ -192,6 +192,23 @@ final class ChatEngine {
         try? context.fetch(FetchDescriptor<ProviderConfig>(predicate: #Predicate { $0.id == id })).first
     }
 
+    /// Deletes a provider (its API key is the caller's to remove). Settings that named it, the utility
+    /// model and the default for new conversations, are cleared rather than left pointing at nothing;
+    /// conversations that used it say so when they next send.
+    func deleteProvider(_ provider: ProviderConfig) {
+        let id = provider.id.uuidString
+        if defaults.string(forKey: AuxSettings.providerKey) == id {
+            defaults.removeObject(forKey: AuxSettings.providerKey)
+            defaults.removeObject(forKey: AuxSettings.modelKey)
+        }
+        if defaults.string(forKey: NewConversationSettings.providerKey) == id {
+            defaults.removeObject(forKey: NewConversationSettings.providerKey)
+            defaults.removeObject(forKey: NewConversationSettings.modelKey)
+        }
+        context.delete(provider)
+        try? context.save()
+    }
+
     // MARK: - Moving around
 
     /// Makes `id` the head and remembers the chosen child at every fork along the way.
@@ -343,7 +360,9 @@ final class ChatEngine {
         touch(conversation)
 
         guard let config = overrideProvider ?? provider(for: conversation) else {
-            reply.errorMessage = String(localized: "还没有配置服务商。打开「设置」(⌘,) 添加一个。")
+            reply.errorMessage = conversation.providerID == nil
+                ? String(localized: "还没有配置服务商。打开「设置」(⌘,) 添加一个。")
+                : String(localized: "这个对话用的服务商已经删除了。在输入框下方的模型菜单里换一个。")
             return
         }
         let model = overrideModel ?? conversation.resolvedModel(config)

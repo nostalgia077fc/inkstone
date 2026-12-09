@@ -178,6 +178,20 @@ import Testing
         #expect(h.head?.text == "半句")
     }
 
+    @Test func deletingAProviderClearsTheSettingsThatNamedIt() async {
+        let h = Harness(aux: true)
+        h.defaults.set(h.provider.id.uuidString, forKey: NewConversationSettings.providerKey)
+        h.defaults.set("claude-opus-5-5", forKey: NewConversationSettings.modelKey)
+        h.engine.deleteProvider(h.provider)
+        #expect(h.engine.auxModel() == nil)
+        #expect(h.defaults.string(forKey: AuxSettings.modelKey) == nil)
+        #expect(h.defaults.string(forKey: NewConversationSettings.providerKey) == nil)
+
+        // The conversation still names it: say so, rather than "no provider yet".
+        await h.send("一")
+        #expect(h.head?.errorMessage?.contains("已经删除") == true)
+    }
+
     @Test func refusalIsReported() async {
         let h = Harness(llm: FakeLLM { _, _, _ in FakeLLM.text("", stop: "refusal") })
         await h.send("一")

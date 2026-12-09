@@ -149,9 +149,10 @@ extension ChatEngine {
         return asset
     }
 
-    /// Drops an asset that was never saved (see `createDraftAsset`).
+    /// Drops an asset that was never saved (see `createDraftAsset`): its editor was cancelled, or the
+    /// author went somewhere else.
     func discardIfNeverSaved(_ asset: Asset) {
-        guard (asset.versions ?? []).isEmpty else { return }
+        guard !asset.isDeleted, (asset.versions ?? []).isEmpty, asset.body.isEmpty else { return }
         context.delete(asset)
         revision += 1
         try? context.save()
@@ -213,14 +214,19 @@ extension ChatEngine {
         asset.updatedAt = .now
     }
 
-    /// Assets from before V8 kept their text in `body`: give each a first version.
+    /// Assets from before V8 kept their text in `body`: give each a first version. One with no text
+    /// either is a new asset that was never saved (the app quit while its editor was open), so it goes.
     func migrateLegacyAssets() {
         let assets = (try? context.fetch(FetchDescriptor<Asset>())) ?? []
         var changed = false
         for asset in assets where (asset.versions ?? []).isEmpty {
+            changed = true
+            guard !asset.body.isEmpty else {
+                context.delete(asset)
+                continue
+            }
             context.insert(AssetVersion(number: 1, title: asset.name, text: asset.body, asset: asset))
             asset.body = ""
-            changed = true
         }
         if changed { try? context.save() }
     }

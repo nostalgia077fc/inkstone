@@ -74,6 +74,14 @@ private func decodeAll<D: SSEStreamDecoder>(_ decoder: D, _ raw: String) throws 
         #expect(throws: ProviderError.api("Overloaded")) { try decodeAll(AnthropicDecoder(), raw) }
     }
 
+    /// Some gateways send both fields, with `reasoning_content` null.
+    @Test func openAIReasoningFallsBackPastNull() throws {
+        let raw = """
+        data: {"choices":[{"delta":{"reasoning_content":null,"reasoning":"think"}}]}
+        """
+        #expect(try decodeAll(OpenAIDecoder(), raw) == [.thinkingDelta("think")])
+    }
+
     @Test func openAI() throws {
         let raw = """
         data: {"choices":[{"delta":{"reasoning_content":"think"}}]}

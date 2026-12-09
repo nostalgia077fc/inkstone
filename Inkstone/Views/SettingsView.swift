@@ -34,6 +34,7 @@ private struct ProviderPreset: Identifiable {
 
 private struct ProvidersSettings: View {
     @Environment(\.modelContext) private var context
+    @Environment(ChatEngine.self) private var engine
     @Query(sort: \ProviderConfig.sortIndex) private var providers: [ProviderConfig]
     @State private var selection: UUID?
 
@@ -110,8 +111,8 @@ private struct ProvidersSettings: View {
     private func removeSelected() {
         guard let provider = providers.first(where: { $0.id == selection }) else { return }
         Keychain.deleteAPIKey(for: provider.id)
-        context.delete(provider)
         selection = providers.first { $0.id != provider.id }?.id
+        engine.deleteProvider(provider)
     }
 }
 

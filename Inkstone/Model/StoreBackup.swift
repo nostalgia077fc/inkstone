@@ -7,17 +7,26 @@ import SwiftData
 enum StoreBackup {
     private static let versionKey = "storeSchemaVersion"
 
-    static func backUpIfSchemaChanged(storeURL: URL, version: Schema.Version) {
-        let current = "\(version.major).\(version.minor).\(version.patch)"
-        let defaults = UserDefaults.standard
+    /// Backs the store up unless this schema version has already opened it (`markOpened`). Until then,
+    /// every launch backs it up again: a failed backup or a failed migration never leaves the next
+    /// attempt without one.
+    static func backUpIfSchemaChanged(storeURL: URL, version: Schema.Version, defaults: UserDefaults = .standard) {
+        let current = label(version)
         guard defaults.string(forKey: versionKey) != current else { return }
-        defer { defaults.set(current, forKey: versionKey) }
-
         do {
             try backUp(storeURL: storeURL, label: "before-v\(current)")
         } catch {
             NSLog("Inkstone: store backup failed: \(error)")
         }
+    }
+
+    /// The store opened (and migrated) under this schema version: no more backups before it.
+    static func markOpened(version: Schema.Version, defaults: UserDefaults = .standard) {
+        defaults.set(label(version), forKey: versionKey)
+    }
+
+    private static func label(_ version: Schema.Version) -> String {
+        "\(version.major).\(version.minor).\(version.patch)"
     }
 
     /// Copies the store (with its write-ahead log) to `Backups/<label>-<timestamp>/`, keeping the newest 5.
@@ -26,7 +35,13 @@ enum StoreBackup {
         guard fileManager.fileExists(atPath: storeURL.path) else { return }
         let stamp = ISO8601DateFormatter().string(from: .now).replacingOccurrences(of: ":", with: "-")
         let root = storeURL.deletingLastPathComponent().appending(path: "Backups")
-        let folder = root.appending(path: "\(label)-\(stamp)")
+        // Two backups within the same second get their own folders too.
+        var folder = root.appending(path: "\(label)-\(stamp)")
+        var attempt = 2
+        while fileManager.fileExists(atPath: folder.path) {
+            folder = root.appending(path: "\(label)-\(stamp)-\(attempt)")
+            attempt += 1
+        }
         try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
         // The store plus its write-ahead log and shared-memory files.
         for suffix in ["", "-wal", "-shm"] {

@@ -73,9 +73,11 @@ struct RootView: View {
         .uiTextSize(uiFontSize)
         .environment(\.reviewMode, reviewMode)
         .focusedSceneValue(\.windowActions, actions)
-        .onChange(of: selection) {
+        .onChange(of: selection) { old, _ in
             engine.endEditing()
             engine.manuscriptEditing = nil
+            // Leaving a new asset that was never saved drops it, as cancelling its editor does.
+            if let old, let asset = engine.asset(id: old) { engine.discardIfNeverSaved(asset) }
         }
         .onAppear(perform: seedIfNeeded)
         .sheet(item: $exporting) { ExportSheet(project: $0) }

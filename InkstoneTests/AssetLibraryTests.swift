@@ -209,6 +209,17 @@ import Testing
         #expect(legacy.body.isEmpty)
     }
 
+    @Test func aNewAssetLeftUnsavedWhenTheAppQuitIsDroppedAtLaunch() throws {
+        let h = Harness()
+        let draft = h.engine.createDraftAsset()
+        try h.container.mainContext.save()
+        let saved = h.engine.createAsset(title: "钟楼", text: "钟停在三点十分。")
+        h.engine.migrateLegacyAssets()
+        #expect(h.engine.asset(id: draft.id) == nil)
+        #expect(h.engine.libraryAssets().map(\.id) == [saved.id])
+        #expect(saved.sortedVersions.count == 1)
+    }
+
     @Test func referencesAreListedPerAsset() async throws {
         let h = Harness()
         let chen = h.engine.createAsset(title: "陈默", text: "x")

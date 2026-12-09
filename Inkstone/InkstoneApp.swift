@@ -37,6 +37,7 @@ struct InkstoneApp: App {
             #endif
             container = try ModelContainer(for: schema, migrationPlan: InkstoneMigrationPlan.self,
                                            configurations: configuration)
+            if !underTests, !testStore { StoreBackup.markOpened(version: SchemaLatest.versionIdentifier) }
             storeFailure = nil
         } catch {
             NSLog("Inkstone: could not open the store: \(error)")
