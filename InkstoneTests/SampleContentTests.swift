@@ -78,6 +78,21 @@ import Testing
         let referencing = try #require(assetChapter.nodes?.first { $0.text.contains(AssetMarkers.open) })
         #expect(h.engine.displayText(referencing) == "@林砚秋回到@雾港旧城的第一个晚上，他会先去哪里？")
         #expect(!(assetChapter.nodes ?? []).contains { $0.text.contains("@{") })
+        // @ a conversation: the example's snapshot is of conversation 2, current, so a new @ reuses it.
+        let tutorial = all.prefix(2).flatMap(\.sortedConversations)
+        #expect(!tutorial.contains { ($0.nodes ?? []).contains { $0.text.contains("@{") } })
+        let branches = try #require(guide.sortedConversations.first { $0.title.hasPrefix("2 ·") })
+        let snapshot = try #require(h.engine.currentSnapshot(of: branches))
+        #expect(snapshot.asset?.name == "前情：" + branches.title)
+        let mention = try #require(guide.sortedConversations.first { $0.title.hasPrefix("9 ·") })
+        #expect(mention.nodes?.contains { $0.text.contains(AssetMarkers.marker(snapshot.id)) } == true)
+        // The sample story: five snapshots, chapter four's shared by the clue table and chapter five.
+        let story = all[1].sortedConversations
+        let four = try #require(story.first { $0.title.hasPrefix("第四章") })
+        let fourID = try #require(h.engine.currentSnapshot(of: four)).id
+        let sharing = story.filter { ($0.nodes ?? []).contains { $0.text.contains(AssetMarkers.marker(fourID)) } }
+        #expect(Set(sharing.map(\.title)) == ["线索表", "第五章：灯塔（还在试）"])
+        #expect(story.filter { h.engine.currentSnapshot(of: $0) != nil }.count == 5)
     }
 
     @Test func theTutorialManuscriptShowsEachFeature() async throws {

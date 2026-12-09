@@ -94,12 +94,19 @@ class Manuscript:
         return {"steps": self.steps, "summary": self.summary}
 
 
-def project(name, conversations, assets=(), tutorial=False, read_from_top=False, style="", manuscript=None, language=None):
-    """`language` ("zh" or "en") marks which edition of the tutorial a project belongs to; test data has none."""
+def project(name, conversations, assets=(), tutorial=False, read_from_top=False, style="", manuscript=None, language=None,
+            snapshots=()):
+    """`language` ("zh" or "en") marks which edition of the tutorial a project belongs to; test data has none.
+    `snapshots`: (key, conversation, summary, asset keys) — the conversation as if it had been @-ed, named
+    「前情：标题」 (or "Story so far: title"); `@{key}` in this project's messages references it."""
+    prefix = "Story so far: " if language == "en" else "前情："
     return {"name": name, "tutorial": tutorial, "language": language, "readFromTop": read_from_top,
             "stylePrompt": style, "assets": list(assets),
             "conversations": [c.json() for c in conversations],
-            "manuscript": manuscript.json() if manuscript else None}
+            "manuscript": manuscript.json() if manuscript else None,
+            "snapshots": [{"key": key, "name": prefix + conv.title, "conversation": conversations.index(conv),
+                           "assets": list(keys), "summary": summary}
+                          for key, conv, summary, keys in snapshots]}
 
 
 # ---------------------------------------------------------------------------
@@ -712,7 +719,15 @@ def guide_assets():
         "- 同一版在一条分支上只展开一次，后面再 @ 只写一句「见前文」，不重复占上下文。\n"
         "- 对话压缩时，素材不交给模型去总结，而是原样放在前情提要前面，内容一个字都不会丢。\n"
         "- 素材只跟着引用它的分支走：另开的分支没有 @ 过，就不带。\n\n"
-        "建议开头 @ 世界观和场景，人物和细节等用到的时候再 @，模型拿到的信息更少、也更准。")
+        "建议开头 @ 世界观和场景，人物和细节等用到的时候再 @，模型拿到的信息更少、也更准。\n\n"
+        "## 续写：把上文当素材\n\n"
+        "Inkstone 没有单独的「续写模式」，接着已有的文字往下写，用素材引用就行：\n\n"
+        "- **接着一段已经写好的文字**：比如以前写的章节、别处写的稿子、主稿里导出的一章，"
+        "新建一份素材（或导入 .md、.txt 文件），把原文放进去，起个标题，比如「第三章原文」。"
+        "然后在新对话里写「接着 @第三章原文 往下写，下一场是……」。模型拿到的是原文本身，一个字都不会被概括掉。\n"
+        "- **接着同一个项目里的另一个对话**：直接 @ 那个对话，发送时会自动压缩成一份前情提要，见" + ref("mention") + "。\n"
+        "- 上文改了，就在素材里存一个新版本；之后新发的 @ 用新版，已经发出去的消息仍然用当时那一版。\n\n"
+        "上文很长时，原文素材会占不少上下文。只需要情节时，@ 对话（前情提要）更省；需要模型贴着原文的语气和细节往下写时，用原文素材。")
     q = c.u(a, "@{lin}回到@{harbor}的第一个晚上，他会先去哪里？")
     b = c.guide(q,
         "上面这条消息引用了两份素材：@林砚秋 和 @雾港旧城，它们是「示例：雾港」用的素材，就在左侧栏的素材库里。"
@@ -747,8 +762,28 @@ def guide_mention():
         "- 那个对话写了新内容，再 @ 它就会重新压缩，存成这份快照的新一版。已经发出去的消息仍然用旧版。\n"
         "- 也可以直接 @「前情：…」这份素材，用的是它现在的那一版，不会重新压缩。\n"
         "- 快照是只读的，不能手动编辑。打开它，点**打开对话**可以回到它压缩的那个对话。\n"
-        "- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。")
-    c.head = a
+        "- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。\n\n"
+        "下面是一个真实的例子。")
+    q = c.u(a, "接着@{snap-branches}里定下的那句开头往下写，再写三四句，还是第一章。")
+    r = c.guide(q,
+        "楼梯的第七级会响。这件事雾港只有三个人知道，其中一个已经死了。\n\n"
+        "林砚秋是另外两个之一。他回来的第一个晚上，站在灯塔街十七号的楼梯口，没有开灯，"
+        "数着往上走。第六级，第七级。第七级没有响。\n\n"
+        "他在黑暗里站了很久。有人把它修好了，或者，有人知道该怎么踩。")
+    q2 = c.u(r, "上面那条消息发送的时候发生了什么？")
+    b = c.guide(q2,
+        "那条消息 @ 了这个项目里的另一个对话：" + ref("branches") + "。发送时 Inkstone 做了三件事：\n\n"
+        "1. 把那个对话的当前分支压缩成一份前情提要，存进素材库，叫「前情：" + GUIDE_ZH_TITLES["branches"] + "」。"
+        "在左侧栏的素材库里能找到它，右边有一个对话气泡的小图标。打开看看：里面写着作者要一个开头句，"
+        "三个备选里定下的是「第七级楼梯」那一句。\n"
+        "2. 把这份快照的全文接在消息后面发给模型，所以模型知道「定下的那句」是哪一句，"
+        "接着写的也就是第七级楼梯。\n"
+        "3. 那个对话本身一个字都没有动。\n\n"
+        "现在在输入框里再输入一次 @2，补全选中那个对话，输入框上方「将引用」会写着**沿用**："
+        "那个对话之后没有新内容，所以不会重新压缩，也不花钱。\n\n"
+        "「示例：雾港」里也有这样的用法：「线索表」@ 了前四章的对话，「第五章：灯塔（还在试）」@ 了第四章和线索表，"
+        "其中第四章的快照被两处共用。")
+    c.head = b
     c.ids = {"mention": a}
     return c
 
@@ -918,7 +953,13 @@ def guide_project():
                  "快捷键、数据和备份。")
     return project("使用指南", convs, assets=["lin", "harbor"], tutorial=True, read_from_top=True, language="zh",
                    style="（这是「项目文风」一层的示例。）面向第一次使用 Inkstone 的作者，说明要具体，指出按钮在哪里。",
-                   manuscript=m)
+                   manuscript=m,
+                   snapshots=[("snap-branches", branches,
+                               "作者要一个第一章的开头句，一两句话，要能立刻抓住读者。写了三个备选："
+                               "汽笛响了三声、第三声比前两声短，意味着有船没能进港；"
+                               "「楼梯的第七级会响。这件事雾港只有三个人知道，其中一个已经死了。」；"
+                               "母亲的钥匙上缠着红线，林砚秋在火车上解开又缠回去。"
+                               "作者定下了第二个，第七级楼梯那一句，并加了星标。", ())])
 
 
 # ---------------------------------------------------------------------------
@@ -1064,7 +1105,8 @@ def chapter_four():
 
 def chapter_five():
     c = Conv("第五章：灯塔（还在试）", effort="high", age_hours=1)
-    u = c.u(None, "第五章想写灯塔。先别动笔，给我三个「灯塔为什么在雾季夜里亮了一下」的可能，各一句话，要和已有的线索接得上。")
+    u = c.u(None, "@{snap-four} @{snap-clues} 第五章想写灯塔。先别动笔，给我三个「灯塔为什么在雾季夜里亮了一下」的可能，"
+                  "各一句话，要和已有的线索接得上。")
     a = c.a(u, "1. **信号**：有人在用灯塔给海上的顺安号打信号，亮一下就是「可以进港」。\n"
                "2. **找东西**：陈默在灯塔里找母亲藏的东西，划火柴照明，被林砚秋看见了。\n"
                "3. **祭奠**：母亲落水之后，祁老三每天夜里上塔点一根火柴，是给落水的人引路的老规矩。",
@@ -1088,8 +1130,9 @@ def chapter_five():
 
 
 def clue_table():
-    c = Conv("线索表", age_hours=20)
-    u = c.u(None, "把目前写到第四章为止的线索整理成一张表：线索、出现在哪一章、可能指向什么、有没有回收。")
+    c = Conv("线索表", age_hours=2.5)
+    u = c.u(None, "@{snap-one} @{snap-two} @{snap-three} @{snap-four} "
+                  "把目前写到第四章为止的线索整理成一张表：线索、出现在哪一章、可能指向什么、有没有回收。")
     c.a(u, "| 线索 | 章节 | 可能指向 | 状态 |\n"
            "|---|---|---|---|\n"
            "| 没拆的信 | 一、二 | 母亲出海的原因 | 中点拆开 |\n"
@@ -1139,7 +1182,32 @@ def harbor_project():
     return project("示例：雾港", convs, tutorial=True, language="zh",
                    assets=["lin", "qi", "tang", "chen", "harbor", "no17", "guild", "tax", "style-cold"],
                    style="第三人称限知视角，过去时。冷峻白描：少用形容词，不写心理独白，对白不加提示语。",
-                   manuscript=m)
+                   manuscript=m, snapshots=[
+                       ("snap-one", one,
+                        "林砚秋在雾港车站坐到最后一班车开走，候车室里只有一个扫地的老人。他口袋里是一封三年没拆的信，"
+                        "箱子里只有两件衣服和一张母亲年轻时的照片。出站后他走到灯塔街口，废弃的灯塔锈迹斑斑，"
+                        "街上的鱼腥味里多了一股煤油味。往十七号走的路上，身后的灯塔在雾里亮了一下，很短，之后再没亮过。", ()),
+                       ("snap-two", two,
+                        "回忆。三年前没有雾的一天，母亲在站台上送林砚秋离开。她看了一眼他左手的纱布，没有多问，"
+                        "把一个布包交给他，里面有一封用浆糊粘过、又用线缝了一道的信，叮嘱他上了车再看。"
+                        "等车时她往钥匙柄上缠红线，说雾季里手一摸就知道是哪一把。车开走时她没有挥手。"
+                        "车过第一个隧道，他拿出信看了看缝线，又放了回去。", ()),
+                       ("snap-three", three,
+                        "雨夜，林砚秋回到灯塔街十七号。房东祁老三的口音比三年前重，后颈有一道新疤，"
+                        "递来的钥匙上缠着红线，是母亲的习惯，问他谁缠的，他说一直就缠着。上楼时第七级楼梯响了。"
+                        "二楼母亲的房门把手上有一块被擦亮的地方；他刚把钥匙插进锁孔，本该空着的隔壁传来挪椅子的声音，"
+                        "之后两边都没有再动。这一段作者正在试第一人称。", ()),
+                       ("snap-four", four,
+                        "第二天，林砚秋在商会找到高中同学唐婉。账本显示，母亲落水那晚祁老三买了一张顺安号的夜航特许状，"
+                        "顺安号此后再没进港。两人去三号码头，林砚秋在断缆里找到一根泡白的红线，没有告诉唐婉；"
+                        "退潮后木桩上露出一道新的刻痕。回十七号的路上，港务局稽查员陈默跟上他，自称例行登记，"
+                        "身上有和隔壁门缝里一样的樟脑味。陈默上楼时，第七级楼梯没有响。", ()),
+                       ("snap-clues", clues,
+                        "作者让模型把到第四章为止的线索列成表。未回收的有：灯塔亮了一下（第一章）、祁老三后颈的新疤（第三章）、"
+                        "木桩上的刻痕（第四章）、第七级楼梯不响（第四章）。已呼应或揭示的：钥匙上的红线在断缆里出现，"
+                        "隔壁的空房住着陈默。没拆的信计划在中点拆开，夜航特许状和顺安号待查。"
+                        "模型建议第六章先回收祁老三后颈的新疤。", ()),
+                   ])
 
 
 def two_edit():

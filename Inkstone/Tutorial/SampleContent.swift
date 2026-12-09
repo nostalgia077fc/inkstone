@@ -32,6 +32,19 @@ enum SampleContent {
         var assets: [String]
         var conversations: [SeedConversation]
         var manuscript: SeedManuscript?
+        /// Conversation snapshots (「前情：…」) as if the conversation had been @-ed: `@{key}` in a message
+        /// of this project references one.
+        var snapshots: [SeedSnapshot]?
+    }
+
+    struct SeedSnapshot: Decodable {
+        var key: String
+        var name: String
+        /// Index into the project's conversations; the snapshot is of its current head.
+        var conversation: Int
+        /// Library assets the snapshot starts with (seed keys).
+        var assets: [String]
+        var summary: String
     }
 
     struct SeedConversation: Decodable {
@@ -136,6 +149,8 @@ enum SampleContent {
         }
         // `@{key}` in a seed message becomes a reference to the asset's current version.
         let references = assets.compactMapValues { $0.currentVersion?.id }
+        var takenNames = Set(existing.filter { $0.deletedAt == nil }.map(\.name))
+        takenNames.formUnion(assets.values.map(\.name))
 
         return projects.enumerated().map { index, seed in
             let project = Project(name: seed.name)
@@ -148,6 +163,9 @@ enum SampleContent {
             }
             if seed.readFromTop == true {
                 ReadingSettings.markOpensAtTop(conversations.map(\.conversation.id), defaults)
+            }
+            if let snapshots = seed.snapshots, !snapshots.isEmpty {
+                insert(snapshots, of: conversations, references: references, taken: &takenNames, context: context)
             }
             if let manuscript = seed.manuscript {
                 build(manuscript, in: project, conversations: conversations, context: context)
@@ -215,6 +233,37 @@ enum SampleContent {
         }
         conversation.updatedAt = start.addingTimeInterval(Double(seed.nodes.count) * 60)
         return Inserted(conversation: conversation, nodes: created)
+    }
+
+    /// Makes each snapshot as `ChatEngine.conversationSnapshot(of:)` would at the conversation's head, then
+    /// points the project's `@{key}` references at them.
+    private static func insert(_ snapshots: [SeedSnapshot], of conversations: [Inserted], references: [String: UUID],
+                               taken: inout Set<String>, context: ModelContext) {
+        var made: [String: UUID] = [:]
+        for seed in snapshots where conversations.indices.contains(seed.conversation) {
+            let source = conversations[seed.conversation].conversation
+            var name = seed.name
+            var number = 2
+            while taken.contains(name) {
+                name = "\(seed.name) \(number)"
+                number += 1
+            }
+            taken.insert(name)
+            let asset = Asset(name: name)
+            asset.sourceConversationID = source.id
+            context.insert(asset)
+            let text = Prompts.conversationSnapshot(references: seed.assets.compactMap { references[$0] },
+                                                    summary: seed.summary)
+            let version = AssetVersion(number: 1, title: name, text: text, asset: asset)
+            version.sourceNodeID = source.headID
+            context.insert(version)
+            made[seed.key] = version.id
+        }
+        for inserted in conversations {
+            for node in inserted.nodes.values where node.text.contains("@{") {
+                node.text = withReferences(node.text, made)
+            }
+        }
     }
 
     /// Replaces each `@{key}` with a reference marker for that seed asset.

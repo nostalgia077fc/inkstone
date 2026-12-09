@@ -33,7 +33,7 @@ cd Packages/InkstoneKit && swift test
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
 - 现在有 85 个 app 测试和 79 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
-- 示例内容由 `Tools/make_seed.py` 生成：教程在 `Inkstone/Tutorial/SampleContent.json`，测试数据在 `SampleTestData.json`（只进 Debug 构建，Release 由 `project.yml` 的 `EXCLUDED_SOURCE_FILE_NAMES` 排除），加载代码在 `SampleContent.swift`。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
+- 示例内容由 `Tools/make_seed.py` 生成：教程在 `Inkstone/Tutorial/SampleContent.json`，测试数据在 `SampleTestData.json`（只进 Debug 构建，Release 由 `project.yml` 的 `EXCLUDED_SOURCE_FILE_NAMES` 排除），加载代码在 `SampleContent.swift`。种子消息里的 `@{key}` 引用素材；项目的 `snapshots` 是对话快照（「前情：…」），`@{key}` 也能引用它，用来演示 @ 对话。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南，中英两版都要写（`Tools/make_seed.py` 里的「使用指南」和 `Tools/seed_en.py` 里的 User Guide，改完用 `python3 -I Tools/make_seed.py` 重新生成 JSON）。指南对话的标题要直接说清讲什么，互相指引写完整标题（用 `ref()`）。改了界面文字或行为，也要同步改指南里的说明。
 - 在 app 里试改动又不想动作者的数据：Debug 构建加启动参数 `-InkstoneTestStore <名字>`，app 会把真实数据库复制一份（只在第一次）再打开副本。先退出正在运行的 app，再用下面的命令启动：
 

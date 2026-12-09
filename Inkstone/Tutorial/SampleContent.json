@@ -423,7 +423,7 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "放在左侧栏下面的**素材库**里。一份素材就是一篇文档，长短不限，写什么都行：人物、地点、世界观、文风说明……不分种类，起一个好认的标题就行。素材库是所有项目共用的，系列小说可以共用同一份世界观。\n\n## 添加\n\n- 点左侧栏左下角的 **＋ ▸ 新建素材**（或菜单 **文件 ▸ 新建素材**），在打开的页面里写标题和正文。\n- 或者 **＋ ▸ 导入素材…**（**文件 ▸ 导入素材…**），选一个或几个 .md、.txt 文件，文件名就是标题。\n- 标题在素材库里不能重复，因为 @ 是靠标题找素材的。\n\n## 版本\n\n点左侧栏里的素材，主界面打开它。平时只读；点工具栏的**编辑**，改完点**保存**（⌘↩），就存成新的一版。旧版本都留着，在右侧概览的「版本」里点一下就能看。\n\n## 在对话里引用\n\n在输入框里输入 **@** 加素材的名字，比如 @林砚秋。输入 @ 之后，输入框上方会列出匹配的素材，点一下或按 Tab 补全；也可以点输入框下方的 @ 按钮选。写好以后，输入框上方会显示这条消息「将引用」哪些素材、第几版。\n\n认出来的引用会显示成**带浅色底的强调色文字**，在输入框里和发出去的消息里都一样；没有底色的 @ 就是没对上名字，发送时只当普通文字。引用仍是普通文字，可以在中间改，改得对不上名字，底色就会消失。\n\n发送时，每个 @ 都会记下**当时的那一版**。之后改了素材，已经发出去的消息仍然用旧版，新发的 @ 才用新版。这样前文和当时的设定始终对得上。\n\n## 模型看到的是什么\n\n- 素材的原文接在引用它的那条消息后面，带着「【素材：名字 · 第 N 版】」的标签。在哪里引入，模型就在哪里看到它。\n- 同一版在一条分支上只展开一次，后面再 @ 只写一句「见前文」，不重复占上下文。\n- 对话压缩时，素材不交给模型去总结，而是原样放在前情提要前面，内容一个字都不会丢。\n- 素材只跟着引用它的分支走：另开的分支没有 @ 过，就不带。\n\n建议开头 @ 世界观和场景，人物和细节等用到的时候再 @，模型拿到的信息更少、也更准。"
+       "text": "放在左侧栏下面的**素材库**里。一份素材就是一篇文档，长短不限，写什么都行：人物、地点、世界观、文风说明……不分种类，起一个好认的标题就行。素材库是所有项目共用的，系列小说可以共用同一份世界观。\n\n## 添加\n\n- 点左侧栏左下角的 **＋ ▸ 新建素材**（或菜单 **文件 ▸ 新建素材**），在打开的页面里写标题和正文。\n- 或者 **＋ ▸ 导入素材…**（**文件 ▸ 导入素材…**），选一个或几个 .md、.txt 文件，文件名就是标题。\n- 标题在素材库里不能重复，因为 @ 是靠标题找素材的。\n\n## 版本\n\n点左侧栏里的素材，主界面打开它。平时只读；点工具栏的**编辑**，改完点**保存**（⌘↩），就存成新的一版。旧版本都留着，在右侧概览的「版本」里点一下就能看。\n\n## 在对话里引用\n\n在输入框里输入 **@** 加素材的名字，比如 @林砚秋。输入 @ 之后，输入框上方会列出匹配的素材，点一下或按 Tab 补全；也可以点输入框下方的 @ 按钮选。写好以后，输入框上方会显示这条消息「将引用」哪些素材、第几版。\n\n认出来的引用会显示成**带浅色底的强调色文字**，在输入框里和发出去的消息里都一样；没有底色的 @ 就是没对上名字，发送时只当普通文字。引用仍是普通文字，可以在中间改，改得对不上名字，底色就会消失。\n\n发送时，每个 @ 都会记下**当时的那一版**。之后改了素材，已经发出去的消息仍然用旧版，新发的 @ 才用新版。这样前文和当时的设定始终对得上。\n\n## 模型看到的是什么\n\n- 素材的原文接在引用它的那条消息后面，带着「【素材：名字 · 第 N 版】」的标签。在哪里引入，模型就在哪里看到它。\n- 同一版在一条分支上只展开一次，后面再 @ 只写一句「见前文」，不重复占上下文。\n- 对话压缩时，素材不交给模型去总结，而是原样放在前情提要前面，内容一个字都不会丢。\n- 素材只跟着引用它的分支走：另开的分支没有 @ 过，就不带。\n\n建议开头 @ 世界观和场景，人物和细节等用到的时候再 @，模型拿到的信息更少、也更准。\n\n## 续写：把上文当素材\n\nInkstone 没有单独的「续写模式」，接着已有的文字往下写，用素材引用就行：\n\n- **接着一段已经写好的文字**：比如以前写的章节、别处写的稿子、主稿里导出的一章，新建一份素材（或导入 .md、.txt 文件），把原文放进去，起个标题，比如「第三章原文」。然后在新对话里写「接着 @第三章原文 往下写，下一场是……」。模型拿到的是原文本身，一个字都不会被概括掉。\n- **接着同一个项目里的另一个对话**：直接 @ 那个对话，发送时会自动压缩成一份前情提要，见「9 · @ 对话：告诉模型另一个对话写了什么」。\n- 上文改了，就在素材里存一个新版本；之后新发的 @ 用新版，已经发出去的消息仍然用当时那一版。\n\n上文很长时，原文素材会占不少上下文。只需要情节时，@ 对话（前情提要）更省；需要模型贴着原文的语气和细节往下写时，用原文素材。"
       },
       {
        "id": "n2",
@@ -444,7 +444,7 @@
      "systemPrompt": "",
      "effort": null,
      "ageHours": 9,
-     "head": "n1",
+     "head": "n5",
      "nodes": [
       {
        "id": "n0",
@@ -456,7 +456,31 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "在输入框里 **@ 第一章那个对话的标题**。同一个项目里的其他对话也会出现在 @ 的补全和 @ 按钮的菜单里，对话前面有一个对话气泡的图标。\n\n## 发送时发生什么\n\n- 点发送时，Inkstone 先用那个对话自己的模型，把它的当前分支压缩成一份前情提要，再把消息发出去。压缩时输入框上方会显示进度；压缩失败就不发送，输入框里的内容也还在。\n- 压缩的结果存进素材库，叫「前情：对话标题」，在左侧栏里右边有一个对话气泡的小图标。开头是那个对话引用过的素材，后面是前情提要。被引用的那个对话本身不会被压缩，也不会有任何改动。\n- 模型看到的是这份快照的全文，里面的素材也一起展开；同一版素材在一条分支上仍然只展开一次。压缩本身怎么回事，见「6 · 长对话：上下文和压缩」。\n\n## 复用和更新\n\n- 那个对话之后没有写新内容，再 @ 它就直接沿用上一份快照，不会重新压缩，也不花钱。输入框上方「将引用」会写明是「沿用」还是「发送时压缩」。\n- 那个对话写了新内容，再 @ 它就会重新压缩，存成这份快照的新一版。已经发出去的消息仍然用旧版。\n- 也可以直接 @「前情：…」这份素材，用的是它现在的那一版，不会重新压缩。\n- 快照是只读的，不能手动编辑。打开它，点**打开对话**可以回到它压缩的那个对话。\n- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。"
+       "text": "在输入框里 **@ 第一章那个对话的标题**。同一个项目里的其他对话也会出现在 @ 的补全和 @ 按钮的菜单里，对话前面有一个对话气泡的图标。\n\n## 发送时发生什么\n\n- 点发送时，Inkstone 先用那个对话自己的模型，把它的当前分支压缩成一份前情提要，再把消息发出去。压缩时输入框上方会显示进度；压缩失败就不发送，输入框里的内容也还在。\n- 压缩的结果存进素材库，叫「前情：对话标题」，在左侧栏里右边有一个对话气泡的小图标。开头是那个对话引用过的素材，后面是前情提要。被引用的那个对话本身不会被压缩，也不会有任何改动。\n- 模型看到的是这份快照的全文，里面的素材也一起展开；同一版素材在一条分支上仍然只展开一次。压缩本身怎么回事，见「6 · 长对话：上下文和压缩」。\n\n## 复用和更新\n\n- 那个对话之后没有写新内容，再 @ 它就直接沿用上一份快照，不会重新压缩，也不花钱。输入框上方「将引用」会写明是「沿用」还是「发送时压缩」。\n- 那个对话写了新内容，再 @ 它就会重新压缩，存成这份快照的新一版。已经发出去的消息仍然用旧版。\n- 也可以直接 @「前情：…」这份素材，用的是它现在的那一版，不会重新压缩。\n- 快照是只读的，不能手动编辑。打开它，点**打开对话**可以回到它压缩的那个对话。\n- 快照里还可以有快照：第三章 @ 第二章时，第二章引用过的第一章快照也会跟着带进来。\n\n下面是一个真实的例子。"
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "接着@{snap-branches}里定下的那句开头往下写，再写三四句，还是第一章。"
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "楼梯的第七级会响。这件事雾港只有三个人知道，其中一个已经死了。\n\n林砚秋是另外两个之一。他回来的第一个晚上，站在灯塔街十七号的楼梯口，没有开灯，数着往上走。第六级，第七级。第七级没有响。\n\n他在黑暗里站了很久。有人把它修好了，或者，有人知道该怎么踩。"
+      },
+      {
+       "id": "n4",
+       "parent": "n3",
+       "role": "user",
+       "text": "上面那条消息发送的时候发生了什么？"
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "assistant",
+       "text": "那条消息 @ 了这个项目里的另一个对话：「2 · 分支：重新生成、编辑和回到这里」。发送时 Inkstone 做了三件事：\n\n1. 把那个对话的当前分支压缩成一份前情提要，存进素材库，叫「前情：2 · 分支：重新生成、编辑和回到这里」。在左侧栏的素材库里能找到它，右边有一个对话气泡的小图标。打开看看：里面写着作者要一个开头句，三个备选里定下的是「第七级楼梯」那一句。\n2. 把这份快照的全文接在消息后面发给模型，所以模型知道「定下的那句」是哪一句，接着写的也就是第七级楼梯。\n3. 那个对话本身一个字都没有动。\n\n现在在输入框里再输入一次 @2，补全选中那个对话，输入框上方「将引用」会写着**沿用**：那个对话之后没有新内容，所以不会重新压缩，也不花钱。\n\n「示例：雾港」里也有这样的用法：「线索表」@ 了前四章的对话，「第五章：灯塔（还在试）」@ 了第四章和线索表，其中第四章的快照被两处共用。"
       }
      ]
     },
@@ -709,7 +733,16 @@
      }
     ],
     "summary": "这份主稿是 Inkstone 的使用指南，由十三个示例对话里定下来的回复和改写组成。开始之前：项目、对话、主稿三层结构，添加服务商和 API 密钥，左侧栏和回收站。对话与分支：分支怎么产生，概览里的结构图、分支列表和汇总，输入框和消息下方的按钮。提示词与长对话：系统提示词的三层，上下文和压缩。主稿：只放想定了的内容，定稿、撰写、版本、来源、结构、移除、里程碑、摘要和主稿页的概览。素材与 @：素材库、版本、@ 引用素材，以及 @ 另一个对话。导出、阅读与设置：以项目为单位的导出和导入，字体、字号、审阅模式和公式，辅助模型、服务商、界面语言、价格，快捷键、数据和备份。"
-   }
+   },
+   "snapshots": [
+    {
+     "key": "snap-branches",
+     "name": "前情：2 · 分支：重新生成、编辑和回到这里",
+     "conversation": 1,
+     "assets": [],
+     "summary": "作者要一个第一章的开头句，一两句话，要能立刻抓住读者。写了三个备选：汽笛响了三声、第三声比前两声短，意味着有船没能进港；「楼梯的第七级会响。这件事雾港只有三个人知道，其中一个已经死了。」；母亲的钥匙上缠着红线，林砚秋在火车上解开又缠回去。作者定下了第二个，第七级楼梯那一句，并加了星标。"
+    }
+   ]
   },
   {
    "name": "示例：雾港",
@@ -740,7 +773,7 @@
        "id": "n0",
        "parent": null,
        "role": "user",
-       "text": "第五章想写灯塔。先别动笔，给我三个「灯塔为什么在雾季夜里亮了一下」的可能，各一句话，要和已有的线索接得上。"
+       "text": "@{snap-four} @{snap-clues} 第五章想写灯塔。先别动笔，给我三个「灯塔为什么在雾季夜里亮了一下」的可能，各一句话，要和已有的线索接得上。"
       },
       {
        "id": "n1",
@@ -1218,14 +1251,14 @@
      "title": "线索表",
      "systemPrompt": "",
      "effort": null,
-     "ageHours": 20,
+     "ageHours": 2.5,
      "head": "n1",
      "nodes": [
       {
        "id": "n0",
        "parent": null,
        "role": "user",
-       "text": "把目前写到第四章为止的线索整理成一张表：线索、出现在哪一章、可能指向什么、有没有回收。"
+       "text": "@{snap-one} @{snap-two} @{snap-three} @{snap-four} 把目前写到第四章为止的线索整理成一张表：线索、出现在哪一章、可能指向什么、有没有回收。"
       },
       {
        "id": "n1",
@@ -1617,7 +1650,44 @@
      }
     ],
     "summary": "辞职离开三年的前探员林砚秋，因母亲的死讯坐最后一班车回到被海雾笼罩的雾港。他口袋里装着一封母亲在站台上交给他、始终没有拆开的信；走到灯塔街时，废弃的灯塔在雾里亮了一下。回忆中，母亲给钥匙缠上红线，说雾季里一摸就知道是哪一把。房东祁老三以过重的口音、后颈的新疤和钥匙上的红线让他不安；隔壁本该空着的房间里有人。第二幕，商会账房唐婉在账本里找到祁老三在母亲落水那晚买下的夜航特许状，对应的顺安号此后再没进港；林砚秋在三号码头的断缆里找到一根泡白的红线。回去的路上，港务局稽查员陈默跟上了他，身上的樟脑味和隔壁的一样。"
-   }
+   },
+   "snapshots": [
+    {
+     "key": "snap-one",
+     "name": "前情：第一章：雨夜",
+     "conversation": 4,
+     "assets": [],
+     "summary": "林砚秋在雾港车站坐到最后一班车开走，候车室里只有一个扫地的老人。他口袋里是一封三年没拆的信，箱子里只有两件衣服和一张母亲年轻时的照片。出站后他走到灯塔街口，废弃的灯塔锈迹斑斑，街上的鱼腥味里多了一股煤油味。往十七号走的路上，身后的灯塔在雾里亮了一下，很短，之后再没亮过。"
+    },
+    {
+     "key": "snap-two",
+     "name": "前情：第二章：站台（回忆）",
+     "conversation": 3,
+     "assets": [],
+     "summary": "回忆。三年前没有雾的一天，母亲在站台上送林砚秋离开。她看了一眼他左手的纱布，没有多问，把一个布包交给他，里面有一封用浆糊粘过、又用线缝了一道的信，叮嘱他上了车再看。等车时她往钥匙柄上缠红线，说雾季里手一摸就知道是哪一把。车开走时她没有挥手。车过第一个隧道，他拿出信看了看缝线，又放了回去。"
+    },
+    {
+     "key": "snap-three",
+     "name": "前情：第三章：房东登场",
+     "conversation": 2,
+     "assets": [],
+     "summary": "雨夜，林砚秋回到灯塔街十七号。房东祁老三的口音比三年前重，后颈有一道新疤，递来的钥匙上缠着红线，是母亲的习惯，问他谁缠的，他说一直就缠着。上楼时第七级楼梯响了。二楼母亲的房门把手上有一块被擦亮的地方；他刚把钥匙插进锁孔，本该空着的隔壁传来挪椅子的声音，之后两边都没有再动。这一段作者正在试第一人称。"
+    },
+    {
+     "key": "snap-four",
+     "name": "前情：第四章：商会账房",
+     "conversation": 1,
+     "assets": [],
+     "summary": "第二天，林砚秋在商会找到高中同学唐婉。账本显示，母亲落水那晚祁老三买了一张顺安号的夜航特许状，顺安号此后再没进港。两人去三号码头，林砚秋在断缆里找到一根泡白的红线，没有告诉唐婉；退潮后木桩上露出一道新的刻痕。回十七号的路上，港务局稽查员陈默跟上他，自称例行登记，身上有和隔壁门缝里一样的樟脑味。陈默上楼时，第七级楼梯没有响。"
+    },
+    {
+     "key": "snap-clues",
+     "name": "前情：线索表",
+     "conversation": 5,
+     "assets": [],
+     "summary": "作者让模型把到第四章为止的线索列成表。未回收的有：灯塔亮了一下（第一章）、祁老三后颈的新疤（第三章）、木桩上的刻痕（第四章）、第七级楼梯不响（第四章）。已呼应或揭示的：钥匙上的红线在断缆里出现，隔壁的空房住着陈默。没拆的信计划在中点拆开，夜航特许状和顺安号待查。模型建议第六章先回收祁老三后颈的新疤。"
+    }
+   ]
   },
   {
    "name": "User Guide",
@@ -1932,7 +2002,7 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "In the **asset library**, at the bottom of the sidebar. An asset is one document of any length about anything: a character, a place, world-building, a style note. There are no fixed kinds; just give it a clear title. The library is shared by every project, so a series can share one world.\n\n## Adding\n\n- Choose **+ ▸ New Asset** at the sidebar's bottom left (or **File ▸ New Asset**) and write a title and text.\n- Or **+ ▸ Import Assets…** (**File ▸ Import Assets…**) and choose .md or .txt files; the file name becomes the title.\n- Titles must be unique in the library, because @ finds assets by title.\n\n## Versions\n\nClick an asset in the sidebar to open it. It's read-only until you click **Edit** in the toolbar; **Save** (⌘↩) stores a new version. Old versions are kept: click one under Versions in the Overview.\n\n## Referencing an asset\n\nIn the input box, type **@** and the asset's name, like @Lin Yanqiu. Matching assets appear above the box; click one or press Tab. The @ button below the box works too. Above the box, Will reference lists which assets and versions the message will carry.\n\nA recognised reference shows as **accent-coloured text on a light tint**, both in the input box and in sent messages. An @ without the tint didn't match any name and is sent as plain text. A reference is still ordinary text you can edit; once it no longer matches a name, the tint goes away.\n\nEach @ is pinned to **the version current when you send**. Edit the asset later and messages already sent keep the old version; only new @s use the new one. That way earlier text always matches the setting it was written against.\n\n## What the model sees\n\n- The asset's text follows the message that referenced it, under a label with its name and version (that label is in Chinese for now). The model meets it where you brought it in.\n- A version is expanded once per branch; a later @ just points back to it, so it doesn't fill the context twice.\n- Compression never summarises assets: they are kept word for word ahead of the story so far.\n- Assets follow the branch that referenced them; a branch that never @-ed one doesn't carry it.\n\nA good habit: @ the world and the setting at the start, and characters and details when they come up. The model gets less to read, and reads it better."
+       "text": "In the **asset library**, at the bottom of the sidebar. An asset is one document of any length about anything: a character, a place, world-building, a style note. There are no fixed kinds; just give it a clear title. The library is shared by every project, so a series can share one world.\n\n## Adding\n\n- Choose **+ ▸ New Asset** at the sidebar's bottom left (or **File ▸ New Asset**) and write a title and text.\n- Or **+ ▸ Import Assets…** (**File ▸ Import Assets…**) and choose .md or .txt files; the file name becomes the title.\n- Titles must be unique in the library, because @ finds assets by title.\n\n## Versions\n\nClick an asset in the sidebar to open it. It's read-only until you click **Edit** in the toolbar; **Save** (⌘↩) stores a new version. Old versions are kept: click one under Versions in the Overview.\n\n## Referencing an asset\n\nIn the input box, type **@** and the asset's name, like @Lin Yanqiu. Matching assets appear above the box; click one or press Tab. The @ button below the box works too. Above the box, Will reference lists which assets and versions the message will carry.\n\nA recognised reference shows as **accent-coloured text on a light tint**, both in the input box and in sent messages. An @ without the tint didn't match any name and is sent as plain text. A reference is still ordinary text you can edit; once it no longer matches a name, the tint goes away.\n\nEach @ is pinned to **the version current when you send**. Edit the asset later and messages already sent keep the old version; only new @s use the new one. That way earlier text always matches the setting it was written against.\n\n## What the model sees\n\n- The asset's text follows the message that referenced it, under a label with its name and version (that label is in Chinese for now). The model meets it where you brought it in.\n- A version is expanded once per branch; a later @ just points back to it, so it doesn't fill the context twice.\n- Compression never summarises assets: they are kept word for word ahead of the story so far.\n- Assets follow the branch that referenced them; a branch that never @-ed one doesn't carry it.\n\nA good habit: @ the world and the setting at the start, and characters and details when they come up. The model gets less to read, and reads it better.\n\n## Continuing earlier text: make it an asset\n\nInkstone has no separate “continue” mode. To pick up from text you already have, reference it:\n\n- **Continuing a finished passage**, such as an earlier chapter, a draft written elsewhere, or a chapter exported from the manuscript: create an asset (or import a .md or .txt file), put the text in it and give it a title such as “Chapter 3 Text”. Then, in a new conversation, write “Continue from @Chapter 3 Text; the next scene is…”. The model gets the text itself, not a summary of it.\n- **Continuing another conversation in the same project**: @ that conversation and it's compressed into a story so far when you send; see “9 · @ a Conversation: Tell the Model What Happened Elsewhere”.\n- If the earlier text changes, save a new version of the asset. New @s use it; messages already sent keep the version they were sent with.\n\nA long passage takes up a fair amount of context. When the model only needs the plot, @ the conversation (a summary) is cheaper; when it should follow the voice and the details closely, use the text as an asset."
       },
       {
        "id": "n2",
@@ -1953,7 +2023,7 @@
      "systemPrompt": "",
      "effort": null,
      "ageHours": 9,
-     "head": "n1",
+     "head": "n5",
      "nodes": [
       {
        "id": "n0",
@@ -1965,7 +2035,31 @@
        "id": "n1",
        "parent": "n0",
        "role": "assistant",
-       "text": "Type **@ and the title of chapter one's conversation**. Other conversations in the same project appear in the @ completions and in the @ button's menu, with a speech-bubble icon.\n\n## What happens when you send\n\n- Inkstone first compresses that conversation's current branch into a story so far, using that conversation's own model, then sends your message. Progress shows above the input box; if compression fails, nothing is sent and your text stays in the box.\n- The result is saved in the asset library as “Story so far: <title>”, with a small speech-bubble icon on its right in the sidebar. It starts with the assets that conversation referenced, followed by the summary. The referenced conversation itself is not compressed or changed in any way.\n- The model sees the whole snapshot, with its assets expanded; a version is still expanded once per branch. How compression works is in “6 · Long Conversations: Context and Compression”.\n\n## Reuse and updates\n\n- If that conversation has nothing new, the next @ reuses the snapshot: no compression, no cost. Will reference above the box says whether it reuses or compresses on send.\n- If it has new messages, the next @ compresses again and saves a new version of the snapshot. Messages already sent keep the old version.\n- You can also @ the “Story so far: …” asset directly; that uses its current version without compressing.\n- Snapshots are read-only. Open one and click **Open Conversation** to go to the conversation it came from.\n- Snapshots can nest: when chapter three @s chapter two, the chapter one snapshot that chapter two referenced comes along.\n\nBecause compression instructions are still Chinese, a snapshot of an English conversation may be partly in Chinese, and names may be translated. Snapshots can't be edited; if that happens, compress the conversation yourself and correct the summary, or describe the earlier chapter in your own words."
+       "text": "Type **@ and the title of chapter one's conversation**. Other conversations in the same project appear in the @ completions and in the @ button's menu, with a speech-bubble icon.\n\n## What happens when you send\n\n- Inkstone first compresses that conversation's current branch into a story so far, using that conversation's own model, then sends your message. Progress shows above the input box; if compression fails, nothing is sent and your text stays in the box.\n- The result is saved in the asset library as “Story so far: <title>”, with a small speech-bubble icon on its right in the sidebar. It starts with the assets that conversation referenced, followed by the summary. The referenced conversation itself is not compressed or changed in any way.\n- The model sees the whole snapshot, with its assets expanded; a version is still expanded once per branch. How compression works is in “6 · Long Conversations: Context and Compression”.\n\n## Reuse and updates\n\n- If that conversation has nothing new, the next @ reuses the snapshot: no compression, no cost. Will reference above the box says whether it reuses or compresses on send.\n- If it has new messages, the next @ compresses again and saves a new version of the snapshot. Messages already sent keep the old version.\n- You can also @ the “Story so far: …” asset directly; that uses its current version without compressing.\n- Snapshots are read-only. Open one and click **Open Conversation** to go to the conversation it came from.\n- Snapshots can nest: when chapter three @s chapter two, the chapter one snapshot that chapter two referenced comes along.\n\nBecause compression instructions are still Chinese, a snapshot of an English conversation may be partly in Chinese, and names may be translated. Snapshots can't be edited; if that happens, compress the conversation yourself and correct the summary, or describe the earlier chapter in your own words.\n\nHere is a real example."
+      },
+      {
+       "id": "n2",
+       "parent": "n1",
+       "role": "user",
+       "text": "Continue from the opening line settled in @{snap-branches}: three or four more sentences, still chapter one."
+      },
+      {
+       "id": "n3",
+       "parent": "n2",
+       "role": "assistant",
+       "text": "The seventh stair creaks. Only three people in Fog Harbor know that, and one of them is dead.\n\nLin Yanqiu was one of the other two. On his first night back he stood at the foot of the stairs at number seventeen, Lighthouse Street, without turning on the light, and counted his way up. Sixth. Seventh. The seventh stair made no sound.\n\nHe stood in the dark a long time. Someone had fixed it, or someone knew where to step."
+      },
+      {
+       "id": "n4",
+       "parent": "n3",
+       "role": "user",
+       "text": "What happened when that message was sent?"
+      },
+      {
+       "id": "n5",
+       "parent": "n4",
+       "role": "assistant",
+       "text": "That message @-ed another conversation in this project: “2 · Branches: Regenerate, Edit and Go Back”. On send, Inkstone did three things:\n\n1. It compressed that conversation's current branch into a story so far and saved it in the asset library as “Story so far: 2 · Branches: Regenerate, Edit and Go Back”. You'll find it in the sidebar's library, with a small speech-bubble icon on its right. Open it: it says the author asked for an opening line, and of three candidates settled on the seventh-stair one.\n2. It sent the whole snapshot after the message, so the model knew which line was “the one settled on” and carried on from the seventh stair.\n3. The conversation itself wasn't touched.\n\nType @2 in the input box again and pick that conversation: Will reference above the box says it **reuses** the snapshot, because the conversation has nothing new. No compression, no cost.\n\n“Sample: Fog Harbor” does the same: “Clue Table” @s the first four chapters, and “Chapter 5: The Lighthouse (Still Trying)” @s chapter four and the clue table, so chapter four's snapshot is shared by both."
       }
      ]
     },
@@ -2218,7 +2312,16 @@
      }
     ],
     "summary": "This manuscript is Inkstone's user guide, made of replies settled from thirteen example conversations. Before you start: projects, conversations and the manuscript, adding a provider and API key, the sidebar and the Trash, and what is still Chinese only. Conversations and branches: how branches form, the Overview's map, branch list and info, the input box and the buttons under messages. Prompts and long conversations: the three layers of the system prompt, context and compression. The manuscript: only what you've settled on. Assets and @: the library, versions, referencing assets and other conversations. Export, reading and settings: exporting and importing projects, fonts and review mode, the utility model, providers, language, prices, shortcuts and backups."
-   }
+   },
+   "snapshots": [
+    {
+     "key": "snap-branches",
+     "name": "Story so far: 2 · Branches: Regenerate, Edit and Go Back",
+     "conversation": 1,
+     "assets": [],
+     "summary": "The author asked for an opening line for chapter one, one or two sentences that grab the reader at once. Three candidates: the harbour horn sounding three times, the third shorter, meaning a ship didn't make it in; “The seventh stair creaks. Only three people in Fog Harbor know that, and one of them is dead.”; and the mother's key with red thread that Lin Yanqiu unwinds and winds back on the train. The author settled on the second, the seventh stair, and starred it."
+    }
+   ]
   },
   {
    "name": "Sample: Fog Harbor",
@@ -2249,7 +2352,7 @@
        "id": "n0",
        "parent": null,
        "role": "user",
-       "text": "Chapter five is about the lighthouse. Don't write yet: give me three reasons it might flash on a foggy night, one sentence each, that fit the clues so far."
+       "text": "@{snap-four} @{snap-clues} Chapter five is about the lighthouse. Don't write yet: give me three reasons it might flash on a foggy night, one sentence each, that fit the clues so far."
       },
       {
        "id": "n1",
@@ -2727,14 +2830,14 @@
      "title": "Clue Table",
      "systemPrompt": "",
      "effort": null,
-     "ageHours": 20,
+     "ageHours": 2.5,
      "head": "n1",
      "nodes": [
       {
        "id": "n0",
        "parent": null,
        "role": "user",
-       "text": "Put the clues up to chapter four in a table: clue, chapter, what it might point to, and whether it's been paid off."
+       "text": "@{snap-one} @{snap-two} @{snap-three} @{snap-four} Put the clues up to chapter four in a table: clue, chapter, what it might point to, and whether it's been paid off."
       },
       {
        "id": "n1",
@@ -3126,7 +3229,44 @@
      }
     ],
     "summary": "Lin Yanqiu, a detective who quit three years ago, takes the last train home to fog-bound Fog Harbor after his mother's death, carrying a letter she gave him on the platform that he has never opened; on Lighthouse Street the old lighthouse flashes once in the fog. In a flashback his mother winds red thread around a key so her hand can find it in the fog. The landlord, Old Qi, unsettles him with a thicker accent, a fresh scar and the red thread on the key, and someone is in the empty room next door. In act two, Guild clerk Tang Wan finds Old Qi bought a night-sailing permit the night his mother drowned, for the Shun'an, which never came back; at Pier Three Lin Yanqiu finds a bleached red thread in a cut rope. On the way home Port Authority inspector Chen Mo follows him, smelling of the same camphor as the room next door."
-   }
+   },
+   "snapshots": [
+    {
+     "key": "snap-one",
+     "name": "Story so far: Chapter 1: The Rainy Night",
+     "conversation": 4,
+     "assets": [],
+     "summary": "Lin Yanqiu sits in Fog Harbor station until the last train has gone; only an old sweeper is left. In his pocket is a letter he hasn't opened in three years; his case holds two changes of clothes and a photo of his mother young. Outside he reaches the end of Lighthouse Street: the derelict lighthouse streaked with rust, and among the smell of fish, a smell of lamp oil. On the way to number seventeen the lighthouse flashes once in the fog behind him, briefly, and not again."
+    },
+    {
+     "key": "snap-two",
+     "name": "Story so far: Chapter 2: The Platform (Flashback)",
+     "conversation": 3,
+     "assets": [],
+     "summary": "Flashback. Three years ago, on a rare day without fog, his mother sees Lin Yanqiu off at the station. She glances at the bandage on his left hand and asks nothing more, and gives him a cloth bundle with a letter, pasted shut and then stitched, to read on the train. Waiting, she winds red thread round a key so her hand can find it in the fog. She doesn't wave as the train leaves. After the first tunnel he takes out the letter, looks at the stitching, and puts it back."
+    },
+    {
+     "key": "snap-three",
+     "name": "Story so far: Chapter 3: The Landlord",
+     "conversation": 2,
+     "assets": [],
+     "summary": "A rainy night: Lin Yanqiu returns to number seventeen, Lighthouse Street. The landlord, Old Qi, has a thicker accent than three years ago and a fresh scar on his neck; the key he hands over has red thread wound round it, the mother's habit, and he says it's always been like that. The seventh stair creaks on the way up. The handle of the mother's door has one rubbed-clean spot; as Lin Yanqiu puts the key in, a chair shifts in the supposedly empty room next door, and then neither side moves. The author is trying this passage in the first person."
+    },
+    {
+     "key": "snap-four",
+     "name": "Story so far: Chapter 4: The Guild Office",
+     "conversation": 1,
+     "assets": [],
+     "summary": "Next day Lin Yanqiu finds his school friend Tang Wan at the Guild office. The ledger shows that the night his mother drowned, Old Qi bought a night-sailing permit for the Shun'an, which never came back to port. At Pier Three he finds a bleached red thread in a cut rope and doesn't tell Tang Wan; the ebb uncovers a fresh notch on a post. On the way back, Port Authority inspector Chen Mo follows him, says it's routine registration, and smells of the same camphor as the room next door. On Chen Mo's way upstairs the seventh stair makes no sound."
+    },
+    {
+     "key": "snap-clues",
+     "name": "Story so far: Clue Table",
+     "conversation": 5,
+     "assets": [],
+     "summary": "The author had the clues up to chapter four put in a table. Still open: the lighthouse flash (ch. 1), the fresh scar on Old Qi's neck (ch. 3), the notch on the post (ch. 4), the silent seventh stair (ch. 4). Echoed or revealed: the red thread from the key turns up in the cut rope, and the empty room next door is Chen Mo's. The letter is to be opened at the midpoint; the permit and the Shun'an are to be followed up. The suggestion is to pay off Old Qi's scar first in chapter six."
+    }
+   ]
   }
  ]
 }
