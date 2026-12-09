@@ -20,6 +20,9 @@ def p(one, other):
 
 EN = {
     "（出错：%@）": "(Error: %@)",
+    "摘要失败：%@。点一下重试": "Summary failed: %@. Click to try again.",
+    "模型没有返回任何正文。如果每次都这样，可能是这个服务不支持流式输出，或者接口地址不对。": "The model returned no text. If this keeps happening, the service may not support streaming, or the endpoint may be wrong.",
+    "这个对话用的服务商已经删除了。在输入框下方的模型菜单里换一个。": "The provider this conversation used has been deleted. Pick another in the model menu below the input box.",
     "（当前分支）": "(current branch)",
     "%lld 个对话，%lld 份素材": "%lld conversations, %lld assets",
     "• project.json：完整数据，导入时读它": "• project.json: the complete data, read on import",
@@ -607,13 +610,11 @@ EN = {
     "引入于「%@」": "Introduced at “%@”",
     "引入于「%@」· 已提到前情提要前面": "Introduced at “%@” · moved ahead of the story so far",
     "引用 · %lld": "References · %lld",
-    "引用素材库里的一份素材（也可以直接输入 @）": "Reference an asset from the library (or just type @)",
     "引用这份素材": "Reference this asset",
     "引用这份素材（Tab）": "Reference this asset (Tab)",
     "打开这条消息": "Open this message",
     "新建素材": "New Asset",
     "导入 .md、.txt 文件，每个文件成为一份素材": "Import .md and .txt files, one asset per file",
-    "引用素材": "Reference an Asset",
     "新素材": "New Asset",
     "显示/隐藏概览：版本和引用（⌥⌘M）": "Show/hide the Overview: versions and references (⌥⌘M)",
     "标题": "Title",

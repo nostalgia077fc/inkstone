@@ -31,7 +31,7 @@ cd Packages/InkstoneKit && swift test
 ```
 
 - 改了 `project.yml`，或增删了文件，都要先跑 `xcodegen generate`。
-- 现在有 85 个 app 测试和 79 个 InkstoneKit 测试，全部通过，编译没有警告。
+- 现在有 98 个 app 测试和 84 个 InkstoneKit 测试，全部通过，编译没有警告。
 - 构建产物在 `build/Build/Products/Debug/Inkstone.app`。
 - 示例内容由 `Tools/make_seed.py` 生成：教程在 `Inkstone/Tutorial/SampleContent.json`，测试数据在 `SampleTestData.json`（只进 Debug 构建，Release 由 `project.yml` 的 `EXCLUDED_SOURCE_FILE_NAMES` 排除），加载代码在 `SampleContent.swift`。种子消息里的 `@{key}` 引用素材；项目的 `snapshots` 是对话快照（「前情：…」），`@{key}` 也能引用它，用来演示 @ 对话。英文版（User Guide、Sample: Fog Harbor）在 `Tools/seed_en.py`，由 make_seed.py 按路径加载；两版话题和编号一一对应，改一版要同步改另一版。教程项目带 `language`（zh / en），只加入和界面语言一致的那一版。标了 `tutorial` 的项目（使用指南、示例：雾港）随所有构建发布，帮助 ▸ 添加使用指南 只追加、不删东西；Debug 构建的 开发 ▸ 载入测试数据 会先备份数据库再替换全部内容，必须先问作者。
 - **使用指南必须是最新、全量的**：每次提交新功能（包括字体、快捷键、设置项这类小功能），都要在同一个提交里把它写进使用指南，中英两版都要写（`Tools/make_seed.py` 里的「使用指南」和 `Tools/seed_en.py` 里的 User Guide，改完用 `python3 -I Tools/make_seed.py` 重新生成 JSON）。指南对话的标题要直接说清讲什么，互相指引写完整标题（用 `ref()`）。改了界面文字或行为，也要同步改指南里的说明。
@@ -63,6 +63,8 @@ cd Packages/InkstoneKit && swift test
   - 不要随手改模型属性的默认值，那会改变数据结构。
   - 每次升级前 app 会自动备份数据库（StoreBackup）。
 - `Inkstone/Chat/ChatEngine.swift`：发送、分支、重新生成、压缩、删除消息都在这里。路径工具用 `path(to:in:)` 和 `isHead(_:)`。
+  - 输入框的草稿、发送前的等待和错误按对话存在引擎里（`drafts`、`preparingSends`、`sendErrors`），不要放回视图的 `@State`：进编辑、审阅模式、切对话时输入框会被移走。
+  - 读消息的一句话摘要用 `node.validSummary`，不要直接用 `node.summary`：旧版本会把「（摘要失败：…）」存成摘要。摘要失败只记在 `summaryErrors` 里。
 - `Inkstone/Chat/Manuscript.swift`：主稿的操作（定稿、撰写、编辑、结构标识、移除、里程碑、摘要），是 `ChatEngine` 的扩展。设计见 `docs/manuscript-design.md`。
 - `Inkstone/Chat/Settings.swift`：所有 UserDefaults 的 key 和设置类型集中在这里。
 - `Inkstone/Views/SharedViews.swift`：几处共用的视图，写新视图前先看这里有没有现成的：

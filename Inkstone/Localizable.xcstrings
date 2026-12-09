@@ -3307,6 +3307,16 @@
         }
       }
     },
+    "摘要失败：%@。点一下重试" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary failed: %@. Click to try again."
+          }
+        }
+      }
+    },
     "撰写" : {
       "localizations" : {
         "en" : {
@@ -3856,6 +3866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The model declined this request. Try rewording it, or switch to another model."
+          }
+        }
+      }
+    },
+    "模型没有返回任何正文。如果每次都这样，可能是这个服务不支持流式输出，或者接口地址不对。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model returned no text. If this keeps happening, the service may not support streaming, or the endpoint may be wrong."
           }
         }
       }
@@ -5241,6 +5261,16 @@
         }
       }
     },
+    "这个对话用的服务商已经删除了。在输入框下方的模型菜单里换一个。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider this conversation used has been deleted. Pick another in the model menu below the input box."
+          }
+        }
+      }
+    },
     "这个文件夹里没有 project.json。请选择 Inkstone 导出的项目文件夹。" : {
       "localizations" : {
         "en" : {
@@ -5673,6 +5703,7 @@
       }
     },
     "（摘要失败：%@）" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
