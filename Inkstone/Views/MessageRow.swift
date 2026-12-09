@@ -32,7 +32,7 @@ struct MessageRow: View {
                     .fill(.quaternary)
                     .frame(width: 14, height: 1)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] }
-                Text(InlineMarkup.attributed(node.text, baseFont: .systemFont(ofSize: 12 * uiScale)))
+                Text(InlineMarkup.attributed(engine.displayText(node), baseFont: .systemFont(ofSize: 12 * uiScale)))
                     .foregroundStyle(.tertiary)
                     .lineLimit(3)
                     .textSelection(.enabled)

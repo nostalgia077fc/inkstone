@@ -445,7 +445,9 @@ def build(Conv, Manuscript, project):
             "Open an asset and its **References** section in the Overview lists every message that referenced it; "
             "click one to open that conversation.\n\n"
             "Right-click an asset you don't need and Move to Trash. Messages that referenced it are unaffected; only "
-            "after it is deleted permanently from the Trash do those references lose their text.\n\n"
+            "after it is deleted permanently from the Trash do those references lose their text. If another asset took its "
+            "title while it was in the Trash, restoring it renames it (such as “Chen Mo 2”), and the new name is saved as "
+            "a new version.\n\n"
             "@ can also reference another conversation in the same project; see " + ref("mention") + ".")
         c.head = b
         c.ids = {"assets": a}
@@ -533,7 +535,8 @@ def build(Conv, Manuscript, project):
             "nothing you already have changes; afterwards the new project is selected, with a summary of what came in.\n\n"
             "- **Assets are matched by identity, not by name**: one this Mac already has unchanged is reused; one "
             "this Mac has fewer versions of gets the missing versions; one that changed on both sides, or merely shares "
-            "a name, comes in as a new asset with a new name (such as “Chen Mo 2”). Either way, every @ in the "
+            "a name, comes in as a new asset with a new name (such as “Chen Mo 2”), saved as a new version so that later @s "
+            "show the new name. Either way, every @ in the "
             "conversations reads exactly what it read at export.\n"
             "- **Providers**: only ones this Mac lacks are added, without keys; enter them in **Settings ▸ Providers**.\n"
             "- **Writing prompts**: imported settings are used only where yours are still the defaults.\n"

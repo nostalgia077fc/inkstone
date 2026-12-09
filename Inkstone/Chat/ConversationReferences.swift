@@ -139,7 +139,8 @@ extension ChatEngine {
         let path = visiblePath(of: source)
         guard let head = path.last else { throw SnapshotError.empty(source.displayTitle) }
         if let current = currentSnapshot(of: source) {
-            if let asset = current.asset, asset.deletedAt != nil { restore(asset) }
+            // Restoring may retitle it (a new version of the same snapshot): pin what it is called now.
+            if let asset = current.asset, asset.deletedAt != nil { restore(asset); return asset.currentVersion ?? current }
             return current
         }
         guard !compressing.contains(source.id) else { throw SnapshotError.busy(source.displayTitle) }

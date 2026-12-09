@@ -74,8 +74,8 @@
 - **素材按 UUID 复用，不按名字。** 引用存的是版本 UUID（`⟦@版本UUID⟧`），版本保存后就不再改动，所以同一个版本 UUID 在哪台 Mac 上内容都一样：
   1. **本机已有这一版**（同一个版本 UUID）：逐字节比对标题和正文，一致就直接用本机这一版，不另存。
   2. **本机落后**：本机有这个素材（同一个素材 UUID），已有的版本正好是导入那份的前几版：把缺的版本按原 UUID、原版本号接上。
-  3. **两边分叉**：两边在同一版之后各自改过：不合并，导入的那份作为一份新素材，自动改名（「陈默 2」）。数据库里一个版本只能属于一个素材，所以它的版本要换新 UUID 另存一份，引用跟着改。
-  4. **只是同名**：名字相同但 UUID 不同，就是两份不相干的素材：作为新素材导入，自动改名，不合并。
+  3. **两边分叉**：两边在同一版之后各自改过：不合并，导入的那份作为一份新素材，自动改名（「陈默 2」），新名字另存成最新的一版（正文不变），这样之后的 @ 显示新名字。数据库里一个版本只能属于一个素材，所以它的版本要换新 UUID 另存一份，引用跟着改。
+  4. **只是同名**：名字相同但 UUID 不同，就是两份不相干的素材：作为新素材导入，自动改名（同样另存一版），不合并。
   5. 本机没有：原样导入，保留 UUID。
   - 不论哪种情况，导入时都要检查：项目里每一处引用，导入后指向的文本都和导出时逐字节相同。
 - **服务商：只补缺的，不覆盖。** 本机已有同一个 UUID 的服务商就用本机的。没有就按原 UUID 加进来，不带密钥，导入后提示作者去 设置 ▸ 服务商 填密钥。
@@ -187,8 +187,8 @@ The export is **a folder**, readable as is and importable again:
 - **Assets are reused by UUID, not by name.** A reference stores a version UUID (`⟦@versionUUID⟧`), and a version never changes once saved, so a given version UUID has the same content on every Mac:
   1. **This Mac has the version** (same version UUID): compare title and text byte for byte; if they match, use the local version and store no copy.
   2. **This Mac is behind**: it has the asset (same asset UUID) and its versions are exactly the first versions of the imported one: append the missing versions with their original UUIDs and numbers.
-  3. **The two diverged**: both sides changed the asset after a shared version: no merge. The imported asset becomes a new asset with an automatic new name ("陈默 2"). A version can belong to only one asset in the store, so its versions are stored again under new UUIDs, and the references are updated.
-  4. **Only the name matches**: same name but different UUIDs means two unrelated assets: import as a new asset with a new name; no merge.
+  3. **The two diverged**: both sides changed the asset after a shared version: no merge. The imported asset becomes a new asset with an automatic new name ("陈默 2"); the new name is saved as a newest version (same text), so later @s show it. A version can belong to only one asset in the store, so its versions are stored again under new UUIDs, and the references are updated.
+  4. **Only the name matches**: same name but different UUIDs means two unrelated assets: import as a new asset with a new name (also saved as a new version); no merge.
   5. Not on this Mac: imported as is, keeping its UUIDs.
   - In every case, import checks that each reference in the project still points to text that is byte-for-byte what it was at export.
 - **Providers: fill gaps, never overwrite.** If this Mac has a provider with the same UUID, it is used. Otherwise the provider is added with its original UUID and no key, and the author is told to enter the key in Settings ▸ Providers.

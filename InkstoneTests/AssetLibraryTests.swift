@@ -45,6 +45,71 @@ import Testing
         #expect(request.contains("【素材：陈默 · 第 2 版】\n第二版的陈默，左手有旧伤。"))
     }
 
+    @Test func editingKeepsAReferenceAfterTheAssetWasRenamed() async throws {
+        let h = Harness()
+        let chen = h.engine.createAsset(title: "陈默", text: "旧设定。")
+        await h.send("@陈默出场")
+        let v1 = try #require(chen.currentVersion)
+        #expect(h.engine.saveAssetVersion(chen, title: "陈默（改）", text: "新设定。"))
+        let user = try #require(h.path.first)
+
+        // The editor shows the title the message was written with; saving keeps that version.
+        #expect(h.engine.displayText(user) == "@陈默出场")
+        h.engine.editAndFork(user, newText: "@陈默慢慢出场")
+        await h.engine.settle()
+        let edited = try #require(h.path.first)
+        #expect(edited.id != user.id)
+        #expect(AssetMarkers.references(in: edited.text) == [v1.id])
+        #expect(h.llm.requests(.main).last?.messages.first?.text.contains("【素材：陈默 · 第 1 版】\n旧设定。") == true)
+    }
+
+    @Test func editingKeepsAReferenceToAnAssetInTheTrash() async throws {
+        let h = Harness()
+        let chen = h.engine.createAsset(title: "陈默", text: "旧设定。")
+        await h.send("@陈默出场")
+        let v1 = try #require(chen.currentVersion)
+        h.engine.moveToTrash(chen)
+        let user = try #require(h.path.first)
+        h.engine.editAndFork(user, newText: h.engine.displayText(user) + "，慢慢地")
+        await h.engine.settle()
+        let edited = try #require(h.path.first)
+        #expect(AssetMarkers.references(in: edited.text) == [v1.id])
+    }
+
+    @Test func theOldTitleStillMeansTheReferencedVersionWhenAnotherAssetTookIt() async throws {
+        let h = Harness()
+        let chen = h.engine.createAsset(title: "陈默", text: "甲。")
+        await h.send("@陈默出场")
+        let v1 = try #require(chen.currentVersion)
+        #expect(h.engine.saveAssetVersion(chen, title: "陈默（旧）", text: "甲。"))
+        let other = h.engine.createAsset(title: "陈默", text: "乙。")
+        let user = try #require(h.path.first)
+        h.engine.editAndFork(user, newText: "@陈默出场，@陈默（旧）也在")
+        await h.engine.settle()
+        let edited = try #require(h.path.first)
+        // 「@陈默」 is what the editor showed for the old reference; it doesn't switch to the other asset.
+        #expect(AssetMarkers.references(in: edited.text) == [v1.id, v1.id])
+        #expect(!AssetMarkers.references(in: edited.text).contains(other.currentVersion!.id))
+    }
+
+    @Test func aRestoredAssetThatHadToBeRenamedGetsAVersionWithTheNewTitle() async throws {
+        let h = Harness()
+        let first = h.engine.createAsset(title: "陈默", text: "甲")
+        h.engine.moveToTrash(first)
+        _ = h.engine.createAsset(title: "陈默", text: "乙")
+        h.engine.restore(first)
+        #expect(first.name == "陈默 2")
+        #expect(first.sortedVersions.map(\.title) == ["陈默", "陈默 2"])
+        #expect(first.currentVersion?.text == "甲")
+        let resolved = h.engine.resolveReferences("@陈默 2出场")
+        #expect(h.engine.displayText(resolved) == "@陈默 2出场")
+
+        // Nothing to rename: no new version.
+        h.engine.moveToTrash(first)
+        h.engine.restore(first)
+        #expect(first.sortedVersions.count == 2)
+    }
+
     @Test func editingAMessageKeepsTheVersionItReferenced() async throws {
         let h = Harness()
         let chen = h.engine.createAsset(title: "陈默", text: "旧设定。")
