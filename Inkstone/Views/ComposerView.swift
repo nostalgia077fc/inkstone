@@ -7,14 +7,19 @@ struct ComposerView: View {
     let path: [MessageNode]
     @Environment(ChatEngine.self) private var engine
     @Environment(\.uiScale) private var uiScale
-    @State private var draft = ""
     /// The cursor's character offset in the draft.
     @State private var cursor = 0
     @State private var textController = ComposerTextController()
-    /// Sending is waiting for snapshots of the conversations the draft mentions.
-    @State private var preparing: [String]?
-    @State private var prepareError: String?
     @State private var focused = false
+
+    /// The draft lives in the engine, so hiding the box (editing, review mode) doesn't lose it.
+    private var draft: String {
+        get { engine.drafts[conversation.id] ?? "" }
+        nonmutating set { engine.drafts[conversation.id] = newValue.isEmpty ? nil : newValue }
+    }
+
+    /// Sending is waiting for snapshots of the conversations the draft mentions.
+    private var preparing: [String]? { engine.preparingSends[conversation.id] }
 
     var body: some View {
         let generating = engine.isGenerating(in: conversation)
@@ -25,7 +30,7 @@ struct ComposerView: View {
             VStack(spacing: 0) {
                 ZStack(alignment: .topLeading) {
                     // Three lines tall by default; grows with the text.
-                    ComposerTextView(text: $draft, cursor: $cursor, isFocused: $focused,
+                    ComposerTextView(text: Binding(get: { draft }, set: { draft = $0 }), cursor: $cursor, isFocused: $focused,
                                      names: engine.mentionNames(in: conversation),
                                      placeholder: String(localized: "继续写…  （⌘↩ 发送）"),
                                      fontSize: UIText.body.baseSize * uiScale,
@@ -133,7 +138,7 @@ struct ComposerView: View {
     private var assetBar: some View {
         let options = completions
         let referenced = options.isEmpty ? engine.pendingReferences(in: draft, from: conversation) : []
-        if let preparing {
+        if let preparing, !preparing.isEmpty {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
                 Text("正在压缩「\(preparing.joined(separator: "」「"))」，压完就发送…")
@@ -141,12 +146,12 @@ struct ComposerView: View {
             .uiFont(.callout)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
-        } else if let prepareError {
+        } else if let prepareError = engine.sendErrors[conversation.id] {
             HStack(spacing: 6) {
                 Image(systemName: "xmark.octagon.fill").foregroundStyle(.red)
                 Text(verbatim: prepareError).textSelection(.enabled).lineLimit(3)
                 Spacer()
-                Button { self.prepareError = nil } label: { Image(systemName: "xmark") }
+                Button { engine.sendErrors[conversation.id] = nil } label: { Image(systemName: "xmark") }
                     .buttonStyle(.borderless)
             }
             .uiFont(.callout)
@@ -319,28 +324,9 @@ struct ComposerView: View {
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
     }
 
+    /// Conversations the draft mentions are compressed when it is sent; the draft stays until that worked.
     private func send() {
-        let text = draft
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, preparing == nil else { return }
-        prepareError = nil
-        let sources = engine.mentionedConversations(in: text, from: conversation)
-        guard !sources.isEmpty else {
-            draft = ""
-            engine.send(text, in: conversation)
-            return
-        }
-        // Conversations are compressed when the message is sent; the draft stays until that worked.
-        let pending = sources.filter { engine.currentSnapshot(of: $0) == nil }.map(\.displayTitle)
-        preparing = pending.isEmpty ? nil : pending
-        Task {
-            defer { preparing = nil }
-            do {
-                try await engine.sendWithConversationReferences(text, in: conversation)
-                if draft == text { draft = "" }
-            } catch {
-                prepareError = KitStrings.describe(error)
-            }
-        }
+        engine.sendDraft(in: conversation)
     }
 }
 

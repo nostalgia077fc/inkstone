@@ -52,13 +52,23 @@ extension ChatEngine {
     }
 
     /// Turns `@名称` into references to the current versions. `keeping`: versions a message referenced
-    /// before it was edited; an `@名称` for the same asset keeps that version.
+    /// before it was edited. The editor showed each of them under the version's own title, so that title
+    /// still means that version, even if the asset was renamed or moved to the trash since; an `@名称`
+    /// with the asset's current name keeps that version too.
     func resolveReferences(_ text: String, keeping previous: [UUID] = []) -> String {
-        let kept = Dictionary(previous.compactMap { id in assetVersion(id: id).flatMap { v in v.asset.map { ($0.id, v) } } },
-                              uniquingKeysWith: { first, _ in first })
-        let candidates = libraryAssets().compactMap { asset -> AssetMarkers.Candidate? in
-            guard let version = kept[asset.id] ?? asset.currentVersion else { return nil }
-            return AssetMarkers.Candidate(name: asset.name, versionID: version.id)
+        var candidates: [AssetMarkers.Candidate] = []
+        var names: Set<String> = []
+        var kept: [UUID: AssetVersion] = [:]
+        for id in previous {
+            guard let version = assetVersion(id: id) else { continue }
+            if let assetID = version.asset?.id, kept[assetID] == nil { kept[assetID] = version }
+            if names.insert(version.title).inserted {
+                candidates.append(AssetMarkers.Candidate(name: version.title, versionID: version.id))
+            }
+        }
+        for asset in libraryAssets() {
+            guard let version = kept[asset.id] ?? asset.currentVersion, names.insert(asset.name).inserted else { continue }
+            candidates.append(AssetMarkers.Candidate(name: asset.name, versionID: version.id))
         }
         return AssetMarkers.resolve(text, candidates: candidates)
     }
@@ -139,9 +149,10 @@ extension ChatEngine {
         return asset
     }
 
-    /// Drops an asset that was never saved (see `createDraftAsset`).
+    /// Drops an asset that was never saved (see `createDraftAsset`): its editor was cancelled, or the
+    /// author went somewhere else.
     func discardIfNeverSaved(_ asset: Asset) {
-        guard (asset.versions ?? []).isEmpty else { return }
+        guard !asset.isDeleted, (asset.versions ?? []).isEmpty, asset.body.isEmpty else { return }
         context.delete(asset)
         revision += 1
         try? context.save()
@@ -184,22 +195,38 @@ extension ChatEngine {
     /// Back from the trash. If another asset took its title meanwhile, it gets a new one.
     func restore(_ asset: Asset) {
         asset.deletedAt = nil
-        let title = availableAssetTitle(asset.name, except: asset)
-        if title != asset.name {
-            asset.name = title
-        }
+        retitle(asset, to: availableAssetTitle(asset.name, except: asset))
         revision += 1
         try? context.save()
     }
 
-    /// Assets from before V8 kept their text in `body`: give each a first version.
+    /// Gives an asset a title the app had to change (restoring from the trash or importing next to an
+    /// asset with the same title). A reference shows its version's title, so the change is saved as a
+    /// new version with the same text: references made from now on read the new title, older ones keep
+    /// the one they were made with.
+    /// `newest`: the asset's newest version, when it was only just inserted (else `currentVersion`).
+    func retitle(_ asset: Asset, to title: String, newest: AssetVersion? = nil) {
+        asset.name = title
+        guard let current = newest ?? asset.currentVersion, current.title != title else { return }
+        let version = AssetVersion(number: current.number + 1, title: title, text: current.text, asset: asset)
+        version.sourceNodeID = current.sourceNodeID
+        context.insert(version)
+        asset.updatedAt = .now
+    }
+
+    /// Assets from before V8 kept their text in `body`: give each a first version. One with no text
+    /// either is a new asset that was never saved (the app quit while its editor was open), so it goes.
     func migrateLegacyAssets() {
         let assets = (try? context.fetch(FetchDescriptor<Asset>())) ?? []
         var changed = false
         for asset in assets where (asset.versions ?? []).isEmpty {
+            changed = true
+            guard !asset.body.isEmpty else {
+                context.delete(asset)
+                continue
+            }
             context.insert(AssetVersion(number: 1, title: asset.name, text: asset.body, asset: asset))
             asset.body = ""
-            changed = true
         }
         if changed { try? context.save() }
     }

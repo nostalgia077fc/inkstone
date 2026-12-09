@@ -85,6 +85,14 @@ enum JSON {
         let text = String(decoding: data.prefix(2_000), as: UTF8.self)
         return text.isEmpty ? "（无响应内容）" : text
     }
+
+    /// The error in a JSON body (`{"error": …}`, or an array starting with one), if it carries one.
+    static func embeddedError(in data: Data) -> String? {
+        let object = try? JSONSerialization.jsonObject(with: data)
+        guard let first = (object as? [String: Any]) ?? (object as? [[String: Any]])?.first,
+              first["error"] != nil else { return nil }
+        return errorMessage(from: data)
+    }
 }
 
 enum HTTPStreaming {
@@ -111,14 +119,20 @@ enum HTTPStreaming {
                     var parser = SSEParser()
                     var buffer: [UInt8] = []
                     buffer.reserveCapacity(4_096)
+                    // The body as received until the first event. A server that ignores `stream: true`
+                    // answers with one JSON document instead, which may be an error.
+                    var unparsed = Data()
+                    var sawEvent = false
 
                     func handle(_ event: SSEEvent) throws {
+                        sawEvent = true
                         for output in try decoder.decode(event) {
                             continuation.yield(output)
                         }
                     }
 
                     for try await byte in bytes {
+                        if !sawEvent, unparsed.count < 64_000 { unparsed.append(byte) }
                         if byte == 0x0A {
                             let line = String(decoding: buffer, as: UTF8.self)
                             buffer.removeAll(keepingCapacity: true)
@@ -131,6 +145,9 @@ enum HTTPStreaming {
                         try handle(event)
                     }
                     if let event = parser.flush() { try handle(event) }
+                    if !sawEvent, let message = JSON.embeddedError(in: unparsed) {
+                        throw ProviderError.api(message)
+                    }
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)

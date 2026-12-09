@@ -168,13 +168,17 @@ import Testing
         // The snapshot's title isn't taken here, so it keeps it (under new UUIDs, see below).
         #expect(result.added == ["前情：第一章"])
         let copy = try #require(other.engine.libraryAssets().first { $0.name == "陈默 2" })
-        #expect(copy.id != chen.id && copy.sortedVersions.map(\.text) == chen.sortedVersions.map(\.text))
+        let imported = Array(copy.sortedVersions.prefix(chen.sortedVersions.count))
+        #expect(copy.id != chen.id && imported.map(\.text) == chen.sortedVersions.map(\.text))
         #expect(Set(copy.sortedVersions.map(\.id)).isDisjoint(with: chen.sortedVersions.map(\.id)))
+        // The new title is a version of its own, so new references read 「陈默 2」.
+        #expect(copy.sortedVersions.count == chen.sortedVersions.count + 1)
+        #expect(copy.currentVersion?.title == "陈默 2" && copy.currentVersion?.text == chen.currentVersion?.text)
         // The snapshot referenced 陈默, so it had to be renumbered too; the text still reads the same.
         #expect(other.engine.asset(id: snapshot.id) == nil)
         let user = try #require(other.engine.exportedConversations(of: result.project).first { $0.title == "第一章" }
             .flatMap { other.engine.visiblePath(of: $0).first })
-        #expect(AssetMarkers.references(in: user.text) == [copy.currentVersion!.id])
+        #expect(AssetMarkers.references(in: user.text) == [imported.last!.id])
         #expect(other.engine.displayText(user) == "@陈默出场")
         #expect(local.sortedVersions.count == 2)
     }

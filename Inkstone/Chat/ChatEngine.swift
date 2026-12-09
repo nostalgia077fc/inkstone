@@ -43,6 +43,18 @@ final class ChatEngine {
     /// Quiet time after a manuscript change before the automatic summary runs (zero in tests).
     @ObservationIgnored var manuscriptSummaryDelay: Duration = .seconds(4)
 
+    /// Unsent text in each conversation's input box. Kept here rather than in the view, so it survives
+    /// whatever hides the box (editing a message, review mode, another conversation). Not saved.
+    var drafts: [UUID: String] = [:]
+    /// Why the last summary of a message failed, by message. Not saved: the message is left without a
+    /// summary, so it can simply be tried again.
+    var summaryErrors: [UUID: String] = [:]
+    /// Sends waiting for snapshots of the conversations they mention, by conversation: the titles still
+    /// to compress (empty while only reusing snapshots).
+    var preparingSends: [UUID: [String]] = [:]
+    /// Why the last such send failed, by conversation (the draft stays in the box).
+    var sendErrors: [UUID: String] = [:]
+
     private(set) var generating: [UUID: Task<Void, Never>] = [:]
     private(set) var summarizing: Set<UUID> = []
 
@@ -178,6 +190,23 @@ final class ChatEngine {
 
     private func provider(id: UUID) -> ProviderConfig? {
         try? context.fetch(FetchDescriptor<ProviderConfig>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    /// Deletes a provider (its API key is the caller's to remove). Settings that named it, the utility
+    /// model and the default for new conversations, are cleared rather than left pointing at nothing;
+    /// conversations that used it say so when they next send.
+    func deleteProvider(_ provider: ProviderConfig) {
+        let id = provider.id.uuidString
+        if defaults.string(forKey: AuxSettings.providerKey) == id {
+            defaults.removeObject(forKey: AuxSettings.providerKey)
+            defaults.removeObject(forKey: AuxSettings.modelKey)
+        }
+        if defaults.string(forKey: NewConversationSettings.providerKey) == id {
+            defaults.removeObject(forKey: NewConversationSettings.providerKey)
+            defaults.removeObject(forKey: NewConversationSettings.modelKey)
+        }
+        context.delete(provider)
+        try? context.save()
     }
 
     // MARK: - Moving around
@@ -331,7 +360,9 @@ final class ChatEngine {
         touch(conversation)
 
         guard let config = overrideProvider ?? provider(for: conversation) else {
-            reply.errorMessage = String(localized: "还没有配置服务商。打开「设置」(⌘,) 添加一个。")
+            reply.errorMessage = conversation.providerID == nil
+                ? String(localized: "还没有配置服务商。打开「设置」(⌘,) 添加一个。")
+                : String(localized: "这个对话用的服务商已经删除了。在输入框下方的模型菜单里换一个。")
             return
         }
         let model = overrideModel ?? conversation.resolvedModel(config)
@@ -418,10 +449,15 @@ final class ChatEngine {
             switch reply.stopReason {
             case "refusal":
                 reply.errorMessage = String(localized: "模型拒绝了这次请求。可以改写提示后重试，或换一个模型。")
-            case let reason? where reason.hasPrefix("blocked") || reason == "SAFETY":
+            case let reason? where reply.isFiltered:
                 reply.errorMessage = String(localized: "请求被服务商的安全过滤拦截（\(reason)）。")
             default:
-                if reply.isTruncated { reply.errorMessage = String(localized: "回复达到长度上限，被截断了。") }
+                if reply.isTruncated {
+                    reply.errorMessage = String(localized: "回复达到长度上限，被截断了。")
+                } else if text.isEmpty {
+                    // The stream ended normally with nothing in it: say so rather than show a blank reply.
+                    reply.errorMessage = Self.emptyReplyMessage
+                }
             }
         } catch is CancellationError {
             flush()
@@ -434,6 +470,11 @@ final class ChatEngine {
             reply.errorMessage = KitStrings.describe(error)
         }
         reply.conversation.map(touch)
+    }
+
+    /// A request that ended normally without any text.
+    static var emptyReplyMessage: String {
+        String(localized: "模型没有返回任何正文。如果每次都这样，可能是这个服务不支持流式输出，或者接口地址不对。")
     }
 
     // MARK: - System prompt
@@ -523,6 +564,7 @@ final class ChatEngine {
         let path = self.path(to: node.id, in: conversation)
         let request = node.role == .assistant && path.count > 1 ? displayText(path[path.count - 2]) : nil
         summarizing.insert(node.id)
+        summaryErrors[node.id] = nil
 
         track { [weak self] in
             guard let self else { return }
@@ -531,7 +573,9 @@ final class ChatEngine {
                 let nodeLine = try await self.runAux(
                     Prompts.nodeSummary(request: request, message: ChatMessage(role: node.role, text: self.displayText(node))), with: aux,
                     for: conversation)
-                node.summary = String(Prompts.cleanLine(nodeLine).prefix(60))
+                let line = String(Prompts.cleanLine(nodeLine).prefix(60))
+                guard !line.isEmpty else { throw ProviderError.api(Self.emptyReplyMessage) }
+                node.summary = line
 
                 // Incremental path summary: nearest ancestor that has one, plus the steps after it.
                 let ancestors = path.dropLast()
@@ -539,14 +583,16 @@ final class ChatEngine {
                 let stepsFrom = base.flatMap { b in path.firstIndex { $0.id == b.id } }.map { $0 + 1 } ?? 0
                 let steps = path[stepsFrom...].map { step -> String in
                     let who = step.role == .user ? "作者：" : "AI："
-                    if let summary = step.summary, !summary.isEmpty, step.role == .assistant { return who + summary }
+                    if let summary = step.validSummary, step.role == .assistant { return who + summary }
                     return who + String(self.displayText(step).prefix(step.role == .user ? 120 : 200))
                 }
                 let pathText = try await self.runAux(Prompts.pathSummary(previous: base?.pathSummary, steps: steps), with: aux,
                                                      for: conversation)
-                node.pathSummary = Prompts.cleanParagraph(pathText)
+                let paragraph = Prompts.cleanParagraph(pathText)
+                guard !paragraph.isEmpty else { throw ProviderError.api(Self.emptyReplyMessage) }
+                node.pathSummary = paragraph
             } catch {
-                if node.summary == nil { node.summary = String(localized: "（摘要失败：\(KitStrings.describe(error))）") }
+                self.summaryErrors[node.id] = KitStrings.describe(error)
             }
             try? self.context.save()
         }

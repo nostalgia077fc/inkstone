@@ -91,7 +91,7 @@ struct MessageEditorView: View {
     private var contextText: (label: LocalizedStringKey, text: String)? {
         guard let parentID = node.parentID, let conversation = node.conversation,
               let parent = engine.nodes(of: conversation)[parentID], !parent.text.isEmpty else { return nil }
-        return (parent.role == .user ? "回复的是" : "接在这条回复之后", parent.text)
+        return (parent.role == .user ? "回复的是" : "接在这条回复之后", engine.displayText(parent))
     }
 
     private func contextStrip(_ context: (label: LocalizedStringKey, text: String)) -> some View {

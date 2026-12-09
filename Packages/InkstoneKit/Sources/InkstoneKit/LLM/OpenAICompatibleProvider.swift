@@ -69,8 +69,9 @@ struct OpenAIDecoder: SSEStreamDecoder {
         var out: [StreamEvent] = []
         if let choice = (object["choices"] as? [[String: Any]])?.first {
             let delta = choice["delta"] as? [String: Any] ?? [:]
-            // DeepSeek uses `reasoning_content`, OpenRouter uses `reasoning`.
-            if let reasoning = (delta["reasoning_content"] ?? delta["reasoning"]) as? String, !reasoning.isEmpty {
+            // DeepSeek uses `reasoning_content`, OpenRouter uses `reasoning`; some send both, one as null.
+            if let reasoning = (delta["reasoning_content"] as? String) ?? (delta["reasoning"] as? String),
+               !reasoning.isEmpty {
                 out.append(.thinkingDelta(reasoning))
             }
             if let text = delta["content"] as? String, !text.isEmpty {

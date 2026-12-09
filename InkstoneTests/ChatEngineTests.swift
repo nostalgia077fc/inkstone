@@ -149,6 +149,49 @@ import Testing
         #expect(h.head?.errorMessage?.contains("长度上限") == true)
     }
 
+    @Test func anEmptyReplyIsReported() async {
+        // A stream that ends without any text, e.g. a server that ignored `stream: true`.
+        let h = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.Reply(events: []) : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        #expect(h.head?.text == "")
+        #expect(h.head?.errorMessage == ChatEngine.emptyReplyMessage)
+
+        // Thinking without any text is still an empty reply.
+        let thinking = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.Reply(events: [.thinkingDelta("想了想"), .stopReason("end_turn")])
+                : FakeLLM.standard(kind, request, count)
+        })
+        await thinking.send("一")
+        #expect(thinking.head?.errorMessage == ChatEngine.emptyReplyMessage)
+    }
+
+    @Test(arguments: ["content_filter", "SAFETY", "PROHIBITED_CONTENT", "RECITATION", "blocked: OTHER"])
+    func contentFiltersAreReported(_ reason: String) async {
+        let h = Harness(llm: FakeLLM { kind, request, count in
+            kind == .main ? FakeLLM.text("半句", stop: reason) : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        #expect(h.head?.errorMessage?.contains("安全过滤") == true)
+        #expect(h.head?.errorMessage?.contains(reason) == true)
+        #expect(h.head?.text == "半句")
+    }
+
+    @Test func deletingAProviderClearsTheSettingsThatNamedIt() async {
+        let h = Harness(aux: true)
+        h.defaults.set(h.provider.id.uuidString, forKey: NewConversationSettings.providerKey)
+        h.defaults.set("claude-opus-5-5", forKey: NewConversationSettings.modelKey)
+        h.engine.deleteProvider(h.provider)
+        #expect(h.engine.auxModel() == nil)
+        #expect(h.defaults.string(forKey: AuxSettings.modelKey) == nil)
+        #expect(h.defaults.string(forKey: NewConversationSettings.providerKey) == nil)
+
+        // The conversation still names it: say so, rather than "no provider yet".
+        await h.send("一")
+        #expect(h.head?.errorMessage?.contains("已经删除") == true)
+    }
+
     @Test func refusalIsReported() async {
         let h = Harness(llm: FakeLLM { _, _, _ in FakeLLM.text("", stop: "refusal") })
         await h.send("一")
@@ -349,11 +392,45 @@ import Testing
         await h.engine.settle()
     }
 
-    @Test func failedSummaryIsRecordedNotThrown() async {
+    @Test func aFailedSummaryIsReportedNotSavedAndCanBeRetried() async throws {
         let h = Harness(aux: true, llm: FakeLLM { kind, request, count in
-            kind == .nodeSummary ? .init(error: .api("限流")) : FakeLLM.standard(kind, request, count)
+            kind == .nodeSummary && count == 0 ? .init(error: .api("限流")) : FakeLLM.standard(kind, request, count)
         })
         await h.send("一")
-        #expect(h.head?.summary?.contains("限流") == true)
+        let reply = try #require(h.head)
+        #expect(reply.summary == nil && reply.validSummary == nil)
+        #expect(h.engine.summaryErrors[reply.id]?.contains("限流") == true)
+
+        h.engine.summarize(reply)
+        #expect(h.engine.summaryErrors[reply.id] == nil)
+        await h.engine.settle()
+        #expect(reply.validSummary == "节点摘要2")
+        #expect(h.engine.summaryErrors[reply.id] == nil)
+    }
+
+    @Test func anEmptySummaryIsAFailure() async throws {
+        let h = Harness(aux: true, llm: FakeLLM { kind, request, count in
+            kind == .nodeSummary ? FakeLLM.text("  ") : FakeLLM.standard(kind, request, count)
+        })
+        await h.send("一")
+        let reply = try #require(h.head)
+        #expect(reply.summary == nil)
+        #expect(h.engine.summaryErrors[reply.id] == ChatEngine.emptyReplyMessage)
+    }
+
+    @Test func aFailureStoredAsASummaryBeforeCountsAsNone() async throws {
+        let h = Harness(aux: true)
+        await h.send("一")
+        let first = try #require(h.head)
+        first.summary = "（摘要失败：HTTP 429：限流）"
+        #expect(first.validSummary == nil)
+        first.summary = "(summary failed: HTTP 429: rate limited)"
+        first.pathSummary = nil           // so the next path summary starts from the beginning
+        #expect(first.validSummary == nil)
+        await h.send("二")
+        // The next path summary is built from the message itself, not from the stored failure.
+        let steps = h.llm.requests(.pathSummary).last?.messages.map(\.text).joined() ?? ""
+        #expect(!steps.contains("summary failed") && steps.contains("回复1"))
+        #expect(first.summary == "(summary failed: HTTP 429: rate limited)")    // stored data is left alone
     }
 }

@@ -219,10 +219,11 @@ extension ChatEngine {
                     result.reused.append(local.name)
                     continue
                 }
+                var newest: AssetVersion?
                 for v in missing {
-                    insertVersion(v, text: remapText(v.text), id: v.id, sourceNodeID: v.sourceNodeID, into: local)
+                    newest = insertVersion(v, text: remapText(v.text), id: v.id, sourceNodeID: v.sourceNodeID, into: local)
                 }
-                local.name = availableAssetTitle(missing.last!.title, except: local)
+                retitle(local, to: availableAssetTitle(missing.last!.title, except: local), newest: newest)
                 local.updatedAt = max(local.updatedAt, record.updatedAt)
                 result.extended.append(local.name)
             case .copy(let keep):
@@ -235,11 +236,14 @@ extension ChatEngine {
                 asset.sourceConversationID = record.sourceConversationID.map {
                     conversationIDs.contains($0) ? fresh($0) : $0
                 }
-                for v in record.versions {
+                var newest: AssetVersion?
+                for v in record.versions.sorted(by: { $0.number < $1.number }) {
                     let node = v.sourceNodeID.map { nodeIDs.contains($0) ? fresh($0) : $0 }
-                    insertVersion(v, text: remapText(v.text), id: versionMap.target[v.id] ?? v.id,
-                                  sourceNodeID: node, into: asset)
+                    newest = insertVersion(v, text: remapText(v.text), id: versionMap.target[v.id] ?? v.id,
+                                           sourceNodeID: node, into: asset)
                 }
+                // Renamed because the title is taken here: the new title is a new version.
+                retitle(asset, to: asset.name, newest: newest)
                 if asset.name == record.name {
                     result.added.append(asset.name)
                 } else {
@@ -269,13 +273,15 @@ extension ChatEngine {
         return result
     }
 
+    @discardableResult
     private func insertVersion(_ v: ProjectArchive.AssetVersionRecord, text: String, id: UUID, sourceNodeID: UUID?,
-                               into asset: Asset) {
+                               into asset: Asset) -> AssetVersion {
         let version = AssetVersion(number: v.number, title: v.title, text: text, asset: asset)
         context.insert(version)
         version.id = id
         version.createdAt = v.createdAt
         version.sourceNodeID = sourceNodeID
+        return version
     }
 
     // MARK: Assets

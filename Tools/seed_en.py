@@ -206,7 +206,8 @@ def build(Conv, Manuscript, project):
             "Where every branch starts; click one to go there. Each row shows the branch's name (or, without one, its summary or first words), and a star if it's starred.\n\n- Right-click to Name Branch…, star it, summarize it or Compress Up to Here.\n"
             "- With a utility model set, each branch gets a one-line summary automatically. For one that has none, "
             "right-click and Summarize, or click Summarize All; Summarize with Another Model picks a different model. "
-            "The utility model is in " + ref("settings") + ".\n"
+            "If a summary fails, the row ends in an orange warning icon: hover over it for the reason, click it to try "
+            "again. The utility model is in " + ref("settings") + ".\n"
             "- Messages you rewrote are marked Rewritten by author.\n\n"
             "## Info\n\n"
             "This conversation's cost, usage per model, context usage, compression settings, the assets it carries and "
@@ -224,6 +225,8 @@ def build(Conv, Manuscript, project):
         a = c.guide(u,
             "## The input box\n\n"
             "- **⌘↩ sends.** While a reply is being written, ⌘. or the stop button interrupts it.\n"
+            "- Each conversation keeps what you haven't sent yet: edit a message, switch to review mode or open another "
+            "conversation, and it's still there when you come back (until you quit the app).\n"
             "- **Model name** (below the input box): the provider and model for this conversation; each conversation "
             "remembers its own. Manage Providers… in that menu opens Settings.\n"
             "- **System Prompt**: requirements for this conversation and this project; see " + ref("prompts") + ".\n"
@@ -247,8 +250,10 @@ def build(Conv, Manuscript, project):
             "- **Star**: marks an important place. Starred messages are yellow dots on the map and carry a star in the branch list.\n"
             "- **Delete**: removes this message for good; what followed attaches to the message before it, and other "
             "branches are untouched. It can't be undone, so Inkstone asks first.\n\n"
-            "A reply cut off partway is marked Stopped. Send “Keep Going” next to it lets the model continue from "
-            "where it broke off; or write a more specific request yourself.")
+            "When a reply fails, it says why in red: a network or provider error, the provider's content filter, the "
+            "length limit, or no text at all from the model. Regenerate to try again, or switch models. A reply cut "
+            "off by the length limit has Send “Keep Going” next to it, which lets the model continue from where it "
+            "broke off; or write a more specific request yourself. A reply you stopped yourself is marked Stopped.")
         c.head = a
         c.ids = {"writing": a}
         return c
@@ -399,7 +404,8 @@ def build(Conv, Manuscript, project):
             "anything: a character, a place, world-building, a style note. There are no fixed kinds; just give it a "
             "clear title. The library is shared by every project, so a series can share one world.\n\n"
             "## Adding\n\n"
-            "- Choose **+ ▸ New Asset** at the sidebar's bottom left (or **File ▸ New Asset**) and write a title and text.\n"
+            "- Choose **+ ▸ New Asset** at the sidebar's bottom left (or **File ▸ New Asset**) and write a title and text. "
+            "It joins the library when you save; leave the page without saving and the new asset isn't kept.\n"
             "- Or **+ ▸ Import Assets…** (**File ▸ Import Assets…**) and choose .md or .txt files; the file name becomes the title.\n"
             "- Titles must be unique in the library, because @ finds assets by title.\n\n"
             "## Versions\n\n"
@@ -445,7 +451,9 @@ def build(Conv, Manuscript, project):
             "Open an asset and its **References** section in the Overview lists every message that referenced it; "
             "click one to open that conversation.\n\n"
             "Right-click an asset you don't need and Move to Trash. Messages that referenced it are unaffected; only "
-            "after it is deleted permanently from the Trash do those references lose their text.\n\n"
+            "after it is deleted permanently from the Trash do those references lose their text. If another asset took its "
+            "title while it was in the Trash, restoring it renames it (such as “Chen Mo 2”), and the new name is saved as "
+            "a new version.\n\n"
             "@ can also reference another conversation in the same project; see " + ref("mention") + ".")
         c.head = b
         c.ids = {"assets": a}
@@ -533,7 +541,8 @@ def build(Conv, Manuscript, project):
             "nothing you already have changes; afterwards the new project is selected, with a summary of what came in.\n\n"
             "- **Assets are matched by identity, not by name**: one this Mac already has unchanged is reused; one "
             "this Mac has fewer versions of gets the missing versions; one that changed on both sides, or merely shares "
-            "a name, comes in as a new asset with a new name (such as “Chen Mo 2”). Either way, every @ in the "
+            "a name, comes in as a new asset with a new name (such as “Chen Mo 2”), saved as a new version so that later @s "
+            "show the new name. Either way, every @ in the "
             "conversations reads exactly what it read at export.\n"
             "- **Providers**: only ones this Mac lacks are added, without keys; enter them in **Settings ▸ Providers**.\n"
             "- **Writing prompts**: imported settings are used only where yours are still the defaults.\n"
@@ -586,9 +595,11 @@ def build(Conv, Manuscript, project):
             "instructions are still Chinese, so for an English story its output may be in Chinese.\n\n"
             "## Providers\n\n"
             "**Settings ▸ Providers**: add one with + at the bottom left and choose a preset. Fetch Models from Provider "
-            "lists what you can use, or add models by hand; Test Connection checks the API key and endpoint; each "
+            "lists what you can use, or add models by hand; Test Connection sends one line to the default model to check the API key and endpoint (no text back counts as a "
+            "failure); each "
             "provider has its own default model. **Settings ▸ General ▸ New Conversations Use** decides which model a "
-            "conversation started with ⌘N uses.\n\n"
+            "conversation started with ⌘N uses. Deleting a provider also clears the utility model and New Conversations "
+            "Use if they were set to it; a conversation that used it asks you to pick another when you next send.\n\n"
             "## Language\n\n"
             "**Settings ▸ General ▸ Language**: the interface can be English or Simplified Chinese, following the "
             "system by default. A change takes effect after a restart; there's a Restart Now button. It changes only "

@@ -28,7 +28,7 @@ struct BranchListView: View {
             InspectorHeader("分支 · \(branchStarts.count)") {
                 if !branchStarts.isEmpty {
                     Button("全部摘要") {
-                        for node in branchStarts where node.summary == nil { engine.summarize(node) }
+                        for node in branchStarts where node.validSummary == nil { engine.summarize(node) }
                     }
                     .buttonStyle(.borderless)
                     .uiFont(.caption)
@@ -123,7 +123,13 @@ private struct BranchRow: View {
             Spacer(minLength: 0)
             if isSummarizing {
                 ProgressView().controlSize(.mini)
-            } else if node.summary == nil && node.label == nil {
+            } else if let error = engine.summaryErrors[node.id] {
+                Button { engine.summarize(node) } label: {
+                    Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
+                .buttonStyle(.borderless)
+                .help("摘要失败：\(error)。点一下重试")
+            } else if node.validSummary == nil && node.label == nil {
                 Button { engine.summarize(node) } label: { Image(systemName: "sparkles") }
                     .buttonStyle(.borderless)
                     .help("生成摘要")
@@ -135,7 +141,7 @@ private struct BranchRow: View {
 
     private var title: String {
         if let label = node.label { return label }
-        if let summary = node.summary, !summary.isEmpty { return summary }
+        if let summary = node.validSummary { return summary }
         let preview = engine.displayText(node).replacingOccurrences(of: "\n", with: " ")
         return preview.isEmpty ? String(localized: "（空）") : String(preview.prefix(40))
     }
@@ -147,7 +153,7 @@ struct SummarizeMenuItems: View {
     @Environment(ChatEngine.self) private var engine
 
     var body: some View {
-        Button(node.summary == nil ? "生成摘要" : "重新生成摘要") { engine.summarize(node) }
+        Button(node.validSummary == nil ? "生成摘要" : "重新生成摘要") { engine.summarize(node) }
         Menu("用其他模型生成摘要") {
             ModelMenuItems { provider, model in engine.summarize(node, with: .init(provider: provider, model: model)) }
         }
