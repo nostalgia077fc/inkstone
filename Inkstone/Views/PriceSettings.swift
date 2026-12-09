@@ -25,13 +25,16 @@ struct PriceSettings: View {
                             ProgressView().controlSize(.small)
                             Text("正在更新…")
                         } else if let table = book.table {
-                            Text("\(table.models.count) 个模型 · 更新于 \(table.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                            Text("\(table.models.count) 个模型 · 更新于 \(table.fetchedAt.formatted(date: .numeric, time: .shortened))")
+                                .lineLimit(1)
+                                .fixedSize()
                         } else {
                             Text("还没有下载").foregroundStyle(.secondary)
                         }
                         Button("立即更新") { Task { await book.refresh() } }
                             .disabled(book.isUpdating)
                     }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 if let error = book.lastError {
                     Text("更新失败：\(error)").foregroundStyle(.red).font(.caption)
