@@ -140,6 +140,8 @@ EN = {
     " · 估算": " · estimated",
     " 生成于 %@。": " Generated %@.",
     "%.1f 秒": "%.1f s",
+    # Joining Text parts by interpolation (InlineMarkup.referenceChips).
+    "%@": "%@",
     "%@ / %@": "%1$@ / %2$@",
     "%@ 字": "%@ characters",
     "%@%@": "%1$@%2$@",

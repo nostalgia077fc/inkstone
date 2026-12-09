@@ -8,11 +8,13 @@ struct ComposerView: View {
     @Environment(ChatEngine.self) private var engine
     @Environment(\.uiScale) private var uiScale
     @State private var draft = ""
-    @State private var selection: TextSelection?
+    /// The cursor's character offset in the draft.
+    @State private var cursor = 0
+    @State private var textController = ComposerTextController()
     /// Sending is waiting for snapshots of the conversations the draft mentions.
     @State private var preparing: [String]?
     @State private var prepareError: String?
-    @FocusState private var focused: Bool
+    @State private var focused = false
 
     var body: some View {
         let generating = engine.isGenerating(in: conversation)
@@ -30,19 +32,17 @@ struct ComposerView: View {
                             .padding(.vertical, 8)
                             .allowsHitTesting(false)
                     }
-                    TextEditor(text: $draft, selection: $selection)
-                        .uiFont(.body)
-                        .scrollContentBackground(.hidden)
-                        .focused($focused)
-                        // Three lines tall by default; grows with the text.
-                        .frame(minHeight: 61 * uiScale, maxHeight: 240 * uiScale)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 10)
-                        .onKeyPress(.tab) {
-                            guard let first = completions.first else { return .ignored }
-                            complete(with: first)
-                            return .handled
-                        }
+                    // Three lines tall by default; grows with the text.
+                    ComposerTextView(text: $draft, cursor: $cursor, isFocused: $focused,
+                                     names: engine.mentionNames(in: conversation),
+                                     fontSize: UIText.body.baseSize * uiScale,
+                                     minHeight: 61 * uiScale, maxHeight: 240 * uiScale,
+                                     controller: textController) {
+                        guard let first = completions.first else { return false }
+                        complete(with: first)
+                        return true
+                    }
+                    .padding(.vertical, 10)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
@@ -72,7 +72,7 @@ struct ComposerView: View {
         .padding(.bottom, 18)
         .padding(.top, 6)
         .frame(maxWidth: .infinity)
-        .onAppear { focused = true }
+        .onAppear { textController.focus() }
     }
 
     /// Next-step ideas from the auxiliary model. Picking one fills the box; the user still edits and
@@ -92,7 +92,7 @@ struct ComposerView: View {
                             ForEach(suggestions.items, id: \.self) { item in
                                 Button {
                                     draft = item
-                                    focused = true
+                                    textController.focus()
                                 } label: {
                                     Text(item)
                                         .lineLimit(1)
@@ -122,16 +122,9 @@ struct ComposerView: View {
 
     // MARK: Assets
 
-    /// Character offset of the cursor in the draft (the end when unknown).
-    private var cursor: Int {
-        guard case let .selection(range)? = selection?.indices,
-              range.upperBound <= draft.endIndex else { return draft.count }
-        return draft.distance(from: draft.startIndex, to: range.upperBound)
-    }
-
     /// The `@…` being typed at the cursor.
     private var partial: (start: Int, typed: String)? {
-        AssetMarkers.partialName(in: draft, cursor: cursor)
+        AssetMarkers.partialName(in: draft, cursor: min(cursor, draft.count))
     }
 
     /// Assets and conversations the `@…` being typed could mean, unless it already names one exactly.
@@ -266,21 +259,12 @@ struct ComposerView: View {
     /// Replaces the `@…` being typed with the full reference.
     private func complete(with option: ChatEngine.Mention) {
         guard let partial else { return insert("@" + option.name) }
-        let start = draft.index(draft.startIndex, offsetBy: partial.start)
-        let end = draft.index(draft.startIndex, offsetBy: cursor)
-        replace(start..<end, with: "@" + option.name)
+        textController.replace(characters: partial.start, min(cursor, draft.count), with: "@" + option.name)
     }
 
     private func insert(_ text: String) {
-        let at = draft.index(draft.startIndex, offsetBy: min(cursor, draft.count))
-        replace(at..<at, with: text)
-    }
-
-    private func replace(_ range: Range<String.Index>, with text: String) {
-        let offset = draft.distance(from: draft.startIndex, to: range.lowerBound) + text.count
-        draft.replaceSubrange(range, with: text)
-        selection = TextSelection(insertionPoint: draft.index(draft.startIndex, offsetBy: offset))
-        focused = true
+        let at = min(cursor, draft.count)
+        textController.replace(characters: at, at, with: text)
     }
 
     @ViewBuilder

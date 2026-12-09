@@ -37,6 +37,13 @@ import Testing
         #expect(AssetMarkers.pieces(text) == [.text(text)])
     }
 
+    @Test func mentionRangesMatchTheLongestName() {
+        let text = "让@陈默的妹妹和@陈默见面，@陈 不算，a@b 不动"
+        let ranges = AssetMarkers.mentionRanges(in: text, names: ["陈默", "陈默的妹妹", ""])
+        #expect(ranges.map { String(text[$0]) } == ["@陈默的妹妹", "@陈默"])
+        #expect(AssetMarkers.mentionRanges(in: text, names: []).isEmpty)
+    }
+
     @Test func partialName() {
         #expect(AssetMarkers.partialName(in: "让@陈", cursor: 3)! == (1, "陈"))
         #expect(AssetMarkers.partialName(in: "让@", cursor: 2)! == (1, ""))
